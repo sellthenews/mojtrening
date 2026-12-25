@@ -574,6 +574,7 @@ function createFitAIMaterial() {
     uZEm:  { value: Array.from({ length: 12 }, () => new THREE.Vector3(0, 0, 0)) },
     uZStr: { value: new Float32Array(12) },
     uPulse: { value: 1.0 },
+    uRecovery: { value: 0.0 },
   };
 
   const mat = new THREE.MeshStandardMaterial({
@@ -582,7 +583,7 @@ function createFitAIMaterial() {
     roughness: 0.56,
     envMapIntensity: 0.40,
   });
-  mat.customProgramCacheKey = () => "mojtrening_athlete_v10";
+  mat.customProgramCacheKey = () => "mojtrening_athlete_v12";
 
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -597,6 +598,19 @@ function createFitAIMaterial() {
       "uniform vec3 uZEm[12];",
       "uniform float uZStr[12];",
       "uniform float uPulse;",
+      "uniform float uRecovery;",
+"float band(float v, float a, float b, float f) {",
+"  return smoothstep(a - f, a + f, v) * (1.0 - smoothstep(b - f, b + f, v));",
+"}",
+"float segDist(vec3 p, vec3 a, vec3 b) {",
+"  vec3 ab = b - a;",
+"  float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);",
+"  return length(p - (a + ab * t));",
+"}",
+"float armMask(vec3 p, float r) {",
+"  float d = min(segDist(p, vec3(0.210, 1.393, -0.077), vec3(0.474, 0.989, 0.013)), segDist(p, vec3(-0.210, 1.393, -0.077), vec3(-0.474, 0.989, 0.013)));",
+"  return 1.0 - smoothstep(r, r + 0.02, d);",
+"}",
       "float ellip(vec3 p, vec3 c, vec3 r) {",
       "  vec3 d = (p - c) / r;",
       "  float l = length(d);",
@@ -625,8 +639,13 @@ function createFitAIMaterial() {
       "  vec3 skinBase = vec3(0.36, 0.172, 0.096);",
       "  vec3 skinDeep = vec3(0.155, 0.058, 0.028);",
       "  vec3 zCol = mix(skinDeep, skinBase, clamp(vCavity, 0.58, 1.0));",
+      "  if (uRecovery > 0.5) {",
+      "    vec3 pearl = vec3(0.560, 0.617, 0.694);",
+      "    vec3 pearlDeep = vec3(0.205, 0.258, 0.332);",
+      "    zCol = mix(pearlDeep, pearl, clamp(vCavity, 0.55, 1.0));",
+      "  }",
       "  // === Living Masculine Face Details (dark short hair, eyebrows, eyes, lips, light stubble) ===",
-      "  if (vBindPos.y > 1.53) {",
+      "  if (vBindPos.y > 1.53 && uRecovery < 0.5) {",
       "    float axH = abs(vBindPos.x);",
       "    // Short dark athletic hair cap (clean forehead above y=1.724, ears stay warm skin)",
       "    float hairLineY = 1.724 - 0.022 * smoothstep(0.045, 0.092, axH) - 0.095 * smoothstep(0.015, -0.065, vBindPos.z);",
@@ -660,8 +679,37 @@ function createFitAIMaterial() {
       "  float stripeMask = smoothstep(0.970, 0.973, vBindPos.y) * (1.0 - smoothstep(0.976, 0.979, vBindPos.y)) * bX;",
       "  vec3 boxerCol = mix(vec3(0.014, 0.017, 0.024), vec3(0.007, 0.009, 0.014), bandMask);",
       "  boxerCol = mix(boxerCol, vec3(0.015, 0.32, 0.48), stripeMask * 0.92);",
+      "  if (uRecovery > 0.5) boxerCol = mix(vec3(0.013, 0.017, 0.029), vec3(0.020, 0.026, 0.040), bandMask);",
       "  zCol = mix(zCol, boxerCol, boxerMask);",
       "  vec3 zEm = vec3(0.0);",
+      "  if (uRecovery > 0.5) {",
+      "    float ax = abs(vBindPos.x);",
+      "    float fr = smoothstep(-0.03, 0.02, vBindPos.z);",
+      "    float bk = 1.0 - smoothstep(-0.015, 0.045, vBindPos.z);",
+      "    float torso = 1.0 - smoothstep(0.19, 0.235, ax);",
+      "    float arm = armMask(vBindPos, 0.085);",
+      "    float wr[12];",
+      "    wr[0] = band(vBindPos.y, 1.265, 1.455, 0.018) * torso * fr * (1.0 - smoothstep(0.165, 0.20, ax));",
+      "    wr[1] = band(vBindPos.y, 0.955, 1.45, 0.014) * (1.0 - smoothstep(0.205, 0.25, ax)) * bk;",
+      "    wr[2] = band(vBindPos.y, 1.41, 1.535, 0.018) * (1.0 - smoothstep(0.17, 0.205, ax)) * (1.0 - fr * 0.55) * (1.0 - smoothstep(0.045, 0.07, ax) * smoothstep(1.49, 1.53, vBindPos.y));",
+      "    wr[3] = band(vBindPos.y, 1.335, 1.50, 0.02) * smoothstep(0.155, 0.185, ax) * (1.0 - smoothstep(0.30, 0.33, ax));",
+      "    wr[4] = arm * band(vBindPos.y, 1.17, 1.36, 0.02) * smoothstep(-0.10, -0.06, vBindPos.z);",
+      "    wr[5] = arm * band(vBindPos.y, 1.17, 1.37, 0.02) * (1.0 - smoothstep(-0.10, -0.06, vBindPos.z));",
+      "    wr[6] = arm * band(vBindPos.y, 0.985, 1.165, 0.018);",
+      "    wr[7] = band(vBindPos.y, 1.005, 1.262, 0.016) * torso * fr;",
+      "    wr[8] = band(vBindPos.y, 0.50, 0.80, 0.022) * smoothstep(0.02, 0.045, ax) * (1.0 - smoothstep(0.20, 0.23, ax)) * smoothstep(-0.05, 0.0, vBindPos.z);",
+      "    wr[9] = band(vBindPos.y, 0.50, 0.79, 0.022) * smoothstep(0.02, 0.045, ax) * (1.0 - smoothstep(0.20, 0.23, ax)) * (1.0 - smoothstep(-0.05, 0.0, vBindPos.z));",
+      "    wr[10] = band(vBindPos.y, 0.79, 0.985, 0.02) * (1.0 - smoothstep(0.19, 0.225, ax)) * bk;",
+      "    wr[11] = band(vBindPos.y, 0.17, 0.49, 0.022) * smoothstep(0.045, 0.07, ax) * (1.0 - smoothstep(0.21, 0.24, ax));",
+      "    for (int i = 0; i < 12; i++) {",
+      "      if (uZStr[i] > 0.01 && wr[i] > 0.003) {",
+      "        float s = smoothstep(0.05, 0.6, wr[i]) * clamp(uZStr[i], 0.0, 1.0);",
+      "        zCol = mix(zCol, uZCol[i], s * 0.86);",
+      "        zEm = max(zEm, uZEm[i] * s);",
+      "      }",
+      "    }",
+      "    zCol = mix(zCol, boxerCol, boxerMask);",
+      "  } else {",
       "  float w;",
       "  if (uZStr[0] > 0.01) { w = ellipSym(vBindPos, vec3(0.095, 1.35, 0.105), vec3(0.115, 0.092, 0.105)); applyMuscleZone(w, 0, zCol, zEm); }",
       "  if (uZStr[1] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.125, 1.28, -0.105), vec3(0.140, 0.175, 0.115)), ellip(vBindPos, vec3(0.0, 1.34, -0.095), vec3(0.15, 0.145, 0.098))); applyMuscleZone(w, 1, zCol, zEm); }",
@@ -675,6 +723,7 @@ function createFitAIMaterial() {
       "  if (uZStr[9] > 0.01) { w = ellipSym(vBindPos, vec3(0.112, 0.61, -0.072), vec3(0.102, 0.210, 0.112)); applyMuscleZone(w, 9, zCol, zEm); }",
       "  if (uZStr[10] > 0.01) { w = ellipSym(vBindPos, vec3(0.092, 0.89, -0.108), vec3(0.122, 0.128, 0.112)); applyMuscleZone(w, 10, zCol, zEm); }",
       "  if (uZStr[11] > 0.01) { w = ellipSym(vBindPos, vec3(0.118, 0.30, -0.048), vec3(0.092, 0.165, 0.108)); applyMuscleZone(w, 11, zCol, zEm); }",
+      "  }",
       "  diffuseColor.rgb *= zCol;",
     ].join("\n");
 
@@ -1995,18 +2044,18 @@ function attachRendererTo(container, camera) {
 // ===== 1. INTERACTIVE 360° RECOVERY MODEL =====
 function applyRecoveryColors(uniforms, recData, selectedId) {
   clearUniformZones(uniforms);
-  if (!recData) return;
+  if (uniforms.uRecovery) uniforms.uRecovery.value = 1.0;
+  const data = recData || {};
   for (const [gid, meta] of Object.entries(REC_GROUP_META)) {
-    const info = recData[gid];
-    const pct = info ? info.pct : 100;
+    const info = data[gid];
+    const pct = info && typeof info.pct === "number" ? info.pct : 100;
     const isSel = selectedId === gid;
-    let col = "#10B981", em = "#10B981", str = 1.30, ei = 0.36;
-    if (pct < 50) { col = "#EF4444"; em = "#FF1E1E"; str = 1.72; ei = 0.92; }
-    else if (pct < 90) { col = "#F97316"; em = "#FF6A00"; str = 1.55; ei = 0.68; }
-    if (isSel) { str += 0.35; ei += 0.35; }
-    for (const mk of meta.keys) {
-      setUniformZone(uniforms, mk, col, em, str, ei);
-    }
+    // Clean, even medical-scanner tints (emerald-teal / amber / crimson)
+    let col = "#14B8A6", em = "#0D9488", str = 0.92, ei = 0.06;
+    if (pct < 50) { col = "#EF4444"; em = "#DC2626"; str = 0.96; ei = 0.10; }
+    else if (pct < 90) { col = "#F59E0B"; em = "#D97706"; str = 0.94; ei = 0.08; }
+    if (isSel) { str = Math.min(1.0, str + 0.06); ei += 0.10; }
+    for (const mk of meta.keys) setUniformZone(uniforms, mk, col, em, str, ei);
   }
 }
 
@@ -2020,6 +2069,9 @@ export async function mountRecovery3D(container, recData, selectedId = null) {
   const scene = createStudioScene();
   const model = SkeletonUtils.clone(gltf.scene);
   const { mat, uniforms } = createFitAIMaterial();
+  mat.roughness = 0.46;
+  mat.metalness = 0.10;
+  mat.envMapIntensity = 0.55;
   model.traverse((o) => {
     if (o.isSkinnedMesh) {
       o.material = mat;
