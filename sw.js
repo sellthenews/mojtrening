@@ -1,5 +1,5 @@
-/* MójTrening (v18-3d-plan-thumbs) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v18';
+/* MójTrening (v19-hair-briefs) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v19';
 const PRECACHE = [
   './',
   './index.html',

@@ -2834,7 +2834,7 @@ let measMetric = 'biceps';
 let recSel = null;
 let inlineOpen = {}; // { exerciseIndex: true/false }
 let inlineRAF = null;
-let recViewMode = '2d'; // '2d' | '3d'
+let recViewMode = '3d'; // v19: Regeneracja zawsze 3D (bez figurki 2D i bez przełącznika 2D/3D)
 let howtoViewMode = '2d'; // '2d' | '3d'
 let howtoExName = '';
 let kontoProfTab = 'avatar'; // 'avatar' | 'charts'
@@ -4092,20 +4092,14 @@ function viewRegeneracja() {
 
   return '<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">' +
       '<div class="row" style="gap:8px"><h2 style="margin:0">🫀 Regeneracja</h2><span class="badge ' + recBadgeClass(avg) + '">' + avg + '%</span></div>' +
-      '<div class="pill-switch">' +
-        '<button type="button" data-rec-mode="2d" class="' + (recViewMode === '2d' ? 'on' : '') + '">2D</button>' +
-        '<button type="button" data-rec-mode="3d" class="' + (recViewMode === '3d' ? 'on' : '') + '">3D</button>' +
-      '</div>' +
     '</div>' +
     '<div class="rec-studio">' +
-      (recViewMode === '3d'
-        ? '<div class="stage-3d" id="rec3dStage"></div>' +
-          '<div class="ctrl-3d">' +
-            '<button type="button" data-rec3d="front">Przód</button>' +
-            '<button type="button" data-rec3d="back">Tył</button>' +
-            '<button type="button" data-rec3d="reset">Reset</button>' +
-          '</div>'
-        : '<div class="rec-map-2d" id="rec2dStage">' + renderBodyMapSvg('recovery', rec, recSel) + '</div>') +
+      '<div class="stage-3d" id="rec3dStage"></div>' +
+      '<div class="ctrl-3d">' +
+        '<button type="button" data-rec3d="front">Przód</button>' +
+        '<button type="button" data-rec3d="back">Tył</button>' +
+        '<button type="button" data-rec3d="reset">Reset</button>' +
+      '</div>' +
       (selObj
         ? '<div class="rec-sel-pill"><i class="rec-dot" style="margin:0;background:' + recColor(rec[selObj.id].pct) + '"></i><span>' + esc(selObj.label) + '</span><span style="color:' + recColor(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '%</span><button type="button" class="rec-sel-clear" data-rec-clear="1" aria-label="Wyczyść">✕</button></div>'
         : '<div class="rec-sel-pill hint">Dotknij partię mięśniową, aby sprawdzić szczegóły</div>') +
@@ -4717,7 +4711,7 @@ function tickTimer() {
 setInterval(tickTimer, 1000);
 
 function mountRecovery3DIfReady() {
-  if (recViewMode !== '3d' || !window.MT3D) return;
+  if (!window.MT3D) return;
   const el = document.getElementById('rec3dStage');
   if (!el) return;
   avatar3DSession = null;
@@ -5225,13 +5219,6 @@ document.addEventListener('click', e => {
     return;
   }
 
-  // Regeneracja 2D / 3D przełącznik
-  const rMode = t.closest('[data-rec-mode]');
-  if (rMode) {
-    recViewMode = rMode.dataset.recMode === '3d' ? '3d' : '2d';
-    render();
-    return;
-  }
   // Regeneracja 3D: Przód / Tył / Reset
   const r3d = t.closest('[data-rec3d]');
   if (r3d && rec3DSession) {
@@ -5363,7 +5350,7 @@ document.addEventListener('change', e => {
 applyTheme(settings().theme, false);
 applyLang(getLang(), false);
 window.addEventListener('mt3d-ready', () => {
-  if (tab === 'regeneracja' && recViewMode === '3d' && !rec3DSession) mountRecovery3DIfReady();
+  if (tab === 'regeneracja' && !rec3DSession) mountRecovery3DIfReady();
   if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar' && !avatar3DSession) mountAvatar3DIfReady();
   else if (tab === 'trening' && db.active) mountInline3DIfReady();
 });
