@@ -1,5 +1,5 @@
-/* MójTrening (v16-3d-avatar-measurements) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v16';
+/* MójTrening (v17-equipment-progression-coach) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v17';
 const PRECACHE = [
   './',
   './index.html',

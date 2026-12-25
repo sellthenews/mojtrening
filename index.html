@@ -332,7 +332,7 @@ html[data-theme="jasny"] .rest-pill span{filter:none}
 html[data-theme="jasny"] .chart .gridln{stroke:#CBD5E1}
 html[data-theme="jasny"] .rest-track{stroke:#E2E8F0}
 
-html[data-theme="jasny"] span[style*="#60A5FA"]{color:#1D4ED8 !important}
+html[data-theme="jasny"] span[style*="#60A5FA"]{color:#0D9488 !important}
 html[data-theme="jasny"] .rec-item span[style*="rgb(34, 197, 94)"],
 html[data-theme="jasny"] .rec-item span[style*="#22C55E"]{color:#15803D !important}
 html[data-theme="jasny"] .rec-item span[style*="#F97316"]{color:#C2410C !important}
@@ -352,7 +352,7 @@ html[data-theme="jasny"] .rec-item span[style*="#EF4444"]{color:#B91C1C !importa
 .repdb-stage.is-peak img.repdb-b{opacity:1}
 .repdb-pills{position:absolute;bottom:9px;right:9px;display:flex;gap:4px;z-index:3;background:rgba(15,23,42,.74);padding:3px;border-radius:999px;backdrop-filter:blur(6px)}
 .repdb-pills button{border:none;background:transparent;color:#CBD5E1;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;line-height:1.2;transition:background .18s,color .18s}
-.repdb-pills button.on{background:#38BDF8;color:#0F172A}
+.repdb-pills button.on{background:var(--acc);color:#fff}
 html[data-theme="sw"] .studio-card{background:#111827;border-color:#263244;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 html[data-theme="sw"] .repdb-stage{background:#DDF2FC;border-bottom:1px solid #263244}
 html[data-theme="sw"] .studio-tips{background:#111827}
@@ -445,6 +445,36 @@ html[data-theme="jasny"] .soma-btn.on{background:rgba(13,148,136,0.12)}
 html[data-theme="jasny"] .meas-banner{background:linear-gradient(135deg,rgba(13,148,136,0.10),rgba(16,185,129,0.08));border-color:rgba(13,148,136,0.34)}
 .meas-rem-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
 .meas-rem-row select,.meas-rem-row input{min-height:44px}
+
+/* v17: Equipment Picker, Setup Modal & Smart Progression Coach */
+.eq-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.eq-bar-txt{min-width:0;font-size:12.5px;color:var(--mut);line-height:1.35}
+.eq-bar-txt b{color:var(--txt)}
+.eq-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.eq-opt{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;min-height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--txt);font-size:13px;font-weight:600;transition:all .15s}
+.eq-opt.on{background:var(--acc2);border-color:var(--acc);color:var(--badge-txt);font-weight:700;box-shadow:0 0 0 1px var(--acc) inset}
+.eq-opt.preset{width:100%;justify-content:center;font-weight:700}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.goal-opt{padding:10px 10px;min-height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--txt);font-size:13px;font-weight:700;text-align:center;transition:all .15s}
+.goal-opt.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.soma-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.soma-opt{padding:9px 6px;min-height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--txt);font-size:12px;font-weight:700;text-align:center;transition:all .15s}
+.soma-opt.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.myeq-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;min-height:40px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--mut);font-size:13px;font-weight:700;margin-bottom:8px;transition:all .15s}
+.myeq-toggle.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.coach-box{margin:6px 0 9px;padding:9px 11px;border-radius:12px;background:var(--prev-bg);border:1px solid var(--prev-bdr);font-size:12.5px;line-height:1.4;color:var(--txt)}
+.coach-box.up{background:rgba(20,184,166,0.13);border-color:rgba(20,184,166,0.48)}
+.coach-box.plateau,.coach-box.form{background:rgba(249,115,22,0.10);border-color:rgba(249,115,22,0.38)}
+html[data-theme="jasny"] .coach-box.up{background:rgba(13,148,136,0.09);border-color:rgba(13,148,136,0.42)}
+html[data-theme="jasny"] .coach-box.plateau,html[data-theme="jasny"] .coach-box.form{background:rgba(234,88,12,0.08);border-color:rgba(234,88,12,0.34)}
+.coach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.coach-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--badge-txt)}
+.coach-box.plateau .coach-tag,.coach-box.form .coach-tag{color:var(--orange)}
+.coach-apply{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;min-height:36px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;margin-top:7px}
+.coach-apply:active{transform:scale(0.98)}
+.deload-banner{padding:11px 13px;border-radius:14px;background:rgba(249,115,22,0.11);border:1px solid rgba(249,115,22,0.36);margin-bottom:10px;font-size:12.5px;line-height:1.4;color:var(--txt)}
+html[data-theme="jasny"] .deload-banner{background:rgba(234,88,12,0.08);border-color:rgba(234,88,12,0.3)}
+
 </style>
 </head>
 <body>
@@ -2051,6 +2081,467 @@ const METRICS = [
 ];
 const GOALS = ['Budować mięśnie', 'Redukcja', 'Siła', 'Kondycja'];
 
+/* ===== v17: Sprzęt użytkownika, dobór planu i Trener progresu ===== */
+const USER_EQUIPMENT_OPTS = [
+  { id: 'full_gym', icon: '🏋️', label: 'Pełna siłownia', preset: true },
+  { id: 'hantle', icon: '💪', label: 'Hantle' },
+  { id: 'sztanga', icon: '🔩', label: 'Sztanga i ławka' },
+  { id: 'maszyny', icon: '⚙️', label: 'Maszyny i wyciągi' },
+  { id: 'drazek', icon: '🤸', label: 'Drążek i poręcze' },
+  { id: 'gumy', icon: '🪢', label: 'Gumy oporowe' },
+  { id: 'masa_ciala', icon: '🧍', label: 'Masa ciała (bez sprzętu)' }
+];
+const ALL_EQ_IDS = ['hantle', 'sztanga', 'maszyny', 'drazek', 'gumy', 'masa_ciala'];
+
+const GOAL_OPTS = [
+  { id: 'masa', label: 'Masa mięśniowa', profileVal: 'Budować mięśnie', minR: 8, maxR: 12, sets: 3, repTxt: '8–12' },
+  { id: 'sila', label: 'Siła', profileVal: 'Siła', minR: 4, maxR: 6, sets: 4, repTxt: '4–6' },
+  { id: 'redukcja', label: 'Redukcja', profileVal: 'Redukcja', minR: 10, maxR: 15, sets: 3, repTxt: '10–15' },
+  { id: 'forma', label: 'Ogólna forma', profileVal: 'Kondycja', minR: 10, maxR: 15, sets: 3, repTxt: '10–15' }
+];
+
+const EX_EQ_TAGS = {
+  // Klatka
+  'Wyciskanie sztangi na ławce płaskiej': ['sztanga'],
+  'Wyciskanie sztangi na ławce skośnej': ['sztanga'],
+  'Wyciskanie hantli na ławce płaskiej': ['hantle'],
+  'Wyciskanie hantli na ławce skośnej': ['hantle'],
+  'Rozpiętki z hantlami': ['hantle'],
+  'Pompki na poręczach': ['drazek'],
+  'Krzyżowanie linek wyciągu': ['maszyny', 'gumy'],
+  // Plecy
+  'Martwy ciąg': ['sztanga'],
+  'Podciąganie na drążku': ['drazek'],
+  'Wiosłowanie sztangą': ['sztanga'],
+  'Wiosłowanie hantlem': ['hantle'],
+  'Ściąganie drążka wyciągu górnego': ['maszyny', 'gumy'],
+  'Przyciąganie linki wyciągu dolnego': ['maszyny', 'gumy'],
+  'Szrugsy': ['sztanga', 'hantle'],
+  // Nogi
+  'Przysiad ze sztangą': ['sztanga'],
+  'Przysiad przedni': ['sztanga'],
+  'Wykroki': ['hantle', 'masa_ciala'],
+  'Martwy ciąg na prostych nogach': ['sztanga'],
+  'Wyciskanie nóg na suwnicy': ['maszyny'],
+  'Prostowanie nóg na maszynie': ['maszyny'],
+  'Uginanie nóg na maszynie': ['maszyny'],
+  'Wspięcia na palce': ['hantle', 'masa_ciala'],
+  'Hip thrust': ['sztanga'],
+  // Barki
+  'Wyciskanie żołnierskie': ['sztanga'],
+  'Wyciskanie hantli siedząc': ['hantle'],
+  'Unoszenie hantli bokiem': ['hantle', 'gumy'],
+  'Unoszenie hantli w opadzie': ['hantle', 'gumy'],
+  'Face pull': ['maszyny', 'gumy'],
+  // Ramiona
+  'Uginanie ramion ze sztangą': ['sztanga'],
+  'Uginanie ramion z hantlami': ['hantle', 'gumy'],
+  'Uginanie młotkowe': ['hantle'],
+  'Prostowanie ramion na wyciągu': ['maszyny', 'gumy'],
+  'Wyciskanie francuskie': ['sztanga'],
+  'Pompki na ławce (triceps)': ['masa_ciala'],
+  // Brzuch
+  'Plank': ['masa_ciala'],
+  'Brzuszki': ['masa_ciala'],
+  'Unoszenie nóg w zwisie': ['drazek'],
+  'Allahy na wyciągu': ['maszyny', 'gumy']
+};
+
+const LOWER_BIG_EX = new Set([
+  'Przysiad ze sztangą', 'Przysiad przedni', 'Martwy ciąg',
+  'Martwy ciąg na prostych nogach', 'Wyciskanie nóg na suwnicy', 'Hip thrust'
+]);
+const ISO_OR_SMALL_EX = new Set([
+  'Unoszenie hantli bokiem', 'Unoszenie hantli w opadzie', 'Face pull',
+  'Uginanie ramion z hantlami', 'Uginanie młotkowe', 'Uginanie ramion ze sztangą',
+  'Prostowanie ramion na wyciągu', 'Wyciskanie francuskie', 'Rozpiętki z hantlami',
+  'Krzyżowanie linek wyciągu', 'Wspięcia na palce', 'Allahy na wyciągu'
+]);
+const BW_EX = new Set([
+  'Pompki na ławce (triceps)', 'Plank', 'Brzuszki',
+  'Podciąganie na drążku', 'Pompki na poręczach', 'Unoszenie nóg w zwisie'
+]);
+
+function getUserEquipment() {
+  if (Array.isArray(db.equipment) && db.equipment.length) {
+    return db.equipment.filter(id => ALL_EQ_IDS.includes(id));
+  }
+  return [...ALL_EQ_IDS];
+}
+function isFullGymSelected(eqArr) {
+  const arr = eqArr || getUserEquipment();
+  return ALL_EQ_IDS.every(id => arr.includes(id));
+}
+function isLimitedEquipment() {
+  return Array.isArray(db.equipment) && db.equipment.length > 0 && !isFullGymSelected(db.equipment);
+}
+function equipmentSummaryText(eqArr) {
+  const arr = eqArr || getUserEquipment();
+  if (isFullGymSelected(arr)) return 'Pełna siłownia';
+  const labels = arr.map(id => {
+    const o = USER_EQUIPMENT_OPTS.find(x => x.id === id);
+    return o ? o.label.replace(' (bez sprzętu)', '') : id;
+  });
+  return labels.length ? labels.join(', ') : 'Pełna siłownia';
+}
+function eqTagsOf(name) {
+  if (EX_EQ_TAGS[name]) return EX_EQ_TAGS[name];
+  const old = eqOf(name);
+  if (old === 'Sztanga') return ['sztanga'];
+  if (old === 'Hantle') return ['hantle'];
+  if (old === 'Wyciąg / Maszyny') return ['maszyny'];
+  if (old === 'Drążek / Poręcze') return ['drazek'];
+  if (old === 'Masa ciała') return ['masa_ciala'];
+  return [];
+}
+function matchesUserEquipment(name, eqArr) {
+  const userEq = eqArr || getUserEquipment();
+  const tags = eqTagsOf(name);
+  if (!tags.length) return true;
+  return tags.some(t => userEq.includes(t));
+}
+function getGoalObj() {
+  const prof = activeProfile();
+  const raw = (prof && prof.goal) || db.trainingGoal || 'Masa mięśniowa';
+  const low = String(raw).toLowerCase();
+  if (low.includes('sił') || low === 'sila') return GOAL_OPTS[1];
+  if (low.includes('reduk')) return GOAL_OPTS[2];
+  if (low.includes('kondyc') || low.includes('form')) return GOAL_OPTS[3];
+  return GOAL_OPTS[0];
+}
+function setGoalById(goalId) {
+  const g = GOAL_OPTS.find(x => x.id === goalId) || GOAL_OPTS[0];
+  db.trainingGoal = g.label;
+  const prof = activeProfile();
+  if (prof) prof.goal = g.profileVal;
+}
+
+function starterPlanEquipMatches(plan) {
+  const userEq = getUserEquipment();
+  const allEx = [...new Set(plan.days.flatMap(d => d.ex.map(x => x[0])))];
+  const missing = allEx.filter(n => !matchesUserEquipment(n, userEq));
+  return { ok: missing.length === 0, missingCount: missing.length, total: allEx.length };
+}
+
+function generateEquipmentPlan() {
+  const userEq = getUserEquipment();
+  const goal = getGoalObj();
+  const prof = activeProfile();
+  const weeklyGoal = (prof && prof.weeklyGoal) ? num(prof.weeklyGoal) : 3;
+
+  const avail = {};
+  KATALOG.forEach(([grp, list]) => {
+    avail[grp] = list.filter(n => matchesUserEquipment(n, userEq));
+  });
+
+  const pick = (grp, used, offset) => {
+    const list = avail[grp] || [];
+    if (!list.length) return null;
+    const fresh = list.filter(n => !used.has(n));
+    const pool = fresh.length ? fresh : list;
+    const chosen = pool[(offset || 0) % pool.length];
+    if (chosen) used.add(chosen);
+    return chosen;
+  };
+
+  const makeEntry = (name) => {
+    if (name === 'Plank') return [name, 3, '30–45 s'];
+    if (name === 'Podciąganie na drążku') return [name, goal.sets, goal.id === 'sila' ? '5–8' : '6–10'];
+    return [name, goal.sets, goal.repTxt];
+  };
+
+  const buildDay = (dayName, groupOrder, offset) => {
+    const used = new Set();
+    const ex = [];
+    groupOrder.forEach((grp, idx) => {
+      const n = pick(grp, used, offset + (idx > 0 && groupOrder[idx - 1] === grp ? 1 : 0));
+      if (n) ex.push(makeEntry(n));
+    });
+    // Ensure at least 4 exercises if available across any matched group
+    if (ex.length < 4) {
+      const allMatched = KATALOG.flatMap(g => g[1]).filter(n => matchesUserEquipment(n, userEq));
+      for (const n of allMatched) {
+        if (ex.length >= 6) break;
+        if (!used.has(n)) { used.add(n); ex.push(makeEntry(n)); }
+      }
+    }
+    return { name: dayName, ex };
+  };
+
+  const upperCount = (avail['Klatka'] || []).length + (avail['Plecy'] || []).length + (avail['Barki'] || []).length;
+  const lowerCount = (avail['Nogi'] || []).length;
+  const useUpperLower = weeklyGoal >= 4 && upperCount >= 5 && lowerCount >= 2;
+
+  let days, splitName, freq, time;
+  if (useUpperLower) {
+    splitName = 'Góra / Dół';
+    freq = '4× w tygodniu';
+    time = '~45 min';
+    days = [
+      buildDay('Góra A', ['Klatka', 'Plecy', 'Barki', 'Klatka', 'Ramiona', 'Ramiona'], 0),
+      buildDay('Dół A', ['Nogi', 'Nogi', 'Nogi', 'Brzuch', 'Brzuch'], 0),
+      buildDay('Góra B', ['Plecy', 'Klatka', 'Barki', 'Plecy', 'Ramiona', 'Barki'], 1),
+      buildDay('Dół B', ['Nogi', 'Nogi', 'Nogi', 'Brzuch', 'Brzuch'], 1)
+    ];
+  } else {
+    splitName = 'FBW A / B';
+    freq = '2–3× w tygodniu';
+    time = '~35–45 min';
+    days = [
+      buildDay('FBW A (Twój sprzęt)', ['Nogi', 'Klatka', 'Plecy', 'Barki', 'Ramiona', 'Brzuch'], 0),
+      buildDay('FBW B (Twój sprzęt)', ['Nogi', 'Plecy', 'Klatka', 'Barki', 'Ramiona', 'Brzuch'], 1)
+    ];
+  }
+
+  return {
+    id: 'eq_gen',
+    title: 'Plan dobrany pod Twój sprzęt — ' + splitName,
+    splitName,
+    freq,
+    time,
+    goal,
+    eqSummary: equipmentSummaryText(userEq),
+    days
+  };
+}
+
+function getExerciseHistory(exName) {
+  const ws = [...(db.workouts || [])].sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  const out = [];
+  for (const w of ws) {
+    const e = (w.exercises || []).find(x => x.name === exName);
+    if (e && Array.isArray(e.sets)) {
+      const valid = e.sets.filter(s => num(s.reps) > 0 || num(s.kg) > 0);
+      if (valid.length) out.push({ w, e, sets: valid });
+    }
+  }
+  return out;
+}
+
+function weightStepFor(exName, currentKg, goalId) {
+  if (ISO_OR_SMALL_EX.has(exName)) return currentKg >= 20 ? 2 : 1;
+  const eq = eqOf(exName);
+  if (eq === 'Hantle') return currentKg >= 16 ? 2 : 1;
+  if (LOWER_BIG_EX.has(exName) && goalId === 'sila' && currentKg >= 100) return 5;
+  return 2.5;
+}
+
+function getProgressionAdvice(exName) {
+  const goal = getGoalObj();
+  const hist = getExerciseHistory(exName);
+  const minR = goal.minR, maxR = goal.maxR, targetSets = goal.sets;
+
+  if (exName === 'Plank') {
+    if (!hist.length) {
+      return { kind: 'first', badge: 'Trener progresu', text: 'Cel: 3×30–45 s. Utrzymuj napięty brzuch i prostą linię ciała (RPE 8).' };
+    }
+    const lastReps = Math.max(...hist[0].sets.map(s => num(s.reps)));
+    if (lastReps >= 60) {
+      return { kind: 'up', badge: 'Czas na progres', text: '🔥 Zaliczyłeś 60 s! Dodaj +5–10 s lub przejdź do trudniejszego wariantu (np. plank z obciążeniem).' };
+    }
+    return { kind: 'reps', badge: 'Progres czasu', text: '📈 Zostań przy technice i spróbuj dołożyć +5 s w każdej serii (cel: 60 s).' };
+  }
+
+  if (!hist.length) {
+    return {
+      kind: 'first',
+      badge: 'Pierwszy trening',
+      text: 'Cel: ' + targetSets + '×' + minR + '–' + maxR + '. Dobierz ciężar, z którym ostatnie 2 powtórzenia są wymagające (RPE 8).'
+    };
+  }
+
+  const last = hist[0];
+  const sets = last.sets;
+  const topKg = Math.max(...sets.map(s => num(s.kg)));
+  const repsArr = sets.map(s => num(s.reps)).filter(r => r > 0);
+  const minReps = repsArr.length ? Math.min(...repsArr) : 0;
+  const maxReps = repsArr.length ? Math.max(...repsArr) : 0;
+  const avgReps = repsArr.length ? repsArr.reduce((a, b) => a + b, 0) / repsArr.length : 0;
+
+  // Bodyweight mode (logged with 0 kg)
+  if (topKg <= 0 && BW_EX.has(exName)) {
+    if (minReps >= maxR) {
+      return {
+        kind: 'up',
+        badge: 'Czas na progres',
+        text: '🔥 Świetnie! Zaliczyłeś ' + sets.length + '×' + minReps + ' powt. → spróbuj trudniejszego wariantu, wolniejszego tempa albo dodaj lekkie obciążenie (+2,5 kg).'
+      };
+    }
+    return {
+      kind: 'reps',
+      badge: 'Progres powtórzeń',
+      text: '📈 Masa ciała: spróbuj dołożyć +1–2 powtórzenia w każdej serii (cel: ' + sets.length + '×' + maxR + ').'
+    };
+  }
+
+  const stepKg = weightStepFor(exName, topKg, goal.id);
+
+  // 1. Hit top of rep range across all working sets last time -> increase weight!
+  if (topKg > 0 && repsArr.length > 0 && minReps >= maxR) {
+    const nextKg = Math.round((topKg + stepKg) * 4) / 4;
+    const targetTop = Math.min(maxR, minR + 2);
+    return {
+      kind: 'up',
+      badge: 'Czas na progres',
+      text: '🔥 Czas na progres! Ostatnio zaliczyłeś ' + sets.length + '×' + minReps + ' na ' + fmtKg(topKg) + ' kg → dziś dołóż +' + fmtKg(stepKg) + ' kg (' + fmtKg(nextKg) + ' kg) i celuj w ' + minR + '–' + targetTop + ' powt.',
+      applyKg: nextKg,
+      applyReps: minR,
+      stepKg
+    };
+  }
+
+  // 2. Plateau detection: 3+ consecutive sessions with no weight or total-rep / best-rep increase
+  if (hist.length >= 3 && topKg > 0) {
+    let streak = 1;
+    const baseKg = topKg;
+    const baseTotalReps = repsArr.reduce((a, b) => a + b, 0);
+    for (let k = 1; k < hist.length; k++) {
+      const kKg = Math.max(...hist[k].sets.map(s => num(s.kg)));
+      const kReps = hist[k].sets.reduce((a, s) => a + num(s.reps), 0);
+      if (Math.abs(kKg - baseKg) < 0.01 && baseTotalReps <= kReps) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    if (streak >= 3) {
+      return {
+        kind: 'plateau',
+        badge: 'Wykryto zastój',
+        text: '💡 Zastój na ' + fmtKg(topKg) + ' kg od ' + streak + ' treningów — spróbuj mniejszego kroku (+1–1,25 kg), dodaj 1 serię albo zrób tydzień lżejszy (deload).'
+      };
+    }
+  }
+
+  // 3. Below target rep range -> stay on weight or drop slightly for clean form
+  if (avgReps > 0 && avgReps < minR) {
+    return {
+      kind: 'form',
+      badge: 'Technika i zakres',
+      text: '⚖️ Zostań przy ' + fmtKg(topKg) + ' kg (lub odejmij ' + fmtKg(stepKg) + ' kg), skup się na pełnej technice w zakresie ' + minR + '–' + maxR + ' powt.'
+    };
+  }
+
+  // 4. Inside target rep range -> Double progression (+1 rep)
+  if (topKg > 0) {
+    return {
+      kind: 'reps',
+      badge: 'Podwójna progresja',
+      text: '📈 Podwójna progresja: zostań przy ' + fmtKg(topKg) + ' kg i spróbuj dołożyć +1 powtórzenie w każdej serii (do ' + maxR + ' powt.).'
+    };
+  }
+
+  return {
+    kind: 'reps',
+    badge: 'Podwójna progresja',
+    text: '📈 Celuj w ' + targetSets + '×' + minR + '–' + maxR + ' powt. i zwiększaj powtórzenia z treningu na trening.'
+  };
+}
+
+function coachCardHtml(exName, activeIdx) {
+  const adv = getProgressionAdvice(exName);
+  if (!adv) return '';
+  const hasApply = typeof activeIdx === 'number' && adv.applyKg > 0;
+  return '<div class="coach-box ' + esc(adv.kind) + '">' +
+    '<div class="coach-head"><span class="coach-tag">🎯 ' + esc(adv.badge) + '</span><span class="xs-txt mut">Cel: ' + esc(getGoalObj().label) + '</span></div>' +
+    '<div>' + esc(adv.text) + '</div>' +
+    (hasApply ? '<button type="button" class="coach-apply" data-applyprog="' + activeIdx + ',' + adv.applyKg + ',' + (adv.applyReps || '') + '">⚡ Zastosuj ' + fmtKg(adv.applyKg) + ' kg</button>' : '') +
+  '</div>';
+}
+
+function isoWeekKey(ts) {
+  const d = new Date(ts);
+  const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - day);
+  const yrStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((utc - yrStart) / 86400000) + 1) / 7);
+  return utc.getUTCFullYear() + '-W' + pad2(wk);
+}
+
+function checkDeloadStatus() {
+  if (db.deloadSnoozedUntil && Date.now() < db.deloadSnoozedUntil) return null;
+  const ws = db.workouts || [];
+  if (ws.length < 10) return null;
+  const byWeek = {};
+  ws.forEach(w => {
+    const k = isoWeekKey(w.startedAt || w.endedAt || Date.now());
+    byWeek[k] = (byWeek[k] || 0) + Math.max(1, vol(w));
+  });
+  let streak = 0;
+  let prevVol = null;
+  const now = Date.now();
+  for (let i = 0; i < 10; i++) {
+    const k = isoWeekKey(now - i * 7 * 86400000);
+    const v = byWeek[k] || 0;
+    if (v <= 0) {
+      if (i === 0) continue; // current week may just have started
+      break;
+    }
+    if (prevVol !== null && v < prevVol * 0.72) break; // already had a lighter week
+    streak++;
+    prevVol = v;
+  }
+  if (streak >= 6) return { needed: true, weeks: streak };
+  return null;
+}
+
+function deloadBannerHtml() {
+  const dl = checkDeloadStatus();
+  if (!dl) return '';
+  return '<div class="deload-banner">' +
+    '<div class="row between" style="gap:8px;margin-bottom:4px"><b>🛌 Sugerowany tydzień deload (lżejszy)</b>' +
+    '<button type="button" class="btn xs ghost" id="snoozeDeloadBtn" style="min-height:30px;padding:4px 8px">OK, później</button></div>' +
+    '<div class="xs-txt" style="color:var(--mut)">Trenujesz już ' + dl.weeks + ' tyg. z rzędu bez przerwy — zmniejsz ciężary o ~20% lub objętość o 1/3, żeby mięśnie zregenerowały się i ruszyły z nowym progresem.</div>' +
+  '</div>';
+}
+
+let setupDraftEq = null;
+let setupDraftGoal = 'masa';
+let setupDraftSoma = 'mezomorfik';
+let exOnlyMyEq = false;
+
+function openSetupModal(isEdit) {
+  setupDraftEq = Array.isArray(db.equipment) && db.equipment.length ? [...db.equipment] : [...ALL_EQ_IDS];
+  setupDraftGoal = getGoalObj().id;
+  setupDraftSoma = getSomatotype();
+  renderSetupModal(!!isEdit);
+}
+
+function renderSetupModal(isEdit) {
+  const fullOn = isFullGymSelected(setupDraftEq);
+  $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
+    '<div class="row between" style="margin-bottom:6px">' +
+      '<h2 style="margin:0">' + (isEdit ? '⚙️ Twój sprzęt i cel' : '👋 Dopasuj MójTrening') + '</h2>' +
+      '<button class="x" id="setupSkipX" aria-label="Zamknij">✕</button>' +
+    '</div>' +
+    '<div class="mut xs-txt" style="margin-bottom:12px">Wybierz sprzęt, którym dysponujesz — dobierzemy ćwiczenia, gotowy plan i tempo progresu dokładnie pod Ciebie.</div>' +
+    '<div class="small" style="font-weight:800;margin-bottom:6px">1. Jaki masz sprzęt?</div>' +
+    '<div class="eq-grid">' +
+      USER_EQUIPMENT_OPTS.map(o => {
+        const isOn = o.preset ? fullOn : setupDraftEq.includes(o.id);
+        return '<button type="button" class="eq-opt' + (o.preset ? ' preset' : '') + (isOn ? ' on' : '') + '" data-setupeq="' + o.id + '">' +
+          '<span>' + o.icon + '</span><span>' + esc(o.label) + '</span>' + (isOn ? '<span>✓</span>' : '') +
+        '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="small" style="font-weight:800;margin-bottom:6px">2. Twój cel treningowy</div>' +
+    '<div class="goal-grid">' +
+      GOAL_OPTS.map(g => '<button type="button" class="goal-opt' + (setupDraftGoal === g.id ? ' on' : '') + '" data-setupgoal="' + g.id + '">' + esc(g.label) + '</button>').join('') +
+    '</div>' +
+    '<div class="small" style="font-weight:800;margin-bottom:6px">3. Typ budowy ciała</div>' +
+    '<div class="soma-grid">' +
+      SOMATOTYPES.map(s => '<button type="button" class="soma-opt' + (setupDraftSoma === s.id ? ' on' : '') + '" data-setupsoma="' + s.id + '">' + esc(s.label) + '</button>').join('') +
+    '</div>' +
+    '<div class="row" style="gap:8px">' +
+      '<button type="button" class="btn pri" id="setupSaveBtn" style="flex:2">Zapisz i dobierz plan</button>' +
+      '<button type="button" class="btn ghost" id="setupSkipBtn" style="flex:1">' + (isEdit ? 'Anuluj' : 'Pomiń') + '</button>' +
+    '</div>' +
+  '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+}
+
+
 /* ===== Pomocniki ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2079,6 +2570,10 @@ let db = Object.assign({
   measurements: [],
   somatotype: 'mezomorfik',
   measReminders: { weightDays: 7, fullDays: 30, snoozedUntil: 0 },
+  equipment: null,
+  trainingGoal: 'Masa mięśniowa',
+  setupDone: false,
+  deloadSnoozedUntil: 0,
   profiles: [],
   activeProfileId: null,
   loggedOut: false
@@ -2096,7 +2591,11 @@ function workingSnapshot() {
     starterProg: db.starterProg || {},
     measurements: db.measurements || [],
     somatotype: db.somatotype || 'mezomorfik',
-    measReminders: db.measReminders || { weightDays: 7, fullDays: 30, snoozedUntil: 0 }
+    measReminders: db.measReminders || { weightDays: 7, fullDays: 30, snoozedUntil: 0 },
+    equipment: Array.isArray(db.equipment) ? db.equipment : null,
+    trainingGoal: db.trainingGoal || 'Masa mięśniowa',
+    setupDone: !!db.setupDone,
+    deloadSnoozedUntil: db.deloadSnoozedUntil || 0
   };
 }
 function applySnapshot(snap) {
@@ -2114,6 +2613,10 @@ function applySnapshot(snap) {
   if (s.measReminders && typeof s.measReminders === 'object') {
     db.measReminders = Object.assign({ weightDays: 7, fullDays: 30, snoozedUntil: 0 }, s.measReminders);
   }
+  if (Array.isArray(s.equipment)) db.equipment = s.equipment.filter(id => ALL_EQ_IDS.includes(id));
+  if (typeof s.trainingGoal === 'string' && s.trainingGoal) db.trainingGoal = s.trainingGoal;
+  if (typeof s.setupDone === 'boolean') db.setupDone = s.setupDone;
+  if (typeof s.deloadSnoozedUntil === 'number') db.deloadSnoozedUntil = s.deloadSnoozedUntil;
 }
 function activeProfile() {
   if (db.loggedOut || !db.activeProfileId || !Array.isArray(db.profiles)) return null;
@@ -2182,6 +2685,7 @@ function save() {
   });
 })();
 
+if (isLimitedEquipment()) exOnlyMyEq = true;
 const THEME_KEY = 'mojtrening_theme';
 const LANG_KEY = 'mojtrening_lang';
 function getLang() {
@@ -2752,6 +3256,7 @@ function renderHowtoBody(name) {
       '<button type="button" data-howto-mode="3d" class="' + (howtoViewMode === '3d' ? 'on' : '') + '">🧍 3D Mięśnie</button>' +
     '</div>' +
     (howtoViewMode === '3d' ? block3d : demoBlock(name)) +
+    coachCardHtml(name) +
     chartBlock(name) +
     '<button class="btn pri" id="mclose2" style="margin-top:14px">Zamknij</button></div></div>';
 }
@@ -2857,7 +3362,7 @@ function renderRestHost() {
   el.dataset.restKey = stateKey;
   if (rest.minimized) {
     el.innerHTML = '<div class="rest-pill" id="restPill">' +
-      '<span id="restPillTxt" style="font-weight:800;color:' + (rest.done ? '#4ADE80' : '#60A5FA') + '">' + (rest.done ? '✓ Koniec przerwy!' : '⏱ ' + fmtRest(left)) + '</span>' +
+      '<span id="restPillTxt" style="font-weight:800;color:' + (rest.done ? '#4ADE80' : 'var(--acc)') + '">' + (rest.done ? '✓ Koniec przerwy!' : '⏱ ' + fmtRest(left)) + '</span>' +
       '<button class="btn xs pri" data-rest="expand">Otwórz</button>' +
       '<button class="btn xs ghost" data-rest="skip">Pomiń</button>' +
     '</div>';
@@ -3237,6 +3742,7 @@ function viewTreningStart() {
 
   return (prof ? '<div class="mut small" style="margin-bottom:8px"><span>Cześć,</span> <b style="color:var(--txt)">' + esc(prof.name) + '</b> 👋 · <span>Cel:</span> <span>' + esc(prof.goal || 'Budować mięśnie') + '</span></div>' : '') +
     measReminderBannerHtml() +
+    deloadBannerHtml() +
     '<div class="card hero">' +
       '<div class="row between" style="margin-bottom:8px"><span class="badge">✨ Następny trening</span><span class="badge ' + recBadgeClass(avgRec) + '">Regeneracja ' + avgRec + '%</span></div>' +
       '<div class="plan-card">' +
@@ -3312,6 +3818,7 @@ function viewTreningActive() {
         '</div>'; })() : '') +
         '<div class="prev">' + (l ? 'Ostatnio (' + esc(dstr(l.w.startedAt)) + '): ' + esc(setsTxt(l.e.sets)) : 'Pierwszy raz — brak wcześniejszego wyniku') + '</div>' +
         (e.target ? '<div class="sptarget">Cel: ' + esc(e.target) + '</div>' : '') +
+        coachCardHtml(e.name, i) +
         '<table class="sets-tbl"><tr><th>#</th><th>Poprzednio</th><th>kg</th><th>Powt.</th><th>✓</th><th></th></tr>' +
         e.sets.map((st, j) => {
           const ps = l && (l.e.sets[j] || l.e.sets[l.e.sets.length - 1]);
@@ -3401,18 +3908,56 @@ function nearestScheduledRoutine() {
 
 function viewZestawy() {
   const myPlans = plans();
-  let h = '<h2>📋 Gotowe plany startowe</h2>' +
+  const gen = generateEquipmentPlan();
+  const genAllEx = [...new Set(gen.days.flatMap(d => d.ex.map(x => x[0])))];
+  const genMSet = planMuscleSet(genAllEx);
+
+  let h = '<div class="eq-bar">' +
+    '<div class="eq-bar-txt"><b>Sprzęt:</b> ' + esc(gen.eqSummary) + ' · <b>Cel:</b> ' + esc(gen.goal.label) + '</div>' +
+    '<button type="button" class="btn xs" id="openEquipModalBtn" style="flex-shrink:0">⚙️ Zmień</button>' +
+  '</div>';
+
+  h += '<div class="card hero" id="eqPlanCard">' +
+    '<div class="row between" style="margin-bottom:8px;gap:6px;flex-wrap:wrap">' +
+      '<span class="badge">✨ Plan dobrany pod Twój sprzęt</span>' +
+      '<span class="badge green">' + esc(gen.goal.label) + ' · ' + esc(gen.goal.repTxt) + ' powt.</span>' +
+    '</div>' +
+    '<div class="plan-card" style="margin-bottom:10px">' +
+      '<div class="plan-mini">' + renderBodyMapSvg('plan', genMSet) + '</div>' +
+      '<div class="plan-body">' +
+        '<b style="font-size:15.5px;display:block">' + esc(gen.splitName) + ' · ' + esc(gen.freq) + '</b>' +
+        '<div class="xs-txt mut" style="margin-top:3px">100% ćwiczeń dopasowanych do: ' + esc(gen.eqSummary) + ' · ' + esc(gen.time) + '</div>' +
+      '</div>' +
+    '</div>' +
+    gen.days.map((d, di) => '<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);gap:8px">' +
+      '<div style="min-width:0">' +
+        '<div class="row" style="gap:6px"><b class="small">' + esc(d.name) + '</b><span class="xs-txt mut">' + d.ex.length + ' ćw.</span></div>' +
+        '<div class="xs-txt mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + d.ex.map(x => esc(x[0])).join(', ') + '</div>' +
+      '</div>' +
+      '<div class="row" style="gap:5px;flex-shrink:0">' +
+        '<button type="button" class="btn xs pri" data-startgen="' + di + '">▶ Start</button>' +
+        '<button type="button" class="btn xs" data-savegen="' + di + '" title="Zapisz jako moją rutynę">＋ Zapisz</button>' +
+      '</div>' +
+    '</div>').join('') +
+  '</div>';
+
+  h += '<h2 style="margin-top:16px">📋 Gotowe plany startowe</h2>' +
     '<div class="mut small" style="margin-bottom:10px">Wybierz gotowy plan — aplikacja sama podpowiada kolejny dzień z rotacji.</div>';
 
   STARTER_PLANS.forEach(p => {
     const nextIdx = starterNextDay(p);
     const allPlanEx = [...new Set(p.days.flatMap(d => d.ex.map(x => x[0])))];
     const mSet = planMuscleSet(allPlanEx);
+    const eqSt = starterPlanEquipMatches(p);
+    const eqBadge = eqSt.ok
+      ? '<span class="badge green">✓ Pasuje do sprzętu</span>'
+      : '<span class="badge orange">Wymaga innego sprzętu</span>';
     h += '<div class="card">' +
       '<div class="plan-card" style="margin-bottom:10px">' +
         '<div class="plan-mini">' + renderBodyMapSvg('plan', mSet) + '</div>' +
         '<div class="plan-body">' +
-          '<div class="row wrap" style="gap:5px;margin-bottom:4px"><span class="badge">' + esc(p.level) + '</span><span class="xs-txt mut">' + esc(p.freq) + ' · ' + esc(p.time) + '</span></div>' +
+          '<div class="row wrap" style="gap:5px;margin-bottom:4px"><span class="badge">' + esc(p.level) + '</span>' + eqBadge + '</div>' +
+          '<div class="xs-txt mut" style="margin-bottom:2px">' + esc(p.freq) + ' · ' + esc(p.time) + '</div>' +
           '<b style="font-size:15.5px;display:block">' + esc(p.title) + '</b>' +
           '<div class="xs-txt mut" style="margin-top:4px">' + esc(p.desc) + '</div>' +
         '</div>' +
@@ -3458,12 +4003,17 @@ function viewCwiczenia() {
   const q = exQ.trim().toLowerCase();
   const list = allNames().filter(n => {
     if (exGrp && exGrp !== 'Wszystkie' && groupOf(n) !== exGrp) return false;
+    if (exOnlyMyEq && !matchesUserEquipment(n)) return false;
     if (exEq && eqOf(n) !== exEq) return false;
     if (q && !n.toLowerCase().includes(q)) return false;
     return true;
   });
   return '<h2>💪 Biblioteka ćwiczeń (' + list.length + ')</h2>' +
     '<input type="search" id="exSearch" placeholder="Szukaj ćwiczenia (np. przysiad, biceps)..." value="' + esc(exQ) + '" style="margin-bottom:8px">' +
+    '<div class="row between" style="gap:8px;margin-bottom:4px;flex-wrap:wrap">' +
+      '<button type="button" id="toggleMyEqFilter" class="myeq-toggle' + (exOnlyMyEq ? ' on' : '') + '">' + (exOnlyMyEq ? '✓ ' : '') + 'Tylko mój sprzęt</button>' +
+      '<button type="button" class="btn xs ghost" id="openEquipModalBtn" style="min-height:36px">⚙️ ' + esc(equipmentSummaryText()) + '</button>' +
+    '</div>' +
     '<div class="chips">' + groups.map(g => '<button data-exgrp="' + esc(g === 'Wszystkie' ? '' : g) + '" class="' + ((g === 'Wszystkie' && !exGrp) || exGrp === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>' +
     eqChips('data-exeq', exEq) +
     '<div class="list">' +
@@ -3473,7 +4023,7 @@ function viewCwiczenia() {
           '<span class="row" style="gap:10px;min-width:0">' + thumbSvg(n) +
             '<span style="min-width:0"><b style="display:block;font-size:14.5px">' + esc(n) + '</b>' +
             '<small>' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + (l ? ' · ost. ' + fmtKg(Math.max(...l.e.sets.map(s => num(s.kg)))) + ' kg' : '') + '</small></span>' +
-          '</span><span style="color:#60A5FA;font-weight:800;font-size:16px">›</span></button>';
+          '</span><span style="color:var(--acc);font-weight:800;font-size:16px">›</span></button>';
       }).join('') : '<div class="card empty">Brak ćwiczeń pasujących do filtrów.</div>') +
     '</div>';
 }
@@ -3575,6 +4125,14 @@ function viewKontoProfil() {
     '</div>';
   }
 
+  // Karta sprzętu i celu w profilu
+  h += '<div class="card" style="padding:12px 14px">' +
+    '<div class="row between" style="gap:8px;margin-bottom:6px"><b class="small">🏋️ Twój sprzęt i cel</b>' +
+    '<button type="button" class="btn xs" id="openEquipModalBtn">Zmień</button></div>' +
+    '<div class="xs-txt mut"><b>Sprzęt:</b> ' + esc(equipmentSummaryText()) + '</div>' +
+    '<div class="xs-txt mut" style="margin-top:2px"><b>Cel i progres:</b> ' + esc(getGoalObj().label) + ' (' + esc(getGoalObj().repTxt) + ' powt.)</div>' +
+  '</div>';
+
   // Przełącznik: Sylwetka 3D i pomiary | Wykresy i rekordy
   h += '<div class="pill-switch full" style="margin-top:12px">' +
     '<button type="button" data-kptab="avatar" class="' + (kontoProfTab === 'avatar' ? 'on' : '') + '">🧍 Sylwetka 3D i pomiary</button>' +
@@ -3657,6 +4215,7 @@ function viewKontoProfil() {
       '</div>' +
     '</div>';
   } else {
+    h += deloadBannerHtml();
     // Rekordy życiowe (PR) w zakładce Wykresy i rekordy
     const prs = [];
     const seen = new Set();
@@ -4172,6 +4731,115 @@ document.addEventListener('click', e => {
   // Zamykanie modala
   if (t.id === 'mbg' || t.id === 'mclose' || t.id === 'mclose2') { closeModal(); return; }
 
+  // v17: Sprzęt, setup modal, plan pod sprzęt, trener progresu, deload
+  if (t.closest('#openEquipModalBtn')) { openSetupModal(true); return; }
+  if (t.closest('#toggleMyEqFilter')) { exOnlyMyEq = !exOnlyMyEq; render(); return; }
+  if (t.closest('#snoozeDeloadBtn')) { db.deloadSnoozedUntil = Date.now() + 7 * 86400000; save(); render(); return; }
+
+  const seq = t.closest('[data-setupeq]');
+  if (seq) {
+    const id = seq.dataset.setupeq;
+    if (!Array.isArray(setupDraftEq)) setupDraftEq = [...ALL_EQ_IDS];
+    if (id === 'full_gym') {
+      setupDraftEq = [...ALL_EQ_IDS];
+    } else {
+      if (setupDraftEq.includes(id)) {
+        if (setupDraftEq.length > 1) setupDraftEq = setupDraftEq.filter(x => x !== id);
+        else toast('Wybierz przynajmniej jedną opcję sprzętu');
+      } else {
+        setupDraftEq = [...setupDraftEq, id];
+      }
+    }
+    renderSetupModal(!!db.setupDone);
+    return;
+  }
+  const sgo = t.closest('[data-setupgoal]');
+  if (sgo) { setupDraftGoal = sgo.dataset.setupgoal; renderSetupModal(!!db.setupDone); return; }
+  const sso = t.closest('[data-setupsoma]');
+  if (sso) { setupDraftSoma = sso.dataset.setupsoma; renderSetupModal(!!db.setupDone); return; }
+
+  if (t.id === 'setupSaveBtn') {
+    db.equipment = Array.isArray(setupDraftEq) && setupDraftEq.length ? [...setupDraftEq] : [...ALL_EQ_IDS];
+    setGoalById(setupDraftGoal);
+    setSomatotype(setupDraftSoma);
+    db.setupDone = true;
+    exOnlyMyEq = isLimitedEquipment();
+    save(); closeModal(); render();
+    toast('Zapisano sprzęt i dobrano plan ✓');
+    return;
+  }
+  if (t.id === 'setupSkipBtn' || t.id === 'setupSkipX') {
+    if (!db.setupDone) {
+      db.setupDone = true;
+      if (!Array.isArray(db.equipment) || !db.equipment.length) db.equipment = [...ALL_EQ_IDS];
+      save();
+    }
+    closeModal(); render();
+    return;
+  }
+
+  const startGen = t.closest('[data-startgen]');
+  if (startGen) {
+    const dayIdx = +startGen.dataset.startgen;
+    const gen = generateEquipmentPlan();
+    const day = gen.days[dayIdx];
+    if (!day) return;
+    if (db.active && !confirm('Masz aktywny trening. Zastąpić go wybranym planem?')) return;
+    db.active = {
+      id: uid(),
+      startedAt: Date.now(),
+      starter: { planId: 'eq_gen', dayIdx, title: gen.title, day: day.name },
+      exercises: day.ex.map(([name, setsN, repsTxt]) => ({
+        name,
+        target: setsN + '×' + repsTxt,
+        sets: Array.from({ length: setsN }, () => ({ kg: '', reps: '', done: false }))
+      }))
+    };
+    inlineOpen = {};
+    tab = 'trening';
+    save(); render(); window.scrollTo(0, 0);
+    toast('Rozpoczęto: ' + day.name);
+    return;
+  }
+
+  const saveGen = t.closest('[data-savegen]');
+  if (saveGen) {
+    const dayIdx = +saveGen.dataset.savegen;
+    const gen = generateEquipmentPlan();
+    const day = gen.days[dayIdx];
+    if (!day) return;
+    const newPlan = {
+      id: uid(),
+      name: day.name + ' (' + gen.goal.label + ')',
+      exercises: day.ex.map(x => x[0]),
+      createdAt: Date.now()
+    };
+    plans().push(newPlan);
+    save(); render();
+    toast('Zapisano w Moich rutynach ✓');
+    return;
+  }
+
+  const applyProg = t.closest('[data-applyprog]');
+  if (applyProg && db.active) {
+    const [exIdxStr, kgStr, repsStr] = applyProg.dataset.applyprog.split(',');
+    const exIdx = +exIdxStr;
+    const kgVal = num(kgStr);
+    const ex = db.active.exercises[exIdx];
+    if (ex && Array.isArray(ex.sets) && kgVal > 0) {
+      ex.sets.forEach(st => {
+        if (!st.done) {
+          st.kg = String(kgVal);
+          if (!st.reps && repsStr) st.reps = repsStr;
+        }
+      });
+      save(); render();
+      toast('Ustawiono ' + fmtKg(kgVal) + ' kg dla serii ✓');
+    }
+    return;
+  }
+
+
   // Stoper przerwy
   const rb = t.closest('[data-rest]');
   if (rb) {
@@ -4426,6 +5094,8 @@ document.addEventListener('click', e => {
 
     const somatotype = ($('#pfSomatotype') && $('#pfSomatotype').value) || getSomatotype();
     db.somatotype = somatotype;
+    const matchedGoal = GOAL_OPTS.find(g => g.profileVal === goal || g.label === goal);
+    if (matchedGoal) db.trainingGoal = matchedGoal.label;
     if (t.dataset.edit === '1' && activeProfile()) {
       const p = activeProfile();
       Object.assign(p, { name, pin, age, height, startWeight, goal, weeklyGoal, somatotype });
@@ -5059,6 +5729,11 @@ render();
 renderRestHost();
 checkRemindersOnOpen();
 cloudInit();
+if (!db.setupDone && (!Array.isArray(db.equipment) || !db.equipment.length) && !db.active && !$('#modal').innerHTML) {
+  setTimeout(() => {
+    if (!db.setupDone && !db.active && !$('#modal').innerHTML) openSetupModal(false);
+  }, 180);
+}
 
 
 </script>
