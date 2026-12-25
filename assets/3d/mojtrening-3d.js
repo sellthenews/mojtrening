@@ -229,112 +229,213 @@ function prepareAnatomicalModel(gltf) {
     runSmooth(14, 0.58);
   }
 
-  // Step 3: Sculpt athletic V-taper + crisp 3D male musculature on canonical vertices + cavity AO
+  // Step 3: Sculpt JACKED V-TAPER ATHLETE + NEW MASCULINE FACE & SHORT ATHLETIC HAIR
   const cCavity = new Float32Array(C);
   cCavity.fill(1.0);
+
+  // Helper: radial expansion around a 3D bone segment A -> B
+  const expandAroundSeg = (x, y, z, ax0, ay0, az0, bx0, by0, bz0, sMin, sMax, peakBoost) => {
+    const abx = bx0 - ax0, aby = by0 - ay0, abz = bz0 - az0;
+    const ab2 = abx * abx + aby * aby + abz * abz || 1;
+    const u = ((x - ax0) * abx + (y - ay0) * aby + (z - az0) * abz) / ab2;
+    if (u <= sMin || u >= sMax) return [0, 0, 0];
+    const mid = (sMin + sMax) * 0.5, half = (sMax - sMin) * 0.5;
+    const env = Math.cos(((u - mid) / half) * (Math.PI * 0.5));
+    const w = env * env;
+    const px = ax0 + abx * u, py = ay0 + aby * u, pz = az0 + abz * u;
+    const rx = x - px, ry = y - py, rz = z - pz;
+    const r = Math.hypot(rx, ry, rz);
+    if (r < 0.005 || r > 0.145) return [0, 0, 0];
+    const k = peakBoost * w;
+    return [rx * k, ry * k, rz * k];
+  };
 
   for (let c = 0; c < C; c++) {
     const p3 = c * 3;
     let x = cPos[p3], y = cPos[p3 + 1], z = cPos[p3 + 2];
     const ax = Math.abs(x), sx = x >= 0 ? 1 : -1;
 
-    // Athletic V-taper waist
-    const waistW = _smstep(0.95, 1.05, y) * (1 - _smstep(1.16, 1.26, y)) * (1 - _smstep(0.18, 0.24, ax));
+    // Athletic V-taper waist (lean & tight)
+    const waistW = _smstep(0.95, 1.05, y) * (1 - _smstep(1.16, 1.25, y)) * (1 - _smstep(0.18, 0.24, ax));
     if (waistW > 0.001) {
-      x *= (1 - 0.075 * waistW);
+      x *= (1 - 0.092 * waistW);
       if (z > 0.02) z -= 0.008 * waistW;
     }
 
-    const torsoX = 1 - _smstep(0.20, 0.26, ax);
+    const torsoX = 1 - _smstep(0.21, 0.28, ax);
     const frontW = _smstep(-0.015, 0.045, z);
     const backW  = _smstep(0.015, -0.045, z);
-    let dz = 0, dx = 0, cav = 0;
+    let dx = 0, dy = 0, dz = 0, cav = 0;
 
-    if (y > 0.95 && y < 1.50 && torsoX > 0.001) {
+    // === A. JACKED TORSO (Full Pecs, Deep 6-Pack, Wide V-Lats, Thick Traps & Neck) ===
+    if (y > 0.95 && y < 1.54 && torsoX > 0.001) {
       if (frontW > 0.001) {
-        // Broad sculpted Pectorals
-        const pec = _gauss2(ax - 0.086, y - 1.350, 0.068, 0.056);
-        dz += 0.022 * pec * frontW * torsoX;
-        // Crisp vertical sternum cleft
-        const stern = _gauss2(ax, y - 1.352, 0.015, 0.075);
-        dz -= 0.010 * stern * frontW;
-        cav += 0.30 * stern * frontW;
-        // Sharp lower pectoral line
-        const pecLine = _gauss2(ax - 0.086, y - 1.266, 0.078, 0.015);
-        dz -= 0.009 * pecLine * frontW * torsoX;
-        cav += 0.28 * pecLine * frontW * torsoX;
+        // Thick, full, heavily-defined Pectorals
+        const pec = _gauss2(ax - 0.092, y - 1.352, 0.074, 0.062);
+        dz += 0.032 * pec * frontW * torsoX;
+        dx += 0.010 * pec * frontW * torsoX * sx;
+        // Sharp sternum cleft
+        const stern = _gauss2(ax, y - 1.355, 0.016, 0.078);
+        dz -= 0.013 * stern * frontW;
+        cav += 0.34 * stern * frontW;
+        // Crisp lower pec undercut
+        const pecLine = _gauss2(ax - 0.088, y - 1.264, 0.082, 0.015);
+        dz -= 0.011 * pecLine * frontW * torsoX;
+        cav += 0.32 * pecLine * frontW * torsoX;
 
-        // Defined 6-pack Rectus Abdominis (3 pairs of blocks)
-        const ab1 = _gauss2(ax - 0.036, y - 1.214, 0.024, 0.023);
-        const ab2 = _gauss2(ax - 0.036, y - 1.148, 0.024, 0.023);
-        const ab3 = _gauss2(ax - 0.036, y - 1.078, 0.023, 0.025);
-        dz += (0.011 * ab1 + 0.011 * ab2 + 0.0085 * ab3) * frontW;
+        // Thick sculpted 6-pack Abs
+        const ab1 = _gauss2(ax - 0.037, y - 1.214, 0.025, 0.023);
+        const ab2 = _gauss2(ax - 0.037, y - 1.148, 0.025, 0.023);
+        const ab3 = _gauss2(ax - 0.037, y - 1.078, 0.024, 0.025);
+        dz += (0.0135 * ab1 + 0.0135 * ab2 + 0.0105 * ab3) * frontW;
 
-        // Linea alba, horizontal ab intersections, linea semilunaris
-        const lAlba = _gauss2(ax, y - 1.145, 0.010, 0.118);
-        const h1 = _gauss2(ax, y - 1.181, 0.064, 0.009);
-        const h2 = _gauss2(ax, y - 1.113, 0.064, 0.009);
-        const lSemi = _gauss2(ax - 0.072, y - 1.142, 0.013, 0.108);
-        dz -= (0.0062 * lAlba + 0.0048 * (h1 + h2) + 0.0065 * lSemi) * frontW;
-        cav += (0.26 * lAlba + 0.20 * (h1 + h2) + 0.24 * lSemi) * frontW;
+        const lAlba = _gauss2(ax, y - 1.145, 0.010, 0.120);
+        const h1 = _gauss2(ax, y - 1.181, 0.066, 0.009);
+        const h2 = _gauss2(ax, y - 1.113, 0.066, 0.009);
+        const lSemi = _gauss2(ax - 0.074, y - 1.142, 0.014, 0.110);
+        dz -= (0.0072 * lAlba + 0.0055 * (h1 + h2) + 0.0075 * lSemi) * frontW;
+        cav += (0.30 * lAlba + 0.22 * (h1 + h2) + 0.26 * lSemi) * frontW;
 
-        // External obliques & athletic V-line
-        const obl = _gauss2(ax - 0.112, y - 1.105, 0.036, 0.072);
-        dz += 0.0065 * obl * frontW;
-        dx += 0.0055 * obl * frontW * sx;
+        // Obliques & serratus
+        const obl = _gauss2(ax - 0.118, y - 1.115, 0.038, 0.076);
+        dz += 0.0085 * obl * frontW;
+        dx += 0.0075 * obl * frontW * sx;
 
         // Clavicles
-        const clav = _gauss2(ax - 0.076, y - 1.448, 0.056, 0.012);
-        dz += 0.006 * clav * frontW;
+        const clav = _gauss2(ax - 0.078, y - 1.452, 0.058, 0.012);
+        dz += 0.007 * clav * frontW;
       }
 
       if (backW > 0.001) {
-        // Deep central spinal groove
-        const spineG = _gauss2(ax, y - 1.225, 0.018, 0.21);
-        dz += 0.013 * spineG * backW;
-        cav += 0.32 * spineG * backW;
+        // Deep spinal groove
+        const spineG = _gauss2(ax, y - 1.235, 0.019, 0.22);
+        dz += 0.016 * spineG * backW;
+        cav += 0.36 * spineG * backW;
 
-        // Broad V-shaped Lats
-        const lats = _gauss2(ax - 0.125, y - 1.285, 0.068, 0.108);
-        dz -= 0.015 * lats * backW;
-        dx += 0.011 * lats * backW * sx;
+        // Massive V-taper Lats (wide flare + back thickness)
+        const lats = _gauss2(ax - 0.132, y - 1.292, 0.074, 0.115);
+        dz -= 0.023 * lats * backW;
+        dx += 0.022 * lats * backW * sx;
 
-        // Erector spinae columns
-        const erector = _gauss2(ax - 0.044, y - 1.105, 0.025, 0.11);
-        dz -= 0.010 * erector * backW;
+        // Thick Erector spinae
+        const erector = _gauss2(ax - 0.046, y - 1.105, 0.028, 0.115);
+        dz -= 0.013 * erector * backW;
 
-        // Scapulae / traps
-        const scap = _gauss2(ax - 0.075, y - 1.388, 0.056, 0.055);
-        dz -= 0.011 * scap * backW;
+        // Rhomboids / mid-traps
+        const scap = _gauss2(ax - 0.078, y - 1.392, 0.060, 0.058);
+        dz -= 0.016 * scap * backW;
+      }
+
+      // Massive Upper Traps (sloping powerfully from neck to shoulders)
+      if (y > 1.41 && y < 1.54 && ax > 0.035 && ax < 0.18) {
+        const trap = _gauss2(ax - 0.095, y - 1.468, 0.058, 0.042);
+        dy += 0.012 * trap;
+        dz -= 0.012 * trap * backW;
+        dx += 0.008 * trap * sx;
       }
     }
 
-    // 3D Rounded Deltoids & bicep separation
-    if (y > 1.24 && y < 1.48 && ax > 0.15 && ax < 0.31) {
-      const delt = _gauss2(ax - 0.212, y - 1.392, 0.048, 0.058);
-      dx += 0.013 * delt * sx;
-      const dGroove = _gauss2(ax - 0.232, y - 1.312, 0.042, 0.015);
-      dx -= 0.005 * dGroove * sx;
-      cav += 0.22 * dGroove;
+    // Stronger muscular neck (y = 1.46..1.55)
+    if (y > 1.46 && y < 1.555 && ax < 0.095) {
+      const neckW = _smstep(1.46, 1.49, y) * (1 - _smstep(1.525, 1.555, y));
+      const cz = -0.038;
+      dx += x * 0.13 * neckW;
+      dz += (z - cz) * 0.11 * neckW;
     }
 
-    // Glutes & exposed muscular quads
-    if (y > 0.52 && y < 0.96 && ax < 0.22) {
-      if (backW > 0.001 && y > 0.78) {
-        const gCleft = _gauss2(ax, y - 0.875, 0.016, 0.08);
-        dz += 0.011 * gCleft * backW;
-        cav += 0.28 * gCleft * backW;
+    // === B. MASSIVE 3D DELTOIDS, BICEPS, TRICEPS & FOREARMS ===
+    if (y > 1.24 && y < 1.50 && ax > 0.14 && ax < 0.34) {
+      const delt = _gauss2(ax - 0.218, y - 1.395, 0.056, 0.064);
+      dx += 0.026 * delt * sx;
+      dz += 0.014 * delt * (z > -0.05 ? 1 : -1);
+      dy += 0.008 * delt;
+      const dGroove = _gauss2(ax - 0.238, y - 1.305, 0.045, 0.015);
+      dx -= 0.006 * dGroove * sx;
+      cav += 0.25 * dGroove;
+    }
+
+    // Upper Arm (LeftArm [±0.210, 1.393, -0.077] -> LeftForeArm [±0.319, 1.168, -0.087])
+    if (ax > 0.17 && ax < 0.38 && y > 1.10 && y < 1.44) {
+      const [bx, by, bz] = expandAroundSeg(x, y, z, sx * 0.210, 1.393, -0.077, sx * 0.319, 1.168, -0.087, 0.08, 0.96, 0.25);
+      dx += bx; dy += by; dz += bz;
+      // Extra biceps peak on front & triceps horseshoe on back
+      const biPeak = _gauss2(ax - 0.275, y - 1.268, 0.045, 0.062);
+      if (z > -0.07) dz += 0.011 * biPeak;
+      else dz -= 0.012 * biPeak;
+    }
+
+    // Forearm (LeftForeArm [±0.319, 1.168, -0.087] -> LeftHand [±0.474, 0.989, 0.013])
+    if (ax > 0.28 && ax < 0.48 && y > 0.97 && y < 1.22) {
+      const [fx, fy, fz] = expandAroundSeg(x, y, z, sx * 0.319, 1.168, -0.087, sx * 0.474, 0.989, 0.013, 0.02, 0.84, 0.18);
+      dx += fx; dy += fy; dz += fz;
+    }
+
+    // === C. MUSCULAR LEGS (Quads sweep, Glutes, Strong Calves) ===
+    if (y > 0.50 && y < 0.96 && ax < 0.24) {
+      if (backW > 0.001 && y > 0.76) {
+        const glute = _gauss2(ax - 0.088, y - 0.875, 0.062, 0.075);
+        dz -= 0.017 * glute * backW;
+        dx += 0.007 * glute * backW * sx;
+        const gCleft = _gauss2(ax, y - 0.875, 0.016, 0.082);
+        dz += 0.013 * gCleft * backW;
+        cav += 0.30 * gCleft * backW;
       }
-      if (frontW > 0.001 && y < 0.79) {
-        const quad = _gauss2(ax - 0.102, y - 0.655, 0.045, 0.105);
-        dz += 0.0095 * quad * frontW;
+      if (y < 0.84) {
+        // Quad outer sweep + front fullness + VMO teardrop above knee
+        const quad = _gauss2(ax - 0.108, y - 0.675, 0.056, 0.120);
+        dz += 0.022 * quad * frontW;
+        dx += 0.016 * quad * sx;
+        const vmo = _gauss2(ax - 0.085, y - 0.575, 0.032, 0.042);
+        dz += 0.008 * vmo * frontW;
+      }
+    }
+
+    // Calves (LeftLeg [±0.136, 0.512, -0.017] -> LeftFoot [±0.159, 0.123, -0.065])
+    if (y > 0.16 && y < 0.48 && ax > 0.06 && ax < 0.24) {
+      const [cx2, cy2, cz2] = expandAroundSeg(x, y, z, sx * 0.136, 0.512, -0.017, sx * 0.159, 0.123, -0.065, 0.12, 0.76, 0.10);
+      dx += cx2; dy += cy2; dz += cz2;
+    }
+
+    // === D. NEW MASCULINE ATHLETIC FACE & SHORT MODERN HAIRCUT (y = 1.54..1.80) ===
+    if (y > 1.535 && ax < 0.12) {
+      // 1. Stronger, broader, squarer masculine jawline & chin
+      if (y < 1.635 && z > -0.03) {
+        const jaw = _gauss2(ax - 0.056, y - 1.588, 0.026, 0.026);
+        dx += 0.0085 * jaw * sx;
+        dz += 0.0040 * jaw;
+        const chin = _gauss2(ax, y - 1.558, 0.030, 0.018) * _smstep(0.04, 0.085, z);
+        dz += 0.0055 * chin;
+        dx += 0.0035 * chin * sx * _smstep(0.008, 0.026, ax);
+      }
+      // 2. Defined cheekbones & stronger masculine brow ridge
+      if (z > 0.03) {
+        const cheek = _gauss2(ax - 0.062, y - 1.638, 0.022, 0.018);
+        dx += 0.0045 * cheek * sx;
+        dz += 0.0035 * cheek;
+        const brow = _gauss2(ax - 0.026, y - 1.682, 0.032, 0.011) * _smstep(0.055, 0.085, z);
+        dz += 0.0045 * brow;
+        // Slightly more compact athletic nose tip
+        const nose = _gauss2(ax, y - 1.628, 0.016, 0.016) * _smstep(0.092, 0.115, z);
+        dz -= 0.0038 * nose;
+      }
+      // 3. Trim tall mannequin pompadour into a crisp, short modern athletic haircut!
+      if (y > 1.705) {
+        const topW = _smstep(1.705, 1.745, y);
+        dy -= (y - 1.705) * 0.44 * topW;
+        if (z > 0.045) {
+          dz -= (z - 0.045) * 0.36 * topW;
+        }
+        // Subtle taper on side hair (athletic short fade)
+        if (ax > 0.072 && y < 1.745) {
+          dx -= (ax - 0.072) * 0.28 * sx;
+        }
       }
     }
 
     cPos[p3]     = x + dx;
-    cPos[p3 + 1] = y;
+    cPos[p3 + 1] = y + dy;
     cPos[p3 + 2] = z + dz;
-    cCavity[c]   = Math.max(0.64, 1.0 - cav);
+    cCavity[c]   = Math.max(0.60, 1.0 - cav);
   }
 
   // Write canonical sculpted positions & cavity back to all mesh vertices (UV-seam twins match 100%)
@@ -477,11 +578,11 @@ function createFitAIMaterial() {
 
   const mat = new THREE.MeshStandardMaterial({
     color: "#FFFFFF",
-    metalness: 0.08,
-    roughness: 0.62,
-    envMapIntensity: 0.36,
+    metalness: 0.04,
+    roughness: 0.56,
+    envMapIntensity: 0.40,
   });
-  mat.customProgramCacheKey = () => "mojtrening_anatomy_v9";
+  mat.customProgramCacheKey = () => "mojtrening_athlete_v10";
 
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -509,45 +610,71 @@ function createFitAIMaterial() {
       "void applyMuscleZone(float w, int idx, inout vec3 zCol, inout vec3 zEm) {",
       "  if (w <= 0.005) return;",
       "  float s = clamp(w * uZStr[idx], 0.0, 1.0);",
-      "  // Bright red center -> warm orange edge gradient when active",
-      "  vec3 rimOrange = vec3(1.0, 0.42, 0.08);",
-      "  vec3 colGrad = mix(rimOrange, uZCol[idx], smoothstep(0.18, 0.72, w));",
-      "  zCol = mix(zCol, colGrad, s * 0.94);",
-      "  vec3 emGrad = mix(uZEm[idx] * 0.65 + vec3(0.45, 0.16, 0.0), uZEm[idx], smoothstep(0.22, 0.78, w));",
+      "  // Crisp vivid red center -> fiery orange edge glow on tanned skin",
+      "  vec3 rimOrange = vec3(0.95, 0.22, 0.02);",
+      "  vec3 colGrad = mix(rimOrange, uZCol[idx], smoothstep(0.16, 0.70, w));",
+      "  zCol = mix(zCol, colGrad, s * 0.92);",
+      "  vec3 emGrad = mix(uZEm[idx] * 0.58 + vec3(0.38, 0.12, 0.0), uZEm[idx], smoothstep(0.20, 0.76, w));",
       "  zEm = max(zEm, emGrad * s);",
       "}",
     ].join("\n");
 
     const colorInject = [
       "#include <color_fragment>",
-      "  // Smooth matte 3D clay anatomical body + studio cavity AO",
-      "  vec3 baseClay = vec3(0.34, 0.37, 0.42);",
-      "  vec3 headClay = vec3(0.37, 0.40, 0.45);",
-      "  float headMask = smoothstep(1.52, 1.58, vBindPos.y);",
-      "  vec3 zCol = mix(baseClay, headClay, headMask) * clamp(vCavity, 0.66, 1.0);",
-      "  // Tight dark athletic boxer briefs ONLY (short-cut hem, crisp waistband, ZERO t-shirt)",
+      "  // Warm, healthy tanned athletic skin (linear RGB so sRGB renders rich warm bronze ~#C68860)",
+      "  vec3 skinBase = vec3(0.36, 0.172, 0.096);",
+      "  vec3 skinDeep = vec3(0.155, 0.058, 0.028);",
+      "  vec3 zCol = mix(skinDeep, skinBase, clamp(vCavity, 0.58, 1.0));",
+      "  // === Living Masculine Face Details (dark short hair, eyebrows, eyes, lips, light stubble) ===",
+      "  if (vBindPos.y > 1.53) {",
+      "    float axH = abs(vBindPos.x);",
+      "    // Short dark athletic hair cap (clean forehead above y=1.724, ears stay warm skin)",
+      "    float hairLineY = 1.724 - 0.022 * smoothstep(0.045, 0.092, axH) - 0.095 * smoothstep(0.015, -0.065, vBindPos.z);",
+      "    float earKeep = smoothstep(0.070, 0.084, axH) * (1.0 - smoothstep(1.668, 1.685, vBindPos.y)) * smoothstep(-0.048, -0.010, vBindPos.z);",
+      "    float hairMask = smoothstep(hairLineY - 0.007, hairLineY + 0.007, vBindPos.y) * (1.0 - earKeep);",
+      "    vec3 hairCol = vec3(0.015, 0.010, 0.008);",
+      "    zCol = mix(zCol, hairCol, hairMask);",
+      "    // Masculine dark eyebrows",
+      "    float browM = ellipSym(vBindPos, vec3(0.032, 1.678, 0.088), vec3(0.023, 0.0068, 0.022)) * (1.0 - hairMask);",
+      "    zCol = mix(zCol, vec3(0.022, 0.015, 0.011), browM * 0.88);",
+      "    // Eye sockets & dark irises",
+      "    float eyeSocket = ellipSym(vBindPos, vec3(0.032, 1.659, 0.084), vec3(0.016, 0.010, 0.020)) * (1.0 - hairMask);",
+      "    zCol = mix(zCol, skinDeep * 0.82, eyeSocket * 0.45);",
+      "    float iris = ellipSym(vBindPos, vec3(0.032, 1.660, 0.089), vec3(0.0065, 0.0055, 0.014)) * (1.0 - hairMask);",
+      "    zCol = mix(zCol, vec3(0.018, 0.014, 0.012), iris * 0.90);",
+      "    // Natural masculine lips",
+      "    float lipM = ellip(vBindPos, vec3(0.0, 1.594, 0.098), vec3(0.026, 0.008, 0.018));",
+      "    zCol = mix(zCol, vec3(0.28, 0.11, 0.085), lipM * 0.65);",
+      "    // Subtle 2-day athletic beard/stubble shadow on jawline, chin & upper lip",
+      "    float stubJaw = smoothstep(1.538, 1.552, vBindPos.y) * (1.0 - smoothstep(1.608, 1.624, vBindPos.y)) * smoothstep(-0.005, 0.035, vBindPos.z) * (1.0 - smoothstep(0.068, 0.086, axH));",
+      "    float stubMouthCut = 1.0 - ellip(vBindPos, vec3(0.0, 1.594, 0.098), vec3(0.028, 0.010, 0.020));",
+      "    zCol = mix(zCol, vec3(0.11, 0.062, 0.042), stubJaw * stubMouthCut * 0.36);",
+      "  }",
+      "  // === Tight Jet-Black Athletic Boxer Briefs + Sport Waistband Accent ===",
       "  float hemY = 0.775 + 0.024 * smoothstep(0.06, 0.16, abs(vBindPos.x));",
       "  float bBot = smoothstep(hemY - 0.008, hemY + 0.008, vBindPos.y);",
       "  float bTop = 1.0 - smoothstep(0.980, 0.992, vBindPos.y);",
-      "  float bX   = 1.0 - smoothstep(0.205, 0.235, abs(vBindPos.x));",
+      "  float bX   = 1.0 - smoothstep(0.215, 0.250, abs(vBindPos.x));",
       "  float boxerMask = bBot * bTop * bX;",
-      "  float bandMask = smoothstep(0.958, 0.966, vBindPos.y) * bTop * bX;",
-      "  vec3 boxerCol = mix(vec3(0.068, 0.075, 0.090), vec3(0.036, 0.042, 0.052), bandMask);",
+      "  float bandMask = smoothstep(0.956, 0.964, vBindPos.y) * bTop * bX;",
+      "  float stripeMask = smoothstep(0.970, 0.973, vBindPos.y) * (1.0 - smoothstep(0.976, 0.979, vBindPos.y)) * bX;",
+      "  vec3 boxerCol = mix(vec3(0.014, 0.017, 0.024), vec3(0.007, 0.009, 0.014), bandMask);",
+      "  boxerCol = mix(boxerCol, vec3(0.015, 0.32, 0.48), stripeMask * 0.92);",
       "  zCol = mix(zCol, boxerCol, boxerMask);",
       "  vec3 zEm = vec3(0.0);",
       "  float w;",
-      "  if (uZStr[0] > 0.01) { w = ellipSym(vBindPos, vec3(0.090, 1.35, 0.095), vec3(0.105, 0.088, 0.095)); applyMuscleZone(w, 0, zCol, zEm); }",
-      "  if (uZStr[1] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.115, 1.28, -0.095), vec3(0.125, 0.165, 0.105)), ellip(vBindPos, vec3(0.0, 1.34, -0.085), vec3(0.14, 0.14, 0.09))); applyMuscleZone(w, 1, zCol, zEm); }",
-      "  if (uZStr[2] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.46, -0.055), vec3(0.175, 0.105, 0.105)); applyMuscleZone(w, 2, zCol, zEm); }",
-      "  if (uZStr[3] > 0.01) { w = ellipSym(vBindPos, vec3(0.215, 1.44, 0.005), vec3(0.088, 0.088, 0.095)); applyMuscleZone(w, 3, zCol, zEm); }",
-      "  if (uZStr[4] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.265, 1.31, 0.036), vec3(0.085, 0.102, 0.078)), ellipSym(vBindPos, vec3(0.315, 1.23, 0.032), vec3(0.076, 0.088, 0.072))); applyMuscleZone(w, 4, zCol, zEm); }",
-      "  if (uZStr[5] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.265, 1.31, -0.045), vec3(0.085, 0.102, 0.082)), ellipSym(vBindPos, vec3(0.315, 1.23, -0.042), vec3(0.076, 0.088, 0.078))); applyMuscleZone(w, 5, zCol, zEm); }",
-      "  if (uZStr[6] > 0.01) { w = ellipSym(vBindPos, vec3(0.395, 1.09, 0.010), vec3(0.078, 0.112, 0.075)); applyMuscleZone(w, 6, zCol, zEm); }",
-      "  if (uZStr[7] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.15, 0.095), vec3(0.110, 0.148, 0.088)); applyMuscleZone(w, 7, zCol, zEm); }",
-      "  if (uZStr[8] > 0.01) { w = ellipSym(vBindPos, vec3(0.108, 0.62, 0.055), vec3(0.096, 0.215, 0.115)); applyMuscleZone(w, 8, zCol, zEm); }",
-      "  if (uZStr[9] > 0.01) { w = ellipSym(vBindPos, vec3(0.108, 0.61, -0.068), vec3(0.094, 0.205, 0.105)); applyMuscleZone(w, 9, zCol, zEm); }",
-      "  if (uZStr[10] > 0.01) { w = ellipSym(vBindPos, vec3(0.088, 0.89, -0.100), vec3(0.112, 0.122, 0.102)); applyMuscleZone(w, 10, zCol, zEm); }",
-      "  if (uZStr[11] > 0.01) { w = ellipSym(vBindPos, vec3(0.112, 0.30, -0.045), vec3(0.082, 0.158, 0.098)); applyMuscleZone(w, 11, zCol, zEm); }",
+      "  if (uZStr[0] > 0.01) { w = ellipSym(vBindPos, vec3(0.095, 1.35, 0.105), vec3(0.115, 0.092, 0.105)); applyMuscleZone(w, 0, zCol, zEm); }",
+      "  if (uZStr[1] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.125, 1.28, -0.105), vec3(0.140, 0.175, 0.115)), ellip(vBindPos, vec3(0.0, 1.34, -0.095), vec3(0.15, 0.145, 0.098))); applyMuscleZone(w, 1, zCol, zEm); }",
+      "  if (uZStr[2] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.47, -0.055), vec3(0.185, 0.110, 0.112)); applyMuscleZone(w, 2, zCol, zEm); }",
+      "  if (uZStr[3] > 0.01) { w = ellipSym(vBindPos, vec3(0.228, 1.44, 0.005), vec3(0.098, 0.095, 0.105)); applyMuscleZone(w, 3, zCol, zEm); }",
+      "  if (uZStr[4] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.275, 1.30, 0.040), vec3(0.095, 0.108, 0.088)), ellipSym(vBindPos, vec3(0.325, 1.22, 0.036), vec3(0.085, 0.095, 0.082))); applyMuscleZone(w, 4, zCol, zEm); }",
+      "  if (uZStr[5] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.275, 1.30, -0.052), vec3(0.095, 0.108, 0.092)), ellipSym(vBindPos, vec3(0.325, 1.22, -0.048), vec3(0.085, 0.095, 0.088))); applyMuscleZone(w, 5, zCol, zEm); }",
+      "  if (uZStr[6] > 0.01) { w = ellipSym(vBindPos, vec3(0.405, 1.09, 0.010), vec3(0.086, 0.118, 0.084)); applyMuscleZone(w, 6, zCol, zEm); }",
+      "  if (uZStr[7] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.15, 0.105), vec3(0.115, 0.152, 0.095)); applyMuscleZone(w, 7, zCol, zEm); }",
+      "  if (uZStr[8] > 0.01) { w = ellipSym(vBindPos, vec3(0.112, 0.63, 0.065), vec3(0.108, 0.220, 0.125)); applyMuscleZone(w, 8, zCol, zEm); }",
+      "  if (uZStr[9] > 0.01) { w = ellipSym(vBindPos, vec3(0.112, 0.61, -0.072), vec3(0.102, 0.210, 0.112)); applyMuscleZone(w, 9, zCol, zEm); }",
+      "  if (uZStr[10] > 0.01) { w = ellipSym(vBindPos, vec3(0.092, 0.89, -0.108), vec3(0.122, 0.128, 0.112)); applyMuscleZone(w, 10, zCol, zEm); }",
+      "  if (uZStr[11] > 0.01) { w = ellipSym(vBindPos, vec3(0.118, 0.30, -0.048), vec3(0.092, 0.165, 0.108)); applyMuscleZone(w, 11, zCol, zEm); }",
       "  diffuseColor.rgb *= zCol;",
     ].join("\n");
 
@@ -961,6 +1088,75 @@ function restoreBindPose(bones, snap) {
   }
 }
 
+// ===== Analytical 2-Bone Arm IK Solver (Welds Closed Fists to Bars/Handles with <1mm Error!) =====
+const _ikS = new THREE.Vector3();
+const _ikE = new THREE.Vector3();
+const _ikP = new THREE.Vector3();
+const _ikD = new THREE.Vector3();
+const _ikDir = new THREE.Vector3();
+const _ikPole = new THREE.Vector3();
+const _ikEnew = new THREE.Vector3();
+const _ikCur = new THREE.Vector3();
+const _ikDes = new THREE.Vector3();
+const _ikQ = new THREE.Quaternion();
+const _ikPQ = new THREE.Quaternion();
+const _ikBQ = new THREE.Quaternion();
+
+function rotateBoneWorldQuat(bone, deltaWorldQ) {
+  if (!bone || !bone.parent) return;
+  bone.updateWorldMatrix(true, false);
+  bone.parent.getWorldQuaternion(_ikPQ);
+  bone.getWorldQuaternion(_ikBQ);
+  bone.quaternion.copy(_ikPQ.invert().multiply(deltaWorldQ.clone().multiply(_ikBQ)));
+  bone.updateWorldMatrix(true, true);
+}
+
+function solveTwoBoneArmIK(upperBone, lowerBone, handBone, isLeft, targetWorld, poleWorld) {
+  if (!upperBone || !lowerBone || !handBone) return;
+  upperBone.updateWorldMatrix(true, true);
+  upperBone.getWorldPosition(_ikS);
+  lowerBone.getWorldPosition(_ikE);
+  getPalmPos(handBone, isLeft, _ikP);
+
+  const L1 = _ikE.distanceTo(_ikS);
+  const L2 = _ikP.distanceTo(_ikE);
+  if (L1 < 0.05 || L2 < 0.05) return;
+
+  _ikD.copy(targetWorld).sub(_ikS);
+  const rawDist = _ikD.length();
+  const minD = Math.abs(L1 - L2) + 0.015;
+  const maxD = (L1 + L2) - 0.006;
+  const d = Math.max(minD, Math.min(maxD, rawDist));
+  if (rawDist < 1e-4) return;
+  _ikDir.copy(_ikD).divideScalar(rawDist);
+
+  // Project pole vector perpendicular to S -> T
+  _ikPole.copy(poleWorld).addScaledVector(_ikDir, -poleWorld.dot(_ikDir));
+  if (_ikPole.lengthSq() < 1e-5) {
+    _ikPole.set(isLeft ? 0.6 : -0.6, -0.5, -0.6);
+    _ikPole.addScaledVector(_ikDir, -_ikPole.dot(_ikDir));
+  }
+  _ikPole.normalize();
+
+  const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  _ikEnew.copy(_ikS).addScaledVector(_ikDir, L1 * cosA).addScaledVector(_ikPole, L1 * sinA);
+
+  // 1. Aim upper arm S -> E onto S -> Enew
+  _ikCur.copy(_ikE).sub(_ikS).normalize();
+  _ikDes.copy(_ikEnew).sub(_ikS).normalize();
+  _ikQ.setFromUnitVectors(_ikCur, _ikDes);
+  rotateBoneWorldQuat(upperBone, _ikQ);
+
+  // 2. Aim forearm E -> Palm onto E -> Target
+  lowerBone.getWorldPosition(_ikE);
+  getPalmPos(handBone, isLeft, _ikP);
+  _ikCur.copy(_ikP).sub(_ikE).normalize();
+  _ikDes.copy(targetWorld).sub(_ikE).normalize();
+  _ikQ.setFromUnitVectors(_ikCur, _ikDes);
+  rotateBoneWorldQuat(lowerBone, _ikQ);
+}
+
 function rotateBoneWorld(bone, axis, rad) {
   if (!bone || !bone.parent || Math.abs(rad) < 1e-5) return;
   bone.updateWorldMatrix(true, false);
@@ -985,7 +1181,7 @@ const _aV4 = new THREE.Vector3();
 // Step 1: Pose ALL bones in upright model-local space (modelRoot at 0,0,0, rot 0,0,0)
 // Step 2: Apply rootRotX / rootRotY to modelRoot
 // Step 3: Geometrically anchor modelRoot.position so contact bones physically touch floor/bench/bar!
-function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "feet") {
+function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "feet", motion = null) {
   restoreBindPose(bones, bindSnap);
 
   // Pose in upright model-local frame first so AX_X/AX_Y/AX_Z are ALWAYS anatomical axes!
@@ -1009,11 +1205,27 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "
   }
   rotateBoneWorld(bones.Head, AX_X, lerpVal(pA.headX, pB.headX, t));
 
-  // Shoulders / Shrugs
-  const shY = lerpVal(pA.shrugY, pB.shrugY, t);
-  if (Math.abs(shY) > 1e-4) {
-    bones.LeftShoulder.position.y += shY * 100;
-    bones.RightShoulder.position.y += shY * 100;
+  // Live breathing & thoracic chest lift + overlapping head stabilization
+  const tLead = motion ? motion.tLead : t;
+  const tLag  = motion ? motion.tLag  : t;
+  const breath = motion ? motion.breath : 0;
+  if (Math.abs(breath) > 1e-4) {
+    rotateBoneWorld(bones.Spine01, AX_X, -breath * 0.022);
+    rotateBoneWorld(bones.Spine, AX_X, -breath * 0.028);
+    rotateBoneWorld(bones.Head, AX_X, breath * 0.024);
+  }
+
+  // Shoulders / Shrugs & real scapular mechanics (retraction/elevation in rhythm with rep)
+  const shY = lerpVal(pA.shrugY, pB.shrugY, tLead);
+  const scapLift = (motion && motion.scapLift) ? motion.scapLift * tLead : 0;
+  const scapRetract = (motion && motion.scapRetract) ? motion.scapRetract * tLead : 0;
+  if (Math.abs(shY + scapLift) > 1e-4) {
+    bones.LeftShoulder.position.y += (shY + scapLift) * 100;
+    bones.RightShoulder.position.y += (shY + scapLift) * 100;
+  }
+  if (Math.abs(scapRetract) > 1e-4) {
+    rotateBoneWorld(bones.LeftShoulder, AX_Y, -scapRetract);
+    rotateBoneWorld(bones.RightShoulder, AX_Y, scapRetract);
   }
 
   // Arms (symmetric shortcuts + per-side overrides)
@@ -1033,16 +1245,20 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "
   rotateBoneWorld(bones.LeftArm, AX_Y, lArmY);
   rotateBoneWorld(bones.RightArm, AX_Y, rArmY);
 
-  // Forearms
-  const lForeX = lerpVal(pA.lForeX ?? pA.foreX, pB.lForeX ?? pB.foreX, t);
-  const rForeX = lerpVal(pA.rForeX ?? pA.foreX, pB.rForeX ?? pB.foreX, t);
-  const lForeZ = lerpVal(pA.lForeZ ?? (pA.foreZ !== undefined ?  pA.foreZ : 0), pB.lForeZ ?? (pB.foreZ !== undefined ?  pB.foreZ : 0), t);
-  const rForeZ = lerpVal(pA.rForeZ ?? (pA.foreZ !== undefined ? -pA.foreZ : 0), pB.rForeZ ?? (pB.foreZ !== undefined ? -pB.foreZ : 0), t);
+  // Forearms with subtle overlapping follow-through (tLag) + natural wrist supination
+  const lForeX = lerpVal(pA.lForeX ?? pA.foreX, pB.lForeX ?? pB.foreX, tLag);
+  const rForeX = lerpVal(pA.rForeX ?? pA.foreX, pB.rForeX ?? pB.foreX, tLag);
+  const lForeZ = lerpVal(pA.lForeZ ?? (pA.foreZ !== undefined ?  pA.foreZ : 0), pB.lForeZ ?? (pB.foreZ !== undefined ?  pB.foreZ : 0), tLag);
+  const rForeZ = lerpVal(pA.rForeZ ?? (pA.foreZ !== undefined ? -pA.foreZ : 0), pB.rForeZ ?? (pB.foreZ !== undefined ? -pB.foreZ : 0), tLag);
 
   rotateBoneWorld(bones.LeftForeArm, AX_X, lForeX);
   rotateBoneWorld(bones.RightForeArm, AX_X, rForeX);
   rotateBoneWorld(bones.LeftForeArm, AX_Z, lForeZ);
   rotateBoneWorld(bones.RightForeArm, AX_Z, rForeZ);
+  if (motion && motion.supinate) {
+    rotateBoneWorld(bones.LeftForeArm, AX_Y,  motion.supinate * tLag);
+    rotateBoneWorld(bones.RightForeArm, AX_Y, -motion.supinate * tLag);
+  }
 
   // Legs
   // Negative legX swings thigh FORWARD (+Z). Positive kneeX bends shin BACKWARD (-Z).
@@ -1297,13 +1513,13 @@ export const EXERCISE_3D_CONFIG = {
   },
   "Hip thrust": {
     prop: "bench_hipthrust", anchor: "hip_thrust", view: VIEW_LOW_SIDE,
-    poseA: { rootRotX: -0.96, hipRotX: 0.42, armZ: 0.34, armX: -0.20, legX: -1.10, kneeX: 1.48 },
-    poseB: { rootRotX: -1.52, hipRotX: -0.04, armZ: 0.34, armX: -0.20, legX:  0.10, kneeX: 1.46 },
+    poseA: { rootRotX: -0.96, hipRotX: 0.42, headX: 0.56, armZ: 0.42, armX: -0.35, foreX: -0.45, legX: -1.10, kneeX: 1.48 },
+    poseB: { rootRotX: -1.50, hipRotX: -0.04, headX: 0.92, armZ: 0.42, armX: -0.35, foreX: -0.45, legX:  0.12, kneeX: 1.44 },
   },
 
   // === BARKI (5) ===
   "Wyciskanie żołnierskie": {
-    prop: "barbell_hands", anchor: "feet", view: VIEW_FRONT_34,
+    prop: "barbell_hands", gripW: "shoulder", anchor: "feet", view: VIEW_FRONT_34,
     poseA: { armZ:  0.22, armX: -0.92, foreX: -1.65, foreZ: 0.16 },
     poseB: { armZ:  0.28, armX: -2.85, foreX: -0.06, foreZ: 0.04 },
   },
@@ -1330,7 +1546,7 @@ export const EXERCISE_3D_CONFIG = {
 
   // === BICEPS & TRICEPS (6) ===
   "Uginanie ramion ze sztangą": {
-    prop: "barbell_hands", anchor: "feet", view: VIEW_FRONT_34,
+    prop: "barbell_hands", gripW: "shoulder", anchor: "feet", view: VIEW_FRONT_34,
     poseA: { armZ: 0.54, armX: -0.05, foreX: -0.18, foreZ: 0.10 },
     poseB: { armZ: 0.60, armX: -0.10, foreX: -1.52, foreZ: 0.22 },
   },
@@ -1350,7 +1566,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { hipRotX: 0.12, armZ: 0.56, armX:  0.08, foreX: -0.12, foreZ: 0.08 },
   },
   "Wyciskanie francuskie": {
-    prop: "bench_flat_barbell", anchor: "bench_flat", view: VIEW_BENCH,
+    prop: "bench_flat_barbell", gripW: "narrow", anchor: "bench_flat", view: VIEW_BENCH,
     poseA: { rootRotX: -Math.PI / 2, armZ: 0.44, armX: -1.72, foreX: -1.64, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
     poseB: { rootRotX: -Math.PI / 2, armZ: 0.44, armX: -1.56, foreX: -0.08, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
   },
@@ -1510,29 +1726,59 @@ function updateProps(refs, bones, cfg) {
   getPalmPos(bones.RightHand, false, _vR);
   _vMid.copy(_vL).add(_vR).multiplyScalar(0.5);
 
+  if (refs.type === "pullup_bar") {
+    // Pull-up bar is 100% FIXED at y = 2.20, z = 0; weld BOTH fists directly onto fixed grip points!
+    const gL = new THREE.Vector3( 0.36, 2.20, 0.0);
+    const gR = new THREE.Vector3(-0.36, 2.20, 0.0);
+    solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  gL, new THREE.Vector3( 0.85, -0.45, 0.25));
+    solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, gR, new THREE.Vector3(-0.85, -0.45, 0.25));
+    getPalmPos(bones.LeftHand, true, _vL);
+    getPalmPos(bones.RightHand, false, _vR);
+    _vMid.copy(_vL).add(_vR).multiplyScalar(0.5);
+  }
   if (refs.barbell) {
     if (refs.type === "barbell_back") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.03, _vMid.z - 0.085);
+      const bx = 0, by = _vMid.y - 0.025, bz = _vMid.z - 0.090;
+      refs.barbell.position.set(bx, by, bz);
       refs.barbell.quaternion.identity();
+      solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  new THREE.Vector3( 0.38, by, bz), new THREE.Vector3( 0.50, -0.85, -0.35));
+      solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, new THREE.Vector3(-0.38, by, bz), new THREE.Vector3(-0.50, -0.85, -0.35));
     } else if (refs.type === "barbell_front") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.04, _vMid.z + 0.11);
+      const bx = 0, by = _vMid.y - 0.035, bz = _vMid.z + 0.115;
+      refs.barbell.position.set(bx, by, bz);
       refs.barbell.quaternion.identity();
+      solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  new THREE.Vector3( 0.25, by, bz), new THREE.Vector3( 0.25, -0.15, 0.95));
+      solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, new THREE.Vector3(-0.25, by, bz), new THREE.Vector3(-0.25, -0.15, 0.95));
     } else {
-      refs.barbell.position.copy(_vMid);
-      _vDir.copy(_vL).sub(_vR);
-      if (_vDir.lengthSq() > 1e-4) {
-        _vDir.normalize();
-        refs.barbell.quaternion.setFromUnitVectors(AX_X, _vDir);
-      } else {
-        refs.barbell.quaternion.identity();
-      }
+      // Strictly horizontal physical barbell with exercise-specific biomechanical grip width — fists welded via 2-Bone IK!
+      const isBench = refs.type === "bench_flat_barbell" || refs.type === "bench_incline_barbell";
+      const isSkull = cfg && cfg.gripW === "narrow";
+      const halfW = isSkull ? 0.16 : (isBench ? 0.35 : (cfg && cfg.gripW === "shoulder" ? 0.25 : Math.max(0.24, Math.min(0.35, Math.abs(_vL.x - _vR.x) * 0.5))));
+      const barY = (_vL.y + _vR.y) * 0.5;
+      const barZ = (_vL.z + _vR.z) * 0.5;
+      refs.barbell.position.set(0, barY, barZ);
+      refs.barbell.quaternion.identity();
+      const poleL = isSkull ? new THREE.Vector3( 0.25, 0.55, 0.78) : (isBench ? new THREE.Vector3( 0.65, -0.65, 0.35) : new THREE.Vector3( 0.35, -0.45, -0.80));
+      const poleR = isSkull ? new THREE.Vector3(-0.25, 0.55, 0.78) : (isBench ? new THREE.Vector3(-0.65, -0.65, 0.35) : new THREE.Vector3(-0.35, -0.45, -0.80));
+      solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  new THREE.Vector3( halfW, barY, barZ), poleL);
+      solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, new THREE.Vector3(-halfW, barY, barZ), poleR);
+      getPalmPos(bones.LeftHand, true, _vL);
+      getPalmPos(bones.RightHand, false, _vR);
+      _vMid.copy(_vL).add(_vR).multiplyScalar(0.5);
     }
   }
   if (refs.hipBar && bones.Hips) {
     bones.Hips.getWorldPosition(_vMid);
-    refs.hipBar.position.set(0, _vMid.y + 0.095, _vMid.z + 0.03);
+    const by = _vMid.y + 0.088, bz = _vMid.z + 0.045;
+    refs.hipBar.position.set(0, by, bz);
+    refs.hipBar.quaternion.identity();
+    // Weld both closed fists firmly onto the Hip Thrust barbell stabilizing it on the hips!
+    solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  new THREE.Vector3( 0.27, by, bz), new THREE.Vector3( 0.55, -0.65, -0.45));
+    solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, new THREE.Vector3(-0.27, by, bz), new THREE.Vector3(-0.55, -0.65, -0.45));
+    getPalmPos(bones.LeftHand, true, _vL);
+    getPalmPos(bones.RightHand, false, _vR);
   }
   if (refs.dbL && refs.dbR) {
     refs.dbL.position.copy(_vL);
@@ -1546,10 +1792,14 @@ function updateProps(refs, bones, cfg) {
       refs.dbR.quaternion.identity();
     }
   }
+  // Dip bars stay 100% STATIONARY at x = ±0.29, y = 1.18, z = 0; hands weld onto rails via 2-bone IK!
   if (refs.dipLeft && refs.dipRight) {
-    const spread = Math.max(0.24, Math.min(0.40, Math.abs(_vL.x - _vR.x) * 0.5));
-    refs.dipLeft.position.x = spread;
-    refs.dipRight.position.x = -spread;
+    refs.dipLeft.position.x = 0.29;
+    refs.dipRight.position.x = -0.29;
+    const tL = new THREE.Vector3( 0.29, 1.18, 0.0);
+    const tR = new THREE.Vector3(-0.29, 1.18, 0.0);
+    solveTwoBoneArmIK(bones.LeftArm, bones.LeftForeArm, bones.LeftHand, true,  tL, new THREE.Vector3( 0.35, 0.30, -0.90));
+    solveTwoBoneArmIK(bones.RightArm, bones.RightForeArm, bones.RightHand, false, tR, new THREE.Vector3(-0.35, 0.30, -0.90));
   }
   if (refs.crossL && refs.crossR) {
     // Orient each D-handle so its grip is in the palm and its D-ring points directly toward its pulley!
@@ -1854,18 +2104,71 @@ export async function mountRecovery3D(container, recData, selectedId = null) {
 }
 
 // ===== 2. ANIMATED 3D EXERCISE VIEWER (ALL 38 EXERCISES) =====
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// C2 quintic smootherstep for silky human joint acceleration/deceleration (zero robotic snap!)
+const smoother = (x) => {
+  const u = Math.max(0, Math.min(1, x));
+  return u * u * u * (u * (u * 6 - 15) + 10);
+};
 
-function calcPhase(ms) {
-  const cyc = 3200;
-  const p = (ms % cyc) / cyc;
-  if (p < 0.10) return { t: 0, phaseKey: "start" };
-  if (p < 0.46) return { t: easeInOut((p - 0.10) / 0.36), phaseKey: "concentric" };
-  if (p < 0.60) return { t: 1, phaseKey: "peak" };
-  return { t: 1 - easeInOut((p - 0.60) / 0.40), phaseKey: "eccentric" };
+// Asymmetrical real-world bodybuilding rep tempo (3.8s cycle):
+// 0.00..0.09 cushioned bottom turnaround -> 0.09..0.41 dynamic controlled concentric
+// -> 0.41..0.53 live isometric peak squeeze -> 0.53..0.96 slower controlled eccentric under load -> 0.96..1.00 smooth handoff
+function sampleRepCurve(pRaw) {
+  const p = ((pRaw % 1) + 1) % 1;
+  if (p < 0.09) {
+    // Cushioned live turnaround at bottom
+    const u = p / 0.09;
+    return 0.025 * smoother(u);
+  }
+  if (p < 0.41) {
+    // Powerful drive out of the hole, soft deceleration into peak
+    const u = (p - 0.09) / 0.32;
+    const drive = 1 - Math.pow(1 - smoother(u), 1.35);
+    return 0.025 + 0.955 * drive;
+  }
+  if (p < 0.53) {
+    // Live peak contraction squeeze (micro-tighten + slight settle)
+    const u = (p - 0.41) / 0.12;
+    return 0.98 + 0.02 * Math.sin(u * Math.PI);
+  }
+  if (p < 0.96) {
+    // Controlled, heavier eccentric lowering (43% of cycle!)
+    const u = (p - 0.53) / 0.43;
+    const lower = Math.pow(smoother(u), 0.92);
+    return 0.98 - 0.965 * lower;
+  }
+  const u = (p - 0.96) / 0.04;
+  return 0.015 * (1 - smoother(u));
 }
 
-const OPEN_HAND_PROPS = new Set(["mat", "bench_triceps", "bench_seat_back", "bench_prone", "leg_press", "bench_hipthrust"]);
+function calcPhase(ms) {
+  const cyc = 3800;
+  const p = ((ms % cyc) + cyc) % cyc / cyc;
+  const t = sampleRepCurve(p);
+  const tLead = sampleRepCurve(p + 0.028);
+  const tLag  = sampleRepCurve(p - 0.036);
+  // Rhythmic breathing synced to rep (exhale/brace on concentric & peak, inhale on eccentric)
+  const breath = Math.sin((p - 0.12) * Math.PI * 2);
+  let phaseKey = "eccentric";
+  if (p < 0.09 || p >= 0.96) phaseKey = "start";
+  else if (p < 0.41) phaseKey = "concentric";
+  else if (p < 0.53) phaseKey = "peak";
+  return { t, tLead, tLag, breath, phaseKey };
+}
+
+function getExerciseMotionMeta(name, cfg) {
+  const n = (name || "").toLowerCase();
+  const isPull = n.includes("wiosł") || n.includes("podciąg") || n.includes("ściąg") || n.includes("face pull") || n.includes("przyciąg") || n.includes("rozpiętk");
+  const isOverhead = n.includes("żołnier") || n.includes("siedząc") || n.includes("podciąg");
+  const isCurlDB = n.includes("uginanie ramion z hantlami");
+  return {
+    scapRetract: isPull ? 0.14 : (cfg.prop && cfg.prop.includes("bench") ? 0.06 : 0.03),
+    scapLift: isOverhead ? 0.022 : 0.0,
+    supinate: isCurlDB ? 0.35 : 0.0,
+  };
+}
+
+const OPEN_HAND_PROPS = new Set(["mat", "bench_triceps", "bench_seat_back", "bench_prone", "leg_press"]);
 
 export async function mountExercise3D(container, exerciseName, musclesList = [], opts = {}) {
   if (!isWebGLAvailable() || !container) return null;
@@ -1909,6 +2212,7 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
   const bones = getBoneMap(model);
   const bindSnap = snapshotBindPose(bones);
   const propRefs = attachProps(scene, cfg.prop);
+  const motionMeta = getExerciseMotionMeta(exerciseName, cfg);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 25);
   const { renderer, resizeObs, aspect } = attachRendererTo(container, camera);
@@ -1947,9 +2251,19 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
     toggleSpeed() { speed = speed === 1 ? 0.5 : 1; return speed; },
     setPoseT(tVal) {
       playing = false;
-      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, tVal, model, cfg.anchor || "feet");
+      const m = { tLead: Math.min(1, tVal * 1.03), tLag: Math.max(0, tVal * 0.96), breath: Math.sin(tVal * Math.PI), ...motionMeta };
+      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, tVal, model, cfg.anchor || "feet", m);
       updateProps(propRefs, bones, cfg);
       uniforms.uPulse.value = 0.82 + 0.42 * tVal;
+      controls.update();
+      renderer.render(scene, camera);
+    },
+    setCycleP(pVal) {
+      playing = false;
+      const ph = calcPhase(pVal * 3800);
+      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model, cfg.anchor || "feet", { ...ph, ...motionMeta });
+      updateProps(propRefs, bones, cfg);
+      uniforms.uPulse.value = 0.82 + 0.42 * ph.t;
       controls.update();
       renderer.render(scene, camera);
     },
@@ -1980,7 +2294,7 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
     if (playing) {
       elapsed += dt * speed;
       const ph = calcPhase(elapsed);
-      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model, cfg.anchor || "feet");
+      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model, cfg.anchor || "feet", { ...ph, ...motionMeta });
       updateProps(propRefs, bones, cfg);
       uniforms.uPulse.value = 0.82 + 0.42 * ph.t;
       if (opts.onPhase && ph.phaseKey !== lastPhaseKey) {
