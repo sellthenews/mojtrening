@@ -342,13 +342,14 @@ export async function mountAvatar3D(container, opts = {}) {
   const { root, matsByName, clonedMaterials, morphMeshes } = cloneSceneWithUniqueMaterials(gltf.scene);
   scene.add(root);
 
-  // Measure bounding box for exact framing
-  const box = new THREE.Box3().setFromObject(root);
-  const center = box.getCenter(new THREE.Vector3());
-  const size = box.getSize(new THREE.Vector3());
-  const target = new THREE.Vector3(center.x, center.y + size.y * 0.02, center.z);
-  const radius = Math.max(size.y * 0.55, 0.95);
-  const defaultDist = radius * 2.55;
+  // Fix any off-origin eye nodes and frame strictly around the centered body mesh (0..1.80m)
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.name && obj.name.toLowerCase().includes("eye") && Math.abs(obj.position.x) > 0.5) {
+      obj.position.x = obj.name.endsWith("L") ? 0.0297 : -0.0297;
+    }
+  });
+  const target = new THREE.Vector3(0, 0.92, 0);
+  const defaultDist = 3.05;
 
   const w = Math.max(120, container.clientWidth || 320);
   const h = Math.max(160, container.clientHeight || 340);
@@ -364,8 +365,8 @@ export async function mountAvatar3D(container, opts = {}) {
   }
 
   const presetPos = (side) => {
-    if (side === "back") return new THREE.Vector3(target.x - 0.18, target.y + 0.08, target.z - defaultDist);
-    return new THREE.Vector3(target.x + 0.18, target.y + 0.08, target.z + defaultDist);
+    if (side === "back") return new THREE.Vector3(0, target.y + 0.05, -defaultDist);
+    return new THREE.Vector3(0, target.y + 0.05, defaultDist);
   };
 
   camera.position.copy(presetPos(initialSide));
