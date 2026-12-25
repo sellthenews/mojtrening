@@ -1,5 +1,5 @@
 /* MójTrening — Service Worker (offline + GitHub Pages subpath + 3D cache) */
-const CACHE = 'mojtrening-v10';
+const CACHE = 'mojtrening-v11';
 const PRECACHE = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/assets/3d/')) {
+  if (url.pathname.includes('/assets/3d/') || url.pathname.includes('/assets/repdb/')) {
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
         const copy = res.clone();

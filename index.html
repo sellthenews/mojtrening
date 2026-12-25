@@ -312,6 +312,24 @@ html[data-theme="jasny"] .rec-item span[style*="#EF4444"]{color:#B91C1C !importa
 .stage-3d svg{width:100%;height:100%;display:block}
 .stage-3d-hint{position:absolute;top:10px;right:10px;background:rgba(15,23,42,.78);color:#F8FAFC;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;pointer-events:none;z-index:2;letter-spacing:.02em}
 .rec-3d-bar{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
+.repdb-stage{position:relative;width:100%;height:285px;background:#DDF2FC;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px 14px 0 0}
+.repdb-stage.repdb-inline{height:215px;border-radius:12px;margin-bottom:8px;border:1px solid #BAE6FD}
+.repdb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;transition:opacity .42s ease-in-out;user-select:none;-webkit-user-drag:none}
+.repdb-stage img.repdb-b{opacity:0}
+.repdb-stage.is-peak img.repdb-a{opacity:0}
+.repdb-stage.is-peak img.repdb-b{opacity:1}
+.repdb-pills{position:absolute;bottom:9px;right:9px;display:flex;gap:4px;z-index:3;background:rgba(15,23,42,.74);padding:3px;border-radius:999px;backdrop-filter:blur(6px)}
+.repdb-pills button{border:none;background:transparent;color:#CBD5E1;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;line-height:1.2;transition:background .18s,color .18s}
+.repdb-pills button.on{background:#38BDF8;color:#0F172A}
+html[data-theme="sw"] .studio-card{background:#111827;border-color:#263244;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+html[data-theme="sw"] .repdb-stage{background:#DDF2FC;border-bottom:1px solid #263244}
+html[data-theme="sw"] .studio-tips{background:#111827}
+html[data-theme="sw"] .demo-bar{background:#161F2E;border-top-color:#263244;color:#F1F5F9}
+html[data-theme="sw"] .muscles{background:#111827;border-top-color:#263244;color:#CBD5E1}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;background:#DDF2FC}
+.repdb-credit{text-align:center;font-size:11.5px;color:var(--mut);margin:14px 0 6px;opacity:.85}
+.repdb-credit a{color:var(--acc);text-decoration:none;font-weight:600}
+
 .rec-3d-bar button{background:var(--card2);color:var(--txt);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;min-height:30px}
 .rec-3d-bar button.on,.rec-3d-bar button:active{background:var(--acc);color:#fff;border-color:var(--acc)}
 .lang-sw{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:2px;gap:2px}
@@ -2052,88 +2070,139 @@ function eqChips(attr, cur) {
     EQ_LIST.map(e => '<button ' + attr + '="' + esc(e) + '" class="' + (cur === e ? 'on' : '') + '">' + esc(e) + '</button>').join('') + '</div>';
 }
 
-/* ===== Odtwarzacz Animacji FitAI (Modal + Inline w trakcie treningu) ===== */
-let demoRAF = null, demoState = null, active3DSession = null, rec3DSession = null;
+/* ===== Mapa 38 ćwiczeń -> ilustracje 2D RepDB (512×512 WebP, offline PWA) ===== */
+const REPDB_MAP = {
+  'Wyciskanie sztangi na ławce płaskiej': { slug: 'bench-press' },
+  'Wyciskanie sztangi na ławce skośnej': { slug: 'incline-bench-press' },
+  'Wyciskanie hantli na ławce płaskiej': { slug: 'db-bench-press' },
+  'Wyciskanie hantli na ławce skośnej': { slug: 'incline-db-press' },
+  'Rozpiętki z hantlami': { slug: 'db-fly' },
+  'Pompki na poręczach': { slug: 'dips' },
+  'Krzyżowanie linek wyciągu': { slug: 'cable-fly' },
+  'Martwy ciąg': { slug: 'deadlift' },
+  'Podciąganie na drążku': { slug: 'pull-up' },
+  'Wiosłowanie sztangą': { slug: 'barbell-row' },
+  'Wiosłowanie hantlem': { slug: 'bent-over-db-row' },
+  'Ściąganie drążka wyciągu górnego': { slug: 'lat-pulldown' },
+  'Przyciąganie linki wyciągu dolnego': { slug: 'seated-cable-row' },
+  'Szrugsy': { slug: 'db-shrug' },
+  'Przysiad ze sztangą': { slug: 'squat' },
+  'Przysiad przedni': { slug: 'front-squat' },
+  'Wykroki': { slug: 'db-lunge' },
+  'Martwy ciąg na prostych nogach': { slug: 'stiff-leg-deadlift' },
+  'Wyciskanie nóg na suwnicy': { slug: 'leg-press' },
+  'Prostowanie nóg na maszynie': { slug: 'leg-extension' },
+  'Uginanie nóg na maszynie': { slug: 'leg-curl' },
+  'Wspięcia na palce': { slug: 'dumbbell-calf-raise' },
+  'Hip thrust': { slug: 'hip-thrust' },
+  'Wyciskanie żołnierskie': { slug: 'push-press' },
+  'Wyciskanie hantli siedząc': { slug: 'seated-db-press' },
+  'Unoszenie hantli bokiem': { slug: 'lateral-raise' },
+  'Unoszenie hantli w opadzie': { slug: 'rear-delt-fly' },
+  'Face pull': { slug: 'face-pull' },
+  'Uginanie ramion ze sztangą': { slug: 'barbell-curl' },
+  'Uginanie ramion z hantlami': { slug: 'bicep-curl' },
+  'Uginanie młotkowe': { slug: 'hammer-curl' },
+  'Prostowanie ramion na wyciągu': { slug: 'tricep-pushdown' },
+  'Wyciskanie francuskie': { slug: 'skull-crusher' },
+  'Pompki na ławce (triceps)': { slug: 'bench-dips' },
+  'Plank': { slug: 'plank', single: true },
+  'Brzuszki': { slug: 'crunches' },
+  'Unoszenie nóg w zwisie': { slug: 'hanging-leg-raise' },
+  'Allahy na wyciągu': { slug: 'cable-crunch' },
+};
+
+function repdbUrls(name) {
+  const m = REPDB_MAP[name];
+  if (!m) return null;
+  if (m.single) {
+    const u = './assets/repdb/' + m.slug + '-main.webp';
+    return { start: u, peak: u, single: true };
+  }
+  return {
+    start: './assets/repdb/' + m.slug + '-start.webp',
+    peak: './assets/repdb/' + m.slug + '-peak.webp',
+    single: false,
+  };
+}
+
+let demoRAF = null, demoTimer = null, inlineTimer = null, demoState = null, active3DSession = null, rec3DSession = null;
 function stopDemo() {
   if (demoRAF) cancelAnimationFrame(demoRAF);
+  if (demoTimer) clearInterval(demoTimer);
   demoRAF = null;
+  demoTimer = null;
   demoState = null;
   if (active3DSession && window.MT3D) {
     window.MT3D.unmount3D();
     active3DSession = null;
   }
 }
-const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function demoPhase(ms) {
-  const cyc = 3400, p = (ms % cyc) / cyc;
-  if (p < 0.10) return { t: 0, label: 'Pozycja startowa' };
-  if (p < 0.44) return { t: easeInOut((p - 0.10) / 0.34), label: 'Ruch koncentryczny' };
-  if (p < 0.58) return { t: 1, label: 'Szczyt napięcia' };
-  return { t: 1 - easeInOut((p - 0.58) / 0.42), label: 'Kontrolowany powrót' };
+
+function updateRepdbUI(st) {
+  const stage = document.getElementById('repdbStage');
+  const pl = document.getElementById('demoPh');
+  const p0 = document.getElementById('repdbF0');
+  const p1 = document.getElementById('repdbF1');
+  const isEn = getLang() === 'en';
+  if (stage) stage.classList.toggle('is-peak', st.frame === 1);
+  if (p0) p0.classList.toggle('on', st.frame === 0);
+  if (p1) p1.classList.toggle('on', st.frame === 1);
+  if (pl) {
+    if (st.single) pl.textContent = isEn ? 'Isometric hold' : 'Pozycja izometryczna';
+    else pl.textContent = st.frame === 0 ? (isEn ? 'Start position' : 'Pozycja startowa') : (isEn ? 'Peak contraction' : 'Szczyt ruchu');
+  }
 }
+
+function scheduleRepdbLoop(st) {
+  if (demoTimer) clearInterval(demoTimer);
+  demoTimer = null;
+  if (!st.playing || st.single) return;
+  const ms = Math.round(1400 / st.speed);
+  demoTimer = setInterval(() => {
+    if (demoState !== st || !st.playing) return;
+    st.frame = st.frame === 0 ? 1 : 0;
+    updateRepdbUI(st);
+  }, ms);
+}
+
 function startDemo(name) {
   stopDemo();
-  const ex = DEMOS[name];
-  const stage = document.getElementById('demo3dStage');
-  const svg = document.getElementById('demoSvg');
-  if (!ex) return;
-  const st = { name, playing: true, elapsed: 0, last: performance.now(), speed: 1, is3d: false };
+  const urls = repdbUrls(name);
+  if (!urls) return;
+  const st = { name, playing: !urls.single, frame: 0, speed: 1, single: urls.single };
   demoState = st;
-  if (stage && window.MT3D && window.MT3D.isWebGLAvailable()) {
-    st.is3d = true;
-    rec3DSession = null;
-    window.MT3D.mountExercise3D(stage, name, MUSCLES[name] || [], {
-      speed: 1,
-      onPhase: (key) => {
-        const pl = document.getElementById('demoPh');
-        if (pl) pl.textContent = window.MT_I18N ? window.MT_I18N.phaseLabel(key) : key;
-      }
-    }).then((sess) => {
-      if (demoState !== st) return;
-      if (sess) { active3DSession = sess; }
-      else { st.is3d = false; startDemoSvgFallback(ex, svg, st); }
-    }).catch(() => {
-      if (demoState === st) { st.is3d = false; startDemoSvgFallback(ex, svg, st); }
-    });
-    return;
-  }
-  if (svg) startDemoSvgFallback(ex, svg, st);
+  updateRepdbUI(st);
+  scheduleRepdbLoop(st);
 }
-function startDemoSvgFallback(ex, svg, st) {
-  if (!svg) return;
-  function tickD(now) {
-    if (demoState !== st) return;
-    const dt = Math.min(100, now - st.last); st.last = now;
-    if (st.playing) st.elapsed += dt * st.speed;
-    const ph = demoPhase(st.elapsed);
-    svg.innerHTML = renderDemo(ex, ph.t);
-    const pl = document.getElementById('demoPh');
-    if (pl) pl.textContent = window.MT_I18N ? window.MT_I18N.t(ph.label) : ph.label;
-    demoRAF = requestAnimationFrame(tickD);
-  }
-  demoRAF = requestAnimationFrame(tickD);
+
+function stopInlineDemos() {
+  if (inlineRAF) cancelAnimationFrame(inlineRAF);
+  if (inlineTimer) clearInterval(inlineTimer);
+  inlineRAF = null;
+  inlineTimer = null;
 }
-function stopInlineDemos() { if (inlineRAF) cancelAnimationFrame(inlineRAF); inlineRAF = null; }
+
 function startInlineDemos() {
   stopInlineDemos();
-  const svgs = [...document.querySelectorAll('svg[data-inlinedemo]')];
-  if (!svgs.length) return;
-  let last = performance.now(), elapsed = 0;
-  function tickI(now) {
-    const cur = [...document.querySelectorAll('svg[data-inlinedemo]')];
-    if (!cur.length) { inlineRAF = null; return; }
-    elapsed += Math.min(100, now - last); last = now;
-    const ph = demoPhase(elapsed);
-    cur.forEach(s => {
-      const ex = DEMOS[s.dataset.inlinedemo];
-      if (ex) s.innerHTML = renderDemo(ex, ph.t);
+  const stages = [...document.querySelectorAll('.repdb-inline[data-repdb-inline]')];
+  if (!stages.length) return;
+  let frame = 0;
+  inlineTimer = setInterval(() => {
+    const cur = [...document.querySelectorAll('.repdb-inline[data-repdb-inline]')];
+    if (!cur.length) { clearInterval(inlineTimer); inlineTimer = null; return; }
+    frame = frame === 0 ? 1 : 0;
+    cur.forEach(el => {
+      if (el.dataset.repdbSingle !== '1') el.classList.toggle('is-peak', frame === 1);
     });
-    inlineRAF = requestAnimationFrame(tickI);
-  }
-  inlineRAF = requestAnimationFrame(tickI);
+  }, 1450);
 }
 
 function thumbSvg(name) {
+  const urls = repdbUrls(name);
+  if (urls) {
+    return '<span class="thumb"><img src="' + urls.peak + '" alt="' + esc(name) + '" loading="lazy" decoding="async"></span>';
+  }
   const ex = DEMOS[name];
   if (!ex) return '<span class="thumb" style="font-size:18px;color:#475569">🏋️</span>';
   return '<span class="thumb"><svg viewBox="0 0 360 250" aria-hidden="true">' + renderDemo(ex, 0.55) + '</svg></span>';
@@ -2155,17 +2224,24 @@ function formTipsHtml(name) {
 
 function demoBlock(name) {
   const ex = DEMOS[name];
-  if (!ex) return '<div class="card small mut">To jest Twoje własne ćwiczenie — brak wbudowanej animacji.</div>';
+  const urls = repdbUrls(name);
+  if (!ex || !urls) return '<div class="card small mut">To jest Twoje własne ćwiczenie — brak wbudowanej ilustracji.</div>';
+  const isEn = getLang() === 'en';
+  const initPhase = urls.single ? (isEn ? 'Isometric hold' : 'Pozycja izometryczna') : (isEn ? 'Start position' : 'Pozycja startowa');
   return '<div class="studio-card">' +
-    '<div class="studio-top"><span class="studio-phase" id="demoPh">Pozycja startowa</span></div>' +
-    '<div class="stage-3d stage-3d-ex" id="demo3dStage">' +
-      '<svg id="demoSvg" viewBox="0 0 360 250" role="img" aria-label="Animacja: ' + esc(name) + '">' + renderDemo(ex, 0) + '</svg>' +
-      '<span class="stage-3d-hint">↻ Obracaj 3D</span>' +
+    '<div class="studio-top"><span class="studio-phase" id="demoPh">' + initPhase + '</span></div>' +
+    '<div class="repdb-stage" id="repdbStage">' +
+      '<img class="repdb-a" src="' + urls.start + '" alt="' + esc(name) + ' — Start" decoding="async">' +
+      (!urls.single ? '<img class="repdb-b" src="' + urls.peak + '" alt="' + esc(name) + ' — Szczyt" decoding="async">' : '') +
+      (!urls.single ? '<div class="repdb-pills">' +
+        '<button type="button" id="repdbF0" data-demo="f0" class="on">1 · ' + (isEn ? 'Start' : 'Start') + '</button>' +
+        '<button type="button" id="repdbF1" data-demo="f1">2 · ' + (isEn ? 'Peak' : 'Szczyt') + '</button>' +
+      '</div>' : '') +
     '</div>' +
     formTipsHtml(name) +
     '<div class="demo-bar"><span style="font-weight:700">Podgląd techniki</span><div class="demo-ctrl">' +
-      '<button type="button" data-demo="toggle" id="demoPlay">❚❚ Pauza</button>' +
-      '<button type="button" data-demo="speed" id="demoSpd">1×</button>' +
+      (!urls.single ? '<button type="button" data-demo="toggle" id="demoPlay">' + (isEn ? '❚❚ Pause' : '❚❚ Pauza') + '</button>' +
+      '<button type="button" data-demo="speed" id="demoSpd">1×</button>' : '<span class="xs-txt mut">' + (isEn ? 'Static hold' : 'Pozycja statyczna') + '</span>') +
     '</div></div>' +
     muscleLegendHtml(name) +
   '</div>' +
@@ -2173,17 +2249,28 @@ function demoBlock(name) {
 }
 
 function demoAction(a) {
-  if (!demoState) return;
+  if (!demoState || demoState.single) return;
   const isEn = getLang() === 'en';
   if (a === 'toggle') {
-    demoState.playing = active3DSession ? active3DSession.togglePlaying() : !demoState.playing;
+    demoState.playing = !demoState.playing;
     const b = document.getElementById('demoPlay');
     if (b) b.textContent = demoState.playing ? (isEn ? '❚❚ Pause' : '❚❚ Pauza') : (isEn ? '▶ Play' : '▶ Start');
-  }
-  if (a === 'speed') {
-    demoState.speed = active3DSession ? active3DSession.toggleSpeed() : (demoState.speed === 1 ? 0.5 : 1);
+    scheduleRepdbLoop(demoState);
+  } else if (a === 'speed') {
+    demoState.speed = demoState.speed === 1 ? 1.5 : (demoState.speed === 1.5 ? 0.5 : 1);
     const b = document.getElementById('demoSpd');
-    if (b) { b.textContent = demoState.speed === 0.5 ? '0.5×' : '1×'; b.classList.toggle('on', demoState.speed === 0.5); }
+    if (b) {
+      b.textContent = demoState.speed + '×';
+      b.classList.toggle('on', demoState.speed !== 1);
+    }
+    scheduleRepdbLoop(demoState);
+  } else if (a === 'f0' || a === 'f1') {
+    demoState.frame = a === 'f1' ? 1 : 0;
+    demoState.playing = false;
+    const b = document.getElementById('demoPlay');
+    if (b) b.textContent = isEn ? '▶ Play' : '▶ Start';
+    scheduleRepdbLoop(demoState);
+    updateRepdbUI(demoState);
   }
 }
 
@@ -2744,13 +2831,13 @@ function viewTreningActive() {
             '<button class="x" data-rmex="' + i + '" aria-label="Usuń ćwiczenie">✕</button>' +
           '</span>' +
         '</div>' +
-        (isOpen && hasDemo ? '<div class="inline-studio">' +
-          '<div class="stage-3d stage-3d-inline" data-inline3d="' + esc(e.name) + '">' +
-            '<svg viewBox="0 0 360 250" data-inlinedemo="' + esc(e.name) + '">' + renderDemo(DEMOS[e.name], 0.5) + '</svg>' +
-            '<span class="stage-3d-hint">↻ Obracaj 3D</span>' +
-          '</div>' +
+        (isOpen && hasDemo ? (() => { const u = repdbUrls(e.name); return '<div class="inline-studio">' +
+          (u ? '<div class="repdb-stage repdb-inline" data-repdb-inline="' + esc(e.name) + '" data-repdb-single="' + (u.single ? '1' : '0') + '">' +
+            '<img class="repdb-a" src="' + u.start + '" alt="' + esc(e.name) + '">' +
+            (!u.single ? '<img class="repdb-b" src="' + u.peak + '" alt="' + esc(e.name) + '">' : '') +
+          '</div>' : '') +
           formTipsHtml(e.name) +
-        '</div>' : '') +
+        '</div>'; })() : '') +
         '<div class="prev">' + (l ? 'Ostatnio (' + esc(dstr(l.w.startedAt)) + '): ' + esc(setsTxt(l.e.sets)) : 'Pierwszy raz — brak wcześniejszego wyniku') + '</div>' +
         (e.target ? '<div class="sptarget">Cel: ' + esc(e.target) + '</div>' : '') +
         '<table><tr><th>Seria</th><th>Ciężar (kg)</th><th>Powt.</th><th>✓</th><th></th></tr>' +
@@ -3270,14 +3357,7 @@ function mountRecovery3DIfReady() {
   }).catch(() => {});
 }
 function mountInline3DIfReady() {
-  const stage = document.querySelector('[data-inline3d]');
-  if (!stage) { if (window.MT3D && !active3DSession) window.MT3D.unmount3D(); return; }
-  const name = stage.dataset.inline3d;
-  if (window.MT3D && window.MT3D.isWebGLAvailable()) {
-    window.MT3D.mountExercise3D(stage, name, MUSCLES[name] || [], { speed: 1 }).catch(() => { startInlineDemos(); });
-  } else {
-    startInlineDemos();
-  }
+  startInlineDemos();
 }
 function render() {
   stopInlineDemos();
