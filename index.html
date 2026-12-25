@@ -231,6 +231,19 @@ html[data-theme="jasny"]{--rec-lbl:#334155;--rec-sel:#0F172A;--rec-outline:#4755
 .rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .rec-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;text-align:left;transition:border-color .15s,background .15s}
 .rec-item.sel{border-color:var(--acc);background:var(--acc2)}
+/* Custom Routine Creator & Schedule */
+.rt-seg{display:flex;gap:4px;background:var(--inp-bg);border:1px solid var(--line2);border-radius:12px;padding:3px;margin-bottom:10px}
+.rt-seg button{flex:1;padding:8px 10px;border-radius:9px;background:transparent;color:var(--mut);font-size:12.5px;font-weight:700;transition:background .15s,color .15s}
+.rt-seg button.on{background:var(--acc);color:#fff}
+.rt-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.rt-days button{padding:9px 2px;border-radius:10px;background:var(--inp-bg);border:1px solid var(--line2);color:var(--mut);font-size:12px;font-weight:800;text-align:center}
+.rt-days button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rt-ints{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.rt-ints button{padding:8px 4px;border-radius:10px;background:var(--inp-bg);border:1px solid var(--line2);color:var(--mut);font-size:12px;font-weight:700;text-align:center}
+.rt-ints button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rt-sel-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:8px;border-radius:10px;background:var(--acc2);border:1px solid var(--badge-bdr);font-size:12.5px;font-weight:700;color:var(--badge-txt)}
+.rt-upcoming{border-color:var(--badge-bdr);background:var(--prev-bg)}
+.rt-sched-tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--badge-txt);background:var(--acc2);border:1px solid var(--badge-bdr);padding:2px 8px;border-radius:999px}
 .rec-bar-wrap{width:100%;height:6px;background:var(--inp-bg);border-radius:99px;overflow:hidden;margin-top:5px}
 .rec-bar{height:100%;border-radius:99px}
 
@@ -2019,11 +2032,67 @@ function activeProfile() {
   if (db.loggedOut || !db.activeProfileId || !Array.isArray(db.profiles)) return null;
   return db.profiles.find(p => p.id === db.activeProfileId) || null;
 }
+/* IndexedDB durable mirror for profile, routines & workouts */
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') return reject(new Error('no-idb'));
+    const req = indexedDB.open('mojtrening-backup-db', 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function idbSaveDb(snapshot) {
+  try {
+    idbOpen().then(idb => {
+      const tx = idb.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(JSON.stringify(snapshot), 'state');
+    }).catch(() => {});
+  } catch (e) {}
+}
+function idbLoadDb() {
+  return idbOpen().then(idb => new Promise((resolve) => {
+    const tx = idb.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').get('state');
+    req.onsuccess = () => {
+      try { resolve(req.result ? JSON.parse(req.result) : null); } catch (e) { resolve(null); }
+    };
+    req.onerror = () => resolve(null);
+  })).catch(() => null);
+}
+if (!db.loggedOut && !db.activeProfileId && Array.isArray(db.profiles) && db.profiles.length > 0) {
+  db.activeProfileId = db.profiles[0].id;
+  if (db.profiles[0].data) applySnapshot(db.profiles[0].data);
+}
 function save() {
   const p = activeProfile();
   if (p) p.data = JSON.parse(JSON.stringify(workingSnapshot()));
-  localStorage.setItem(KEY, JSON.stringify(db));
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  idbSaveDb(db);
 }
+// Auto-restore from IndexedDB if localStorage was wiped
+(function tryRestoreIdb() {
+  const hasLocal = (db.profiles && db.profiles.length) || (db.workouts && db.workouts.length) || (db.plans && db.plans.length);
+  if (hasLocal) { idbSaveDb(db); return; }
+  idbLoadDb().then(saved => {
+    if (!saved || typeof saved !== 'object') return;
+    const hasBackup = (saved.profiles && saved.profiles.length) || (saved.workouts && saved.workouts.length) || (saved.plans && saved.plans.length);
+    if (!hasBackup) return;
+    db = Object.assign({
+      workouts: [], active: null, custom: [], customEq: {}, plans: [],
+      settings: { rest: 60, mute: false, autoRest: true },
+      reminders: { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
+      starterProg: {}, measurements: [], profiles: [], activeProfileId: null, loggedOut: false
+    }, saved);
+    if (!db.loggedOut && !db.activeProfileId && db.profiles.length > 0) db.activeProfileId = db.profiles[0].id;
+    const ap = activeProfile();
+    if (ap && ap.data) applySnapshot(ap.data);
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+    if (typeof render === 'function') render();
+  });
+})();
 
 const THEME_KEY = 'mojtrening_theme';
 const LANG_KEY = 'mojtrening_lang';
@@ -2886,7 +2955,26 @@ function viewTreningStart() {
         '</div>' +
       '</div>' +
     '</div>' +
-    '<button class="btn pri" id="start" style="min-height:56px;font-size:17px;margin-bottom:10px">＋ Rozpocznij własny trening</button>' +
+    (function(){
+      const nr = nearestScheduledRoutine();
+      if (!nr) return '';
+      const pl = nr.plan;
+      return '<div class="card rt-upcoming" style="padding:12px 14px;margin-bottom:10px">' +
+        '<div class="row between" style="gap:8px;margin-bottom:6px">' +
+          '<span class="rt-sched-tag">⏰ ' + esc(nr.label) + '</span>' +
+          '<span class="xs-txt mut">' + esc(formatRoutineSchedule(pl.schedule)) + '</span>' +
+        '</div>' +
+        '<div class="row between" style="gap:10px;align-items:center">' +
+          '<div style="min-width:0"><b style="display:block;font-size:15px">' + esc(pl.name) + '</b>' +
+          '<div class="xs-txt mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (pl.exercises || []).length + ' ćw.: ' + (pl.exercises || []).slice(0, 3).map(esc).join(', ') + ((pl.exercises || []).length > 3 ? '…' : '') + '</div></div>' +
+          '<button class="btn xs pri" style="flex-shrink:0" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+        '</div>' +
+      '</div>';
+    })() +
+    '<div class="row" style="gap:8px;margin-bottom:10px">' +
+      '<button class="btn pri" id="start" style="flex:1;min-height:52px;font-size:15.5px">＋ Rozpocznij własny trening</button>' +
+      '<button class="btn" id="addRoutineBtn" style="flex:1;min-height:52px;font-size:14.5px;border-color:var(--badge-bdr)">＋ Dodaj własną rutynę</button>' +
+    '</div>' +
     remBarHtml() +
     '<div class="stats">' +
       '<div class="stat"><b>' + (db.workouts || []).length + '</b><span>Treningów</span></div>' +
@@ -2948,6 +3036,69 @@ function viewTreningActive() {
     '</div>';
 }
 
+/* ===== Harmonogram własnych rutyn (dni tygodnia / co N dni + godzina) ===== */
+const RT_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const RT_DAY_PL = { 1: 'Pon', 2: 'Wt', 3: 'Śr', 4: 'Czw', 5: 'Pt', 6: 'Sob', 0: 'Nd' };
+const RT_DAY_EN = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+
+function formatRoutineSchedule(sch) {
+  if (!sch) return '';
+  const isEn = getLang() === 'en';
+  const time = sch.time || '18:00';
+  if (sch.mode === 'interval') {
+    const n = Math.max(1, Math.min(7, +sch.interval || 2));
+    const freq = isEn
+      ? (n === 1 ? 'Every day' : 'Every ' + n + ' days')
+      : (n === 1 ? 'Codziennie' : 'Co ' + n + ' dni');
+    return freq + ' · ' + time;
+  }
+  const days = Array.isArray(sch.days) ? sch.days : [];
+  const map = isEn ? RT_DAY_EN : RT_DAY_PL;
+  const ordered = RT_DAY_ORDER.filter(d => days.includes(d)).map(d => map[d]);
+  if (!ordered.length) return time;
+  return ordered.join(', ') + ' · ' + time;
+}
+
+function nextRoutineOccurrence(pl) {
+  if (!pl || !pl.schedule) return null;
+  const sch = pl.schedule;
+  const now = new Date();
+  const [hh, mm] = String(sch.time || '18:00').split(':').map(v => parseInt(v, 10) || 0);
+  let target = null;
+
+  if (sch.mode === 'interval') {
+    const n = Math.max(1, Math.min(7, +sch.interval || 2));
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (base.getTime() <= now.getTime()) base.setDate(base.getDate() + n);
+    target = base;
+  } else {
+    const days = Array.isArray(sch.days) && sch.days.length ? sch.days : [1, 3, 5];
+    for (let offset = 0; offset <= 7; offset++) {
+      const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
+      if (days.includes(cand.getDay()) && cand.getTime() > now.getTime()) {
+        target = cand;
+        break;
+      }
+    }
+  }
+  if (!target) return null;
+  const isEn = getLang() === 'en';
+  const sameDay = target.toDateString() === now.toDateString();
+  const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const isTmr = target.toDateString() === tmr.toDateString();
+  const dayLbl = sameDay ? (isEn ? 'Today' : 'Dziś')
+    : isTmr ? (isEn ? 'Tomorrow' : 'Jutro')
+    : (isEn ? RT_DAY_EN : RT_DAY_PL)[target.getDay()];
+  return { plan: pl, date: target, label: dayLbl + ' · ' + (sch.time || '18:00') };
+}
+
+function nearestScheduledRoutine() {
+  const list = plans().map(nextRoutineOccurrence).filter(Boolean);
+  if (!list.length) return null;
+  list.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return list[0];
+}
+
 function viewZestawy() {
   const myPlans = plans();
   let h = '<h2>📋 Gotowe plany startowe</h2>' +
@@ -2977,18 +3128,24 @@ function viewZestawy() {
     '</div>';
   });
 
-  h += '<div class="row between" style="margin:18px 0 10px"><h2 style="margin:0">⭐ Moje plany (' + myPlans.length + ')</h2><button class="btn xs pri" id="newPlanBtn">+ Nowy plan</button></div>';
+  h += '<div class="row between" style="margin:18px 0 10px;gap:8px"><h2 style="margin:0">⭐ Moje rutyny (' + myPlans.length + ')</h2><button class="btn xs pri" id="newPlanBtn">+ Dodaj własną rutynę</button></div>';
   if (!myPlans.length) {
-    h += '<div class="card empty">Nie masz jeszcze zapisanych własnych planów.<br>Kliknij <b>+ Nowy plan</b> lub zapisz dowolny dzień z planu startowego.</div>';
+    h += '<div class="card empty">Nie masz jeszcze zapisanych własnych rutyn.<br>Kliknij <b>+ Dodaj własną rutynę</b>, wybierz ćwiczenia i ustaw dni oraz godzinę.</div>';
   } else {
     myPlans.forEach(pl => {
       const mSet = planMuscleSet(pl.exercises || []);
+      const schTxt = pl.schedule ? formatRoutineSchedule(pl.schedule) : '';
       h += '<div class="card"><div class="plan-card">' +
         '<div class="plan-mini">' + renderBodyMapSvg('plan', mSet) + '</div>' +
         '<div class="plan-body">' +
-          '<div class="row between"><b>' + esc(pl.name) + '</b><button class="x" data-delplan="' + esc(pl.id) + '" aria-label="Usuń plan">✕</button></div>' +
-          '<div class="xs-txt mut" style="margin:3px 0 8px">' + (pl.exercises || []).length + ' ćw.: ' + (pl.exercises || []).slice(0, 4).map(esc).join(', ') + ((pl.exercises || []).length > 4 ? '…' : '') + '</div>' +
-          '<button class="btn xs pri" data-startplan="' + esc(pl.id) + '">▶ Rozpocznij ten plan</button>' +
+          '<div class="row between" style="gap:6px"><b>' + esc(pl.name) + '</b></div>' +
+          (schTxt ? '<div style="margin:4px 0 3px"><span class="rt-sched-tag">📅 ' + esc(schTxt) + '</span></div>' : '') +
+          '<div class="xs-txt mut" style="margin:3px 0 9px">' + (pl.exercises || []).length + ' ćw.: ' + (pl.exercises || []).slice(0, 4).map(esc).join(', ') + ((pl.exercises || []).length > 4 ? '…' : '') + '</div>' +
+          '<div class="row wrap" style="gap:6px">' +
+            '<button class="btn xs pri" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+            '<button class="btn xs" data-editroutine="' + esc(pl.id) + '">✏️ Edytuj</button>' +
+            '<button class="btn xs" data-delplan="' + esc(pl.id) + '">🗑 Usuń</button>' +
+          '</div>' +
         '</div>' +
       '</div></div>';
     });
@@ -3148,6 +3305,15 @@ function viewKontoProfil() {
         '<div class="small mut" style="margin-top:5px;line-height:1.55">' + vals.join(' · ') + '</div></div>';
     });
   }
+  h += '<div class="card" style="margin-top:12px">' +
+    '<b>💾 Kopia zapasowa profilu i rutyn</b>' +
+    '<div class="mut xs-txt" style="margin:4px 0 10px">Profil i rutyny zapisują się automatycznie (localStorage + IndexedDB). Możesz też w 1 sekundę zapisać lub wgrać plik kopii.</div>' +
+    '<div class="row" style="gap:8px">' +
+      '<button class="btn xs pri" id="exportBackupBtn" style="flex:1">⬇ Eksportuj kopię (.json)</button>' +
+      '<button class="btn xs" id="importBackupBtn" style="flex:1">⬆ Importuj kopię</button>' +
+      '<input type="file" id="backupFileInp" accept=".json,application/json" style="display:none">' +
+    '</div>' +
+  '</div>';
   return h;
 }
 
@@ -3257,6 +3423,7 @@ function openProfileModal(editExisting) {
     '</div>' +
     '<button class="btn pri" id="saveProfileBtn" data-edit="' + (p ? '1' : '0') + '">' + (p ? 'Zapisz zmiany' : 'Utwórz i zaloguj') + '</button>' +
   '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
 
 function openAddMeasModal() {
@@ -3293,12 +3460,16 @@ function openPinLoginModal(profId) {
   '</div></div>';
 }
 
-let preMode = 'workout'; // 'workout' | 'plan'
-function openPrePicker(mode) {
+let preMode = 'workout'; // 'workout' | 'routine'
+let rtDraft = null; // { id, name, exercises, mode, days, interval, time }
+
+function openPrePicker(mode, keepSel) {
   preMode = mode || 'workout';
-  preSel = []; preQ = ''; preGrp = ''; preEq = '';
+  if (!keepSel) preSel = [];
+  preQ = ''; preGrp = ''; preEq = '';
   renderPrePicker();
 }
+
 function renderPrePicker() {
   const groups = ['Wszystkie', ...KATALOG.map(g => g[0])];
   const q = preQ.trim().toLowerCase();
@@ -3309,14 +3480,15 @@ function renderPrePicker() {
     return true;
   });
   const last = [...(db.workouts || [])].sort((a, b) => b.endedAt - a.endedAt)[0];
+  const title = preMode === 'routine' ? 'Wybierz ćwiczenia do rutyny' : 'Wybierz ćwiczenia';
   $('#modal').innerHTML = '<div class="overlay" id="mbg"><div class="sheet">' +
-    '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">' + (preMode === 'plan' ? 'Nowy własny plan' : 'Wybierz ćwiczenia') + '</h2><button class="x" id="mclose">✕</button></div>' +
-    (preMode === 'plan' ? '<input type="text" id="newPlanName" placeholder="Nazwa planu (np. Góra siła)" style="margin-bottom:8px">' : '') +
+    '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">' + title + '</h2><button class="x" id="mclose">✕</button></div>' +
     (preMode === 'workout' && last ? '<button class="btn xs" id="repeatLastPre" style="width:100%;margin-bottom:8px">↻ Powtórz ostatni trening (' + last.exercises.length + ' ćw.)</button>' : '') +
     '<input type="search" id="preSearch" placeholder="Szukaj ćwiczenia..." value="' + esc(preQ) + '" style="margin-bottom:8px">' +
     '<div class="chips">' + groups.map(g => '<button data-pregrp="' + esc(g === 'Wszystkie' ? '' : g) + '" class="' + ((g === 'Wszystkie' && !preGrp) || preGrp === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>' +
     eqChips('data-preeq', preEq) +
-    '<div style="max-height:42vh;overflow-y:auto">' +
+    '<div class="rt-sel-bar"><span>Wybrano: ' + preSel.length + ' ćw.</span>' + (preSel.length ? '<button type="button" class="btn xs" id="clearPreSelBtn" style="padding:3px 8px">Wyczyść</button>' : '<span class="xs-txt mut">Zaznacz ćwiczenia z różnych partii</span>') + '</div>' +
+    '<div style="max-height:40vh;overflow-y:auto">' +
       list.map(n => {
         const on = preSel.includes(n);
         return '<button class="pickrow' + (on ? ' on' : '') + '" data-pretog="' + esc(n) + '">' +
@@ -3327,11 +3499,76 @@ function renderPrePicker() {
       }).join('') +
     '</div>' +
     '<div class="pickfoot">' +
-      (preMode === 'plan'
-        ? '<button class="btn pri" id="saveNewPlanBtn">Zapisz plan (' + preSel.length + ' ćw.)</button>'
-        : '<div class="row" style="gap:8px"><button class="btn pri" id="startPickedBtn" style="flex:2">▶ Start (' + preSel.length + ' ćw.)</button><button class="btn" id="startEmptyBtn" style="flex:1">Pusty</button></div>') +
+      (preMode === 'routine'
+        ? '<button class="btn pri" id="routineNextStepBtn" style="width:100%">Dalej: ustaw harmonogram (' + preSel.length + ' ćw.) →</button>'
+        : '<div class="row" style="gap:6px">' +
+            '<button class="btn pri" id="startPickedBtn" style="flex:1.4">▶ Start (' + preSel.length + ' ćw.)</button>' +
+            '<button class="btn" id="saveAsRoutineBtn" style="flex:1.4;border-color:var(--badge-bdr)">💾 Zapisz jako rutynę</button>' +
+            '<button class="btn" id="startEmptyBtn" style="flex:0.7">Pusty</button>' +
+          '</div>') +
     '</div>' +
   '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+}
+
+function openRoutineModal(editId, initialExercises) {
+  const existing = editId ? plans().find(x => x.id === editId) : null;
+  if (existing) {
+    const sch = existing.schedule || {};
+    rtDraft = {
+      id: existing.id,
+      name: existing.name || '',
+      exercises: Array.isArray(initialExercises) ? [...initialExercises] : [...(existing.exercises || [])],
+      mode: sch.mode === 'interval' ? 'interval' : 'days',
+      days: Array.isArray(sch.days) && sch.days.length ? [...sch.days] : [1, 3, 5],
+      interval: Math.max(1, Math.min(7, +sch.interval || 2)),
+      time: sch.time || '18:00'
+    };
+  } else {
+    rtDraft = Object.assign({
+      id: null,
+      name: '',
+      exercises: [],
+      mode: 'days',
+      days: [1, 3, 5],
+      interval: 2,
+      time: '18:00'
+    }, rtDraft || {});
+    if (Array.isArray(initialExercises)) rtDraft.exercises = [...initialExercises];
+  }
+  renderRoutineModal();
+}
+
+function renderRoutineModal() {
+  if (!rtDraft) return;
+  const isEn = getLang() === 'en';
+  const dayMap = isEn ? RT_DAY_EN : RT_DAY_PL;
+  const isEdit = !!rtDraft.id;
+  $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
+    '<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">' + (isEdit ? '✏️ Edytuj rutynę' : '📅 Zapisz rutynę') + '</h2><button class="x" id="mclose">✕</button></div>' +
+    '<div class="field" style="margin-bottom:10px"><label>Nazwa rutyny</label><input type="text" id="rtName" placeholder="np. Moja Klatka + Plecy" value="' + esc(rtDraft.name) + '"></div>' +
+    '<div class="rt-sel-bar" style="margin-bottom:10px">' +
+      '<span>Ćwiczenia: ' + rtDraft.exercises.length + ' ćw.</span>' +
+      '<button type="button" class="btn xs" id="rtPickExBtn" style="padding:4px 10px">' + (rtDraft.exercises.length ? 'Zmień ćwiczenia' : '+ Wybierz ćwiczenia') + '</button>' +
+    '</div>' +
+    (rtDraft.exercises.length ? '<div class="xs-txt mut" style="margin:-4px 0 10px;line-height:1.45">' + rtDraft.exercises.slice(0, 6).map(esc).join(' · ') + (rtDraft.exercises.length > 6 ? '…' : '') + '</div>' : '') +
+    '<div class="field" style="margin-bottom:6px"><label>Częstotliwość</label></div>' +
+    '<div class="rt-seg">' +
+      '<button type="button" data-rtmode="days" class="' + (rtDraft.mode === 'days' ? 'on' : '') + '">Wybrane dni tygodnia</button>' +
+      '<button type="button" data-rtmode="interval" class="' + (rtDraft.mode === 'interval' ? 'on' : '') + '">Co ile dni</button>' +
+    '</div>' +
+    (rtDraft.mode === 'days'
+      ? '<div class="rt-days">' + RT_DAY_ORDER.map(d => '<button type="button" data-rtday="' + d + '" class="' + (rtDraft.days.includes(d) ? 'on' : '') + '">' + dayMap[d] + '</button>').join('') + '</div>'
+      : '<div class="rt-ints">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<button type="button" data-rtint="' + n + '" class="' + (rtDraft.interval === n ? 'on' : '') + '">' + (isEn ? (n === 1 ? 'Daily' : 'Every ' + n + 'd') : (n === 1 ? 'Co 1 dzień' : 'Co ' + n + ' dni')) + '</button>').join('') + '</div>') +
+    '<div class="row between" style="margin:10px 0 14px;gap:10px">' +
+      '<label for="rtTime" class="small" style="font-weight:700">⏰ Godzina treningu</label>' +
+      '<input type="time" id="rtTime" value="' + esc(rtDraft.time || '18:00') + '" style="width:130px">' +
+    '</div>' +
+    '<div class="row" style="gap:8px">' +
+      '<button type="button" class="btn pri" id="saveRoutineFinalBtn" style="flex:1">💾 Zapisz rutynę</button>' +
+    '</div>' +
+  '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
 
 function openAddExPicker() {
@@ -3563,11 +3800,13 @@ document.addEventListener('click', e => {
   if (ss) { const [pid, di] = ss.dataset.startstarter.split(','); startStarterDay(pid, +di); return; }
   const svs = t.closest('[data-savestarter]');
   if (svs) { const [pid, di] = svs.dataset.savestarter.split(','); saveStarterToMyPlans(pid, +di); return; }
-  if (t.id === 'newPlanBtn') { openPrePicker('plan'); return; }
+  if (t.id === 'newPlanBtn' || t.id === 'addRoutineBtn') { rtDraft = null; openPrePicker('routine'); return; }
+  const er = t.closest('[data-editroutine]');
+  if (er) { openRoutineModal(er.dataset.editroutine); return; }
   const sp = t.closest('[data-startplan]');
   if (sp) { const pl = plans().find(x => x.id === sp.dataset.startplan); if (pl) startWorkoutFromNames(pl.exercises); return; }
   const dp = t.closest('[data-delplan]');
-  if (dp) { if (confirm('Usunąć ten plan?')) { db.plans = plans().filter(x => x.id !== dp.dataset.delplan); save(); render(); } return; }
+  if (dp) { if (confirm('Usunąć tę rutynę?')) { db.plans = plans().filter(x => x.id !== dp.dataset.delplan); save(); render(); } return; }
 
   // Pre-picker & Add-exercise picker
   const pt = t.closest('[data-pretog]');
@@ -3587,12 +3826,78 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'startPickedBtn') { startWorkoutFromNames(preSel); return; }
   if (t.id === 'startEmptyBtn') { startWorkoutFromNames([]); return; }
-  if (t.id === 'saveNewPlanBtn') {
-    const nameEl = document.getElementById('newPlanName');
-    const nm = (nameEl && nameEl.value.trim()) || ('Mój plan #' + (plans().length + 1));
+  if (t.id === 'clearPreSelBtn') { preSel = []; renderPrePicker(); return; }
+  if (t.id === 'saveAsRoutineBtn' || t.id === 'routineNextStepBtn') {
     if (!preSel.length) { alert('Wybierz co najmniej jedno ćwiczenie.'); return; }
-    plans().unshift({ id: uid(), name: nm, exercises: [...preSel] });
-    save(); closeModal(); render(); toast('Zapisano plan: ' + nm); return;
+    openRoutineModal(rtDraft ? rtDraft.id : null, preSel);
+    return;
+  }
+  if (t.id === 'rtPickExBtn' && rtDraft) {
+    const nmEl = document.getElementById('rtName');
+    const tmEl = document.getElementById('rtTime');
+    if (nmEl) rtDraft.name = nmEl.value;
+    if (tmEl) rtDraft.time = tmEl.value || '18:00';
+    preSel = [...rtDraft.exercises];
+    openPrePicker('routine', true);
+    return;
+  }
+  const rtm = t.closest('[data-rtmode]');
+  if (rtm && rtDraft) {
+    const nmEl = document.getElementById('rtName');
+    const tmEl = document.getElementById('rtTime');
+    if (nmEl) rtDraft.name = nmEl.value;
+    if (tmEl) rtDraft.time = tmEl.value || '18:00';
+    rtDraft.mode = rtm.dataset.rtmode;
+    renderRoutineModal();
+    return;
+  }
+  const rtd = t.closest('[data-rtday]');
+  if (rtd && rtDraft) {
+    const nmEl = document.getElementById('rtName');
+    const tmEl = document.getElementById('rtTime');
+    if (nmEl) rtDraft.name = nmEl.value;
+    if (tmEl) rtDraft.time = tmEl.value || '18:00';
+    const d = +rtd.dataset.rtday;
+    if (rtDraft.days.includes(d)) {
+      if (rtDraft.days.length > 1) rtDraft.days = rtDraft.days.filter(x => x !== d);
+    } else {
+      rtDraft.days.push(d);
+    }
+    renderRoutineModal();
+    return;
+  }
+  const rti = t.closest('[data-rtint]');
+  if (rti && rtDraft) {
+    const nmEl = document.getElementById('rtName');
+    const tmEl = document.getElementById('rtTime');
+    if (nmEl) rtDraft.name = nmEl.value;
+    if (tmEl) rtDraft.time = tmEl.value || '18:00';
+    rtDraft.interval = +rti.dataset.rtint;
+    renderRoutineModal();
+    return;
+  }
+  if (t.id === 'saveRoutineFinalBtn' && rtDraft) {
+    const nmEl = document.getElementById('rtName');
+    const tmEl = document.getElementById('rtTime');
+    const nm = (nmEl && nmEl.value.trim()) || ('Moja rutyna #' + (plans().length + 1));
+    const time = (tmEl && tmEl.value) || '18:00';
+    if (!rtDraft.exercises.length) { alert('Wybierz co najmniej jedno ćwiczenie.'); return; }
+    const schedule = {
+      mode: rtDraft.mode === 'interval' ? 'interval' : 'days',
+      days: [...rtDraft.days],
+      interval: rtDraft.interval || 2,
+      time
+    };
+    if (rtDraft.id) {
+      const idx = plans().findIndex(x => x.id === rtDraft.id);
+      if (idx >= 0) {
+        plans()[idx] = Object.assign({}, plans()[idx], { name: nm, exercises: [...rtDraft.exercises], schedule });
+      }
+    } else {
+      plans().unshift({ id: uid(), name: nm, exercises: [...rtDraft.exercises], schedule, createdAt: Date.now() });
+    }
+    rtDraft = null;
+    save(); closeModal(); render(); toast('Zapisano rutynę: ' + nm); return;
   }
 
   const aen = t.closest('[data-addexname]');

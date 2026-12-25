@@ -1,4 +1,4 @@
-/* MójTrening — Service Worker (offline + GitHub Pages subpath + 3D cache) */
+/* MójTrening (v13-routines-idb) — Service Worker (offline + GitHub Pages subpath + 3D cache) */
 const CACHE = 'mojtrening-v13';
 const PRECACHE = [
   './',
