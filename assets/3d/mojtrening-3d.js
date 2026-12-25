@@ -166,29 +166,17 @@ function createFitAIMaterial() {
       "  zCol = mix(zCol, darkShorts, shortsMask);",
       "  vec3 zEm = vec3(0.0);",
       "  float w;",
-      // 0: klatka
       "  if (uZStr[0] > 0.01) { w = ellipSym(vBindPos, vec3(0.090, 1.35, 0.095), vec3(0.105, 0.088, 0.095)); float s = clamp(w * uZStr[0], 0.0, 1.0); zCol = mix(zCol, uZCol[0], s * 0.92); zEm = max(zEm, uZEm[0] * s); }",
-      // 1: plecy (lats & mid-back)
       "  if (uZStr[1] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.115, 1.28, -0.095), vec3(0.125, 0.165, 0.105)), ellip(vBindPos, vec3(0.0, 1.34, -0.085), vec3(0.14, 0.14, 0.09))); float s = clamp(w * uZStr[1], 0.0, 1.0); zCol = mix(zCol, uZCol[1], s * 0.92); zEm = max(zEm, uZEm[1] * s); }",
-      // 2: czworoboczny (traps)
       "  if (uZStr[2] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.46, -0.055), vec3(0.175, 0.105, 0.105)); float s = clamp(w * uZStr[2], 0.0, 1.0); zCol = mix(zCol, uZCol[2], s * 0.92); zEm = max(zEm, uZEm[2] * s); }",
-      // 3: barki (shoulders / delts)
       "  if (uZStr[3] > 0.01) { w = ellipSym(vBindPos, vec3(0.215, 1.44, 0.005), vec3(0.088, 0.088, 0.095)); float s = clamp(w * uZStr[3], 0.0, 1.0); zCol = mix(zCol, uZCol[3], s * 0.92); zEm = max(zEm, uZEm[3] * s); }",
-      // 4: biceps (front upper arm)
       "  if (uZStr[4] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.265, 1.31, 0.036), vec3(0.085, 0.102, 0.078)), ellipSym(vBindPos, vec3(0.315, 1.23, 0.032), vec3(0.076, 0.088, 0.072))); float s = clamp(w * uZStr[4], 0.0, 1.0); zCol = mix(zCol, uZCol[4], s * 0.92); zEm = max(zEm, uZEm[4] * s); }",
-      // 5: triceps (back upper arm)
       "  if (uZStr[5] > 0.01) { w = max(ellipSym(vBindPos, vec3(0.265, 1.31, -0.045), vec3(0.085, 0.102, 0.082)), ellipSym(vBindPos, vec3(0.315, 1.23, -0.042), vec3(0.076, 0.088, 0.078))); float s = clamp(w * uZStr[5], 0.0, 1.0); zCol = mix(zCol, uZCol[5], s * 0.92); zEm = max(zEm, uZEm[5] * s); }",
-      // 6: przedramiona (forearms)
       "  if (uZStr[6] > 0.01) { w = ellipSym(vBindPos, vec3(0.395, 1.09, 0.010), vec3(0.078, 0.112, 0.075)); float s = clamp(w * uZStr[6], 0.0, 1.0); zCol = mix(zCol, uZCol[6], s * 0.92); zEm = max(zEm, uZEm[6] * s); }",
-      // 7: brzuch (abs/core)
       "  if (uZStr[7] > 0.01) { w = ellip(vBindPos, vec3(0.0, 1.15, 0.095), vec3(0.110, 0.148, 0.088)); float s = clamp(w * uZStr[7], 0.0, 1.0); zCol = mix(zCol, uZCol[7], s * 0.92); zEm = max(zEm, uZEm[7] * s); }",
-      // 8: czworoglowe (quads)
       "  if (uZStr[8] > 0.01) { w = ellipSym(vBindPos, vec3(0.108, 0.62, 0.055), vec3(0.096, 0.215, 0.115)); float s = clamp(w * uZStr[8], 0.0, 1.0); zCol = mix(zCol, uZCol[8], s * 0.92); zEm = max(zEm, uZEm[8] * s); }",
-      // 9: dwuglowe (hamstrings)
       "  if (uZStr[9] > 0.01) { w = ellipSym(vBindPos, vec3(0.108, 0.61, -0.068), vec3(0.094, 0.205, 0.105)); float s = clamp(w * uZStr[9], 0.0, 1.0); zCol = mix(zCol, uZCol[9], s * 0.92); zEm = max(zEm, uZEm[9] * s); }",
-      // 10: posladki (glutes)
       "  if (uZStr[10] > 0.01) { w = ellipSym(vBindPos, vec3(0.088, 0.89, -0.100), vec3(0.112, 0.122, 0.102)); float s = clamp(w * uZStr[10], 0.0, 1.0); zCol = mix(zCol, uZCol[10], s * 0.92); zEm = max(zEm, uZEm[10] * s); }",
-      // 11: lydki (calves)
       "  if (uZStr[11] > 0.01) { w = ellipSym(vBindPos, vec3(0.112, 0.30, -0.045), vec3(0.082, 0.158, 0.098)); float s = clamp(w * uZStr[11], 0.0, 1.0); zCol = mix(zCol, uZCol[11], s * 0.92); zEm = max(zEm, uZEm[11] * s); }",
       "  diffuseColor.rgb *= zCol;",
     ].join("\n");
@@ -237,9 +225,9 @@ function createStudioScene() {
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 0.5;
   keyLight.shadow.camera.far = 10;
-  keyLight.shadow.camera.left = -2.0;
-  keyLight.shadow.camera.right = 2.0;
-  keyLight.shadow.camera.top = 2.6;
+  keyLight.shadow.camera.left = -2.2;
+  keyLight.shadow.camera.right = 2.2;
+  keyLight.shadow.camera.top = 2.8;
   keyLight.shadow.camera.bottom = -0.6;
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
@@ -258,6 +246,7 @@ function createStudioScene() {
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.userData.ignoreBounds = true;
   scene.add(floor);
 
   const ring = new THREE.Mesh(
@@ -266,6 +255,7 @@ function createStudioScene() {
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.002;
+  ring.userData.ignoreBounds = true;
   scene.add(ring);
 
   return scene;
@@ -282,7 +272,7 @@ const PROP_MATS = {
   mat:    new THREE.MeshStandardMaterial({ color: "#334155", metalness: 0.05, roughness: 0.88 }),
 };
 
-function makeBarbell(length = 1.48, plateR = 0.16) {
+function makeBarbell(length = 1.48, plateR = 0.155) {
   const g = new THREE.Group();
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, length, 20), PROP_MATS.chrome);
   bar.rotation.z = Math.PI / 2;
@@ -313,93 +303,196 @@ function makeDumbbell() {
   h.rotation.z = Math.PI / 2;
   g.add(h);
   for (const s of [-1, 1]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.052, 18), PROP_MATS.plate);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.048, 18), PROP_MATS.plate);
     w.rotation.z = Math.PI / 2;
-    w.position.x = s * 0.11;
+    w.position.x = s * 0.105;
     w.castShadow = true;
     g.add(w);
-    const r = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.005, 8, 18), PROP_MATS.accent);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.005, 8, 18), PROP_MATS.accent);
     r.rotation.y = Math.PI / 2;
-    r.position.x = s * 0.136;
+    r.position.x = s * 0.13;
     g.add(r);
   }
   return g;
 }
 
-function makeBench(incline = false) {
+// Flat bench: top surface at y = 0.48, z in [-0.66, +0.46]
+function makeFlatBench() {
   const g = new THREE.Group();
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 1.18), PROP_MATS.pad);
-  pad.position.set(0, 0.44, 0);
-  if (incline) {
-    pad.rotation.x = -0.52;
-    pad.position.set(0, 0.62, -0.18);
-  }
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 1.12), PROP_MATS.pad);
+  pad.position.set(0, 0.445, -0.10);
   pad.castShadow = true;
   pad.receiveShadow = true;
   g.add(pad);
 
-  const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.06), PROP_MATS.frame);
-  leg1.position.set(0, 0.22, 0.42);
-  const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.06), PROP_MATS.frame);
-  leg2.position.set(0, 0.22, -0.42);
-  const foot1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.07), PROP_MATS.frame);
-  foot1.position.set(0, 0.02, 0.42);
-  const foot2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.07), PROP_MATS.frame);
-  foot2.position.set(0, 0.02, -0.42);
-  g.add(leg1, leg2, foot1, foot2);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.90), PROP_MATS.frame);
+  spine.position.set(0, 0.39, -0.10);
+  g.add(spine);
+
+  for (const z of [-0.48, 0.28]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.41, 0.06), PROP_MATS.frame);
+    leg.position.set(0, 0.205, z);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.07), PROP_MATS.frame);
+    foot.position.set(0, 0.02, z);
+    g.add(leg, foot);
+  }
   return g;
 }
 
-function makePullupBar(height = 2.18) {
+// Incline bench: seat at y = 0.44 (z in [+0.08, +0.44]), backrest at 38 deg rising toward -Z
+// Backrest top surface normal: (0, cos(0.66), sin(0.66)), pivot at (0, 0.44, +0.06)
+const INCLINE_ANGLE = 0.66; // ~38 deg from horizontal
+function makeInclineBench() {
   const g = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.35, 20), PROP_MATS.chrome);
+  // Seat pad
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.065, 0.36), PROP_MATS.pad);
+  seat.position.set(0, 0.44, 0.26);
+  seat.rotation.x = -0.12;
+  seat.castShadow = true;
+  seat.receiveShadow = true;
+  g.add(seat);
+
+  // Backrest pad (length 0.84m, center along incline from pivot (0, 0.44, 0.06))
+  const backLen = 0.84;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.065, backLen), PROP_MATS.pad);
+  back.rotation.x = INCLINE_ANGLE; // +X rotation tilts -Z end UP!
+  back.position.set(
+    0,
+    0.44 + (backLen * 0.5) * Math.sin(INCLINE_ANGLE),
+    0.06 - (backLen * 0.5) * Math.cos(INCLINE_ANGLE)
+  );
+  back.castShadow = true;
+  back.receiveShadow = true;
+  g.add(back);
+
+  // Frame legs & support strut
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.82), PROP_MATS.frame);
+  beam.position.set(0, 0.34, -0.02);
+  const legF = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.06), PROP_MATS.frame);
+  legF.position.set(0, 0.19, 0.34);
+  const legB = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.06), PROP_MATS.frame);
+  legB.position.set(0, 0.19, -0.38);
+  const strut = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.44, 0.045), PROP_MATS.frame);
+  strut.position.set(0, 0.54, -0.32);
+  strut.rotation.x = -0.25;
+  for (const z of [-0.38, 0.34]) {
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.07), PROP_MATS.frame);
+    foot.position.set(0, 0.02, z);
+    g.add(foot);
+  }
+  g.add(beam, legF, legB, strut);
+  return g;
+}
+
+function makePullupBar(height = 2.20) {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.32, 20), PROP_MATS.chrome);
   top.rotation.z = Math.PI / 2;
   top.position.set(0, height, 0);
   g.add(top);
   for (const s of [-0.62, 0.62]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, height, 14), PROP_MATS.frame);
     post.position.set(s, height / 2, 0);
-    g.add(post);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.04, 0.58), PROP_MATS.frame);
+    foot.position.set(s, 0.02, 0);
+    g.add(post, foot);
   }
   return g;
 }
 
-function makeDipBars() {
+function makeDipBars(halfWidth = 0.28) {
   const g = new THREE.Group();
-  for (const s of [-0.30, 0.30]) {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 16), PROP_MATS.chrome);
+  const sides = [];
+  for (const dir of [-1, 1]) {
+    const sg = new THREE.Group();
+    sg.position.x = dir * halfWidth;
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.76, 16), PROP_MATS.chrome);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(s, 1.18, 0);
+    rail.position.set(0, 1.18, 0);
     const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.18, 14), PROP_MATS.frame);
-    p1.position.set(s, 0.59, 0.32);
+    p1.position.set(0, 0.59, 0.32);
     const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.18, 14), PROP_MATS.frame);
-    p2.position.set(s, 0.59, -0.32);
-    g.add(rail, p1, p2);
+    p2.position.set(0, 0.59, -0.32);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.76), PROP_MATS.frame);
+    base.position.set(0, 0.02, 0);
+    sg.add(rail, p1, p2, base);
+    g.add(sg);
+    sides.push(sg);
   }
-  return g;
+  return { group: g, rightSide: sides[0], leftSide: sides[1] };
 }
 
 function makeFloorMat() {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.018, 1.85), PROP_MATS.mat);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.018, 1.92), PROP_MATS.mat);
   m.position.set(0, 0.009, 0);
   m.receiveShadow = true;
   return m;
 }
 
-function makeCableColumn(zPos = 0.85, height = 2.05) {
+function makeCableColumn(zPos = 0.92, height = 2.12) {
   const g = new THREE.Group();
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, height, 0.12), PROP_MATS.frame);
   post.position.set(0, height / 2, zPos);
   const stack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.18), PROP_MATS.plate);
-  stack.position.set(0, 0.42, zPos + 0.08);
-  g.add(post, stack);
+  stack.position.set(0, 0.42, zPos + 0.09);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.36), PROP_MATS.frame);
+  base.position.set(0, 0.02, zPos + 0.04);
+  g.add(post, stack, base);
   return g;
 }
 
-function makeHandleBar(len = 0.56) {
+function makeHandleBar(len = 0.54) {
   const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 16), PROP_MATS.chrome);
   b.rotation.z = Math.PI / 2;
   return b;
+}
+
+function makeSeat(withBack = false, yTop = 0.48, zCenter = 0) {
+  const g = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.07, 0.42), PROP_MATS.pad);
+  seat.position.set(0, yTop - 0.035, zCenter);
+  seat.castShadow = true;
+  seat.receiveShadow = true;
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, yTop - 0.05, 0.07), PROP_MATS.frame);
+  leg.position.set(0, (yTop - 0.05) / 2, zCenter);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.40), PROP_MATS.frame);
+  foot.position.set(0, 0.02, zCenter);
+  g.add(seat, leg, foot);
+  if (withBack) {
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.62, 0.06), PROP_MATS.pad);
+    back.position.set(0, yTop + 0.31, zCenter - 0.19);
+    back.castShadow = true;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.66, 0.05), PROP_MATS.frame);
+    post.position.set(0, yTop + 0.25, zCenter - 0.24);
+    g.add(back, post);
+  }
+  return g;
+}
+
+function makeLegPressMachine() {
+  const g = new THREE.Group();
+  // Seat & 45-deg backrest
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.36), PROP_MATS.pad);
+  seat.position.set(0, 0.38, 0.10);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.07, 0.78), PROP_MATS.pad);
+  back.rotation.x = 0.72; // rises toward -Z
+  back.position.set(0, 0.38 + 0.39 * Math.sin(0.72), -0.06 - 0.39 * Math.cos(0.72));
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 1.45), PROP_MATS.frame);
+  base.position.set(0, 0.025, 0.20);
+  const postB = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.07), PROP_MATS.frame);
+  postB.position.set(0, 0.32, -0.35);
+  // Two angled rails going up toward +Z
+  for (const x of [-0.24, 0.24]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 12), PROP_MATS.chrome);
+    rail.rotation.x = -0.82;
+    rail.position.set(x, 0.62, 0.56);
+    g.add(rail);
+  }
+  g.add(seat, back, base, postB);
+  const sled = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.38, 0.06), PROP_MATS.plate);
+  sled.rotation.x = 0.68;
+  g.add(sled);
+  return { group: g, sled };
 }
 
 // ===== Skeleton Posing Helpers =====
@@ -440,35 +533,40 @@ function rotateBoneWorld(bone, axis, rad) {
   bone.updateWorldMatrix(true, true);
 }
 
-// Apply a compact declarative pose object interpolated by t in [0..1]
-// Pose keys: hipY, hipZ, hipRotX, hipRotY, hipRotZ, spineX, headX,
-//   lArmZ, lArmX, lArmY, rArmZ, rArmX, rArmY,
-//   lForeX, lForeZ, lForeY, rForeX, rForeZ, rForeY,
-//   lLegX, lLegZ, rLegX, rLegZ, lKneeX, rKneeX, lFootX, rFootX,
-//   sym: shorthand for symmetric arms/legs (armZ, armX, armY, foreX, foreZ, foreY, legX, legZ, kneeX, footX)
 function lerpVal(a, b, t) {
   return (a ?? 0) + ((b ?? 0) - (a ?? 0)) * t;
 }
 
-function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot) {
+const _aV1 = new THREE.Vector3();
+const _aV2 = new THREE.Vector3();
+const _aV3 = new THREE.Vector3();
+const _aV4 = new THREE.Vector3();
+
+// Step 1: Pose ALL bones in upright model-local space (modelRoot at 0,0,0, rot 0,0,0)
+// Step 2: Apply rootRotX / rootRotY to modelRoot
+// Step 3: Geometrically anchor modelRoot.position so contact bones physically touch floor/bench/bar!
+function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "feet") {
   restoreBindPose(bones, bindSnap);
 
-  // Root model orientation (for lying/plank/bench)
-  const rootRotX = lerpVal(pA.rootRotX, pB.rootRotX, t);
-  const rootPosY = lerpVal(pA.rootPosY, pB.rootPosY, t);
-  const rootPosZ = lerpVal(pA.rootPosZ, pB.rootPosZ, t);
-  modelRoot.rotation.set(rootRotX, 0, 0);
-  modelRoot.position.set(0, rootPosY, rootPosZ);
+  // Pose in upright model-local frame first so AX_X/AX_Y/AX_Z are ALWAYS anatomical axes!
+  modelRoot.position.set(0, 0, 0);
+  modelRoot.rotation.set(0, 0, 0);
+  modelRoot.updateMatrixWorld(true);
 
-  // Hips translation (Armature scale 0.01 -> 100 units = 1m)
+  // Optional local hip offsets (for squats/lunges/deadlifts before floor anchoring)
   bones.Hips.position.y += lerpVal(pA.hipY, pB.hipY, t) * 100;
   bones.Hips.position.z += lerpVal(pA.hipZ, pB.hipZ, t) * 100;
   bones.Hips.updateWorldMatrix(true, true);
 
-  // Torso
+  // Torso (Spine02 -> Spine01 -> Spine -> neck -> Head)
   rotateBoneWorld(bones.Hips, AX_X, lerpVal(pA.hipRotX, pB.hipRotX, t));
-  rotateBoneWorld(bones.Spine, AX_X, lerpVal(pA.spineX, pB.spineX, t) * 0.5);
-  rotateBoneWorld(bones.Spine01, AX_X, lerpVal(pA.spineX, pB.spineX, t) * 0.5);
+  rotateBoneWorld(bones.Hips, AX_Y, lerpVal(pA.hipRotY, pB.hipRotY, t));
+  const spX = lerpVal(pA.spineX, pB.spineX, t);
+  if (Math.abs(spX) > 1e-4) {
+    rotateBoneWorld(bones.Spine02, AX_X, spX * 0.34);
+    rotateBoneWorld(bones.Spine01, AX_X, spX * 0.34);
+    rotateBoneWorld(bones.Spine, AX_X, spX * 0.32);
+  }
   rotateBoneWorld(bones.Head, AX_X, lerpVal(pA.headX, pB.headX, t));
 
   // Shoulders / Shrugs
@@ -479,6 +577,8 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot) {
   }
 
   // Arms (symmetric shortcuts + per-side overrides)
+  // Bind pose is A-pose: positive armZ brings arms DOWN/IN toward sides; negative armZ raises arms OUT/UP.
+  // Negative armX swings arms FORWARD (+Z) and UP (+Y). Positive armX swings arms BACKWARD (-Z).
   const lArmZ = lerpVal(pA.lArmZ ?? (pA.armZ !== undefined ? -pA.armZ : -0.36), pB.lArmZ ?? (pB.armZ !== undefined ? -pB.armZ : -0.36), t);
   const rArmZ = lerpVal(pA.rArmZ ?? (pA.armZ !== undefined ?  pA.armZ :  0.36), pB.rArmZ ?? (pB.armZ !== undefined ?  pB.armZ :  0.36), t);
   const lArmX = lerpVal(pA.lArmX ?? pA.armX, pB.lArmX ?? pB.armX, t);
@@ -505,6 +605,7 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot) {
   rotateBoneWorld(bones.RightForeArm, AX_Z, rForeZ);
 
   // Legs
+  // Negative legX swings thigh FORWARD (+Z). Positive kneeX bends shin BACKWARD (-Z).
   const lLegX = lerpVal(pA.lLegX ?? pA.legX, pB.lLegX ?? pB.legX, t);
   const rLegX = lerpVal(pA.rLegX ?? pA.legX, pB.rLegX ?? pB.legX, t);
   const lLegZ = lerpVal(pA.lLegZ ?? (pA.legZ !== undefined ?  pA.legZ : 0.03), pB.lLegZ ?? (pB.legZ !== undefined ?  pB.legZ : 0.03), t);
@@ -523,299 +624,423 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot) {
   rotateBoneWorld(bones.LeftFoot, AX_X, lFootX);
   rotateBoneWorld(bones.RightFoot, AX_X, rFootX);
 
+  // Step 2: Apply whole-body root orientation
+  const rootRotX = lerpVal(pA.rootRotX, pB.rootRotX, t);
+  const rootRotY = lerpVal(pA.rootRotY, pB.rootRotY, t);
+  modelRoot.rotation.set(rootRotX, rootRotY, 0);
+  modelRoot.updateMatrixWorld(true);
+
+  // Step 3: Exact world-space geometric anchoring
+  if (anchor === "feet") {
+    bones.LeftToeBase.getWorldPosition(_aV1);
+    bones.RightToeBase.getWorldPosition(_aV2);
+    bones.LeftFoot.getWorldPosition(_aV3);
+    bones.RightFoot.getWorldPosition(_aV4);
+    const lowest = Math.min(_aV1.y - 0.032, _aV2.y - 0.032, _aV3.y - 0.11, _aV4.y - 0.11);
+    const extraY = lerpVal(pA.extraY, pB.extraY, t);
+    modelRoot.position.y += -lowest + extraY;
+  } else if (anchor === "bench_flat") {
+    // Lying on back on flat bench (pad top y=0.48, z in [-0.66, +0.46])
+    bones.Spine.getWorldPosition(_aV1);
+    bones.Hips.getWorldPosition(_aV2);
+    const backY = Math.min(_aV1.y, _aV2.y) - 0.105;
+    modelRoot.position.y += (0.48 - backY);
+    modelRoot.position.z += (0.28 - _aV2.z);
+  } else if (anchor === "bench_incline") {
+    // Lying on 38-deg incline bench: backrest pivot at (0, 0.44, 0.06), seat at (0, 0.44, 0.26)
+    bones.Hips.getWorldPosition(_aV2);
+    bones.Spine.getWorldPosition(_aV1);
+    // Target Hips center resting just above seat/backrest junction (y=0.56, z=0.16)
+    modelRoot.position.y += (0.56 - _aV2.y);
+    modelRoot.position.z += (0.16 - _aV2.z);
+  } else if (anchor === "bench_prone") {
+    // Lying face-down on flat bench (pad top y=0.48, z in [-0.66, +0.46])
+    bones.Spine.getWorldPosition(_aV1);
+    bones.Hips.getWorldPosition(_aV2);
+    const frontY = Math.min(_aV1.y, _aV2.y) - 0.11;
+    modelRoot.position.y += (0.48 - frontY);
+    modelRoot.position.z += (-0.28 - _aV2.z);
+  } else if (anchor === "seat") {
+    // Seated on pad (top y=0.48, z=0)
+    bones.Hips.getWorldPosition(_aV2);
+    modelRoot.position.y += (0.57 - _aV2.y);
+    modelRoot.position.z += (0.0 - _aV2.z);
+  } else if (anchor === "dip_bars") {
+    // Hands locked directly onto dip bar rails at y=1.18, z=0
+    bones.LeftHand.getWorldPosition(_aV1);
+    bones.RightHand.getWorldPosition(_aV2);
+    _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
+    modelRoot.position.y += (1.18 - _aV3.y);
+    modelRoot.position.z += (0.0 - _aV3.z);
+  } else if (anchor === "pullup_bar") {
+    // Hands locked directly onto pullup bar at y=2.20, z=0
+    bones.LeftHand.getWorldPosition(_aV1);
+    bones.RightHand.getWorldPosition(_aV2);
+    _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
+    modelRoot.position.y += (2.20 - _aV3.y);
+    modelRoot.position.z += (0.0 - _aV3.z);
+  } else if (anchor === "bench_triceps") {
+    // Hands locked directly onto front edge of bench behind character (y=0.48, z=-0.18)
+    bones.LeftHand.getWorldPosition(_aV1);
+    bones.RightHand.getWorldPosition(_aV2);
+    _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
+    modelRoot.position.y += (0.48 - _aV3.y);
+    modelRoot.position.z += (-0.18 - _aV3.z);
+  } else if (anchor === "hip_thrust") {
+    // Upper back (Spine) pivots on bench front edge (y=0.52, z=-0.24)
+    bones.Spine.getWorldPosition(_aV1);
+    modelRoot.position.y += (0.52 - _aV1.y);
+    modelRoot.position.z += (-0.24 - _aV1.z);
+  } else if (anchor === "floor_plank") {
+    // Forearms & toes resting on floor mat (y=0.02)
+    bones.LeftToeBase.getWorldPosition(_aV1);
+    bones.RightToeBase.getWorldPosition(_aV2);
+    bones.LeftForeArm.getWorldPosition(_aV3);
+    bones.RightForeArm.getWorldPosition(_aV4);
+    const lowest = Math.min(_aV1.y - 0.03, _aV2.y - 0.03, _aV3.y - 0.04, _aV4.y - 0.04);
+    modelRoot.position.y += (0.02 - lowest);
+    bones.Hips.getWorldPosition(_aV1);
+    modelRoot.position.z += (0.0 - _aV1.z);
+  } else if (anchor === "floor_supine") {
+    // Lying on back on floor mat (y=0.02)
+    bones.Hips.getWorldPosition(_aV2);
+    const backY = _aV2.y - 0.105;
+    modelRoot.position.y += (0.02 - backY);
+    modelRoot.position.z += (0.15 - _aV2.z);
+  } else if (anchor === "cable_row") {
+    // Seated on low pad (y=0.34, z=-0.24)
+    bones.Hips.getWorldPosition(_aV2);
+    modelRoot.position.y += (0.43 - _aV2.y);
+    modelRoot.position.z += (-0.24 - _aV2.z);
+  } else if (anchor === "cable_crunch") {
+    // Kneeling on floor mat (y=0.02)
+    bones.LeftLeg.getWorldPosition(_aV1);
+    bones.RightLeg.getWorldPosition(_aV2);
+    const kneeY = Math.min(_aV1.y, _aV2.y) - 0.05;
+    modelRoot.position.y += (0.02 - kneeY);
+    bones.Hips.getWorldPosition(_aV3);
+    modelRoot.position.z += (-0.12 - _aV3.z);
+  } else if (anchor === "leg_press") {
+    // Seated on 45-deg leg press seat (y=0.47, z=0.06)
+    bones.Hips.getWorldPosition(_aV2);
+    modelRoot.position.y += (0.47 - _aV2.y);
+    modelRoot.position.z += (0.06 - _aV2.z);
+  }
+
   modelRoot.updateMatrixWorld(true);
 }
 
-// ===== ALL 38 EXERCISES — Dedicated 3D Bone Keyframes, Camera & Props =====
-const CAM_FRONT_34 = { pos: [0.95, 1.15, 3.25], target: [0, 0.90, 0] };
-const CAM_SIDE_34  = { pos: [1.55, 1.08, 2.65], target: [0, 0.85, 0] };
-const CAM_BENCH    = { pos: [1.65, 1.15, 2.25], target: [0, 0.65, 0.05] };
-const CAM_LOW_SIDE = { pos: [1.85, 0.85, 2.15], target: [0, 0.45, 0] };
-const CAM_BACK_34  = { pos: [1.15, 1.25, -2.95], target: [0, 0.95, 0] };
-const CAM_HIGH     = { pos: [1.10, 1.45, 3.35], target: [0, 1.18, 0] };
+// ===== ALL 38 EXERCISES — Dedicated 3D Bone Keyframes, Anchor, Camera Angle & Props =====
+// View presets: az = azimuth angle (rad, 0 = +Z front, +PI/2 = +X right side), el = elevation angle (rad)
+const VIEW_FRONT_34 = { az: 0.34, el: 0.16 };
+const VIEW_SIDE_34  = { az: 0.68, el: 0.18 };
+const VIEW_SIDE     = { az: 1.05, el: 0.20 };
+const VIEW_BENCH    = { az: 0.88, el: 0.30 };
+const VIEW_LOW_SIDE = { az: 1.12, el: 0.22 };
+const VIEW_HIGH     = { az: 0.45, el: 0.14 };
 
 export const EXERCISE_3D_CONFIG = {
   // === KLATKA (7) ===
   "Wyciskanie sztangi na ławce płaskiej": {
-    prop: "bench_flat_barbell", cam: CAM_BENCH,
-    poseA: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.12, armX: -0.35, foreX: -1.25, legX: -1.35, kneeX: 1.45 },
-    poseB: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.38, armX: -1.52, foreX: -0.05, legX: -1.35, kneeX: 1.45 },
+    prop: "bench_flat_barbell", anchor: "bench_flat", view: VIEW_BENCH,
+    poseA: { rootRotX: -Math.PI / 2, armZ: -0.18, armX: -0.35, foreX: -1.18, legX: 0.26, legZ: 0.14, kneeX: 1.32, footX: -0.04 },
+    poseB: { rootRotX: -Math.PI / 2, armZ:  0.34, armX: -1.52, foreX: -0.06, legX: 0.26, legZ: 0.14, kneeX: 1.32, footX: -0.04 },
   },
   "Wyciskanie sztangi na ławce skośnej": {
-    prop: "bench_incline_barbell", cam: CAM_BENCH,
-    poseA: { rootRotX: -0.98, rootPosY: 0.46, rootPosZ: -0.72, armZ: 0.12, armX: -0.55, foreX: -1.25, legX: -1.25, kneeX: 1.25 },
-    poseB: { rootRotX: -0.98, rootPosY: 0.46, rootPosZ: -0.72, armZ: 0.38, armX: -1.85, foreX: -0.05, legX: -1.25, kneeX: 1.25 },
+    prop: "bench_incline_barbell", anchor: "bench_incline", view: VIEW_BENCH,
+    poseA: { rootRotX: -(Math.PI / 2 - INCLINE_ANGLE), armZ: -0.16, armX: -0.58, foreX: -1.25, legX: -0.22, legZ: 0.14, kneeX: 1.15 },
+    poseB: { rootRotX: -(Math.PI / 2 - INCLINE_ANGLE), armZ:  0.34, armX: -1.85, foreX: -0.06, legX: -0.22, legZ: 0.14, kneeX: 1.15 },
   },
   "Wyciskanie hantli na ławce płaskiej": {
-    prop: "bench_flat_db", cam: CAM_BENCH,
-    poseA: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.05, armX: -0.25, foreX: -1.35, legX: -1.35, kneeX: 1.45 },
-    poseB: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.48, armX: -1.55, foreX: -0.08, legX: -1.35, kneeX: 1.45 },
+    prop: "bench_flat_db", anchor: "bench_flat", view: VIEW_BENCH,
+    poseA: { rootRotX: -Math.PI / 2, armZ: -0.24, armX: -0.28, foreX: -1.24, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
+    poseB: { rootRotX: -Math.PI / 2, armZ:  0.46, armX: -1.54, foreX: -0.08, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
   },
   "Wyciskanie hantli na ławce skośnej": {
-    prop: "bench_incline_db", cam: CAM_BENCH,
-    poseA: { rootRotX: -0.98, rootPosY: 0.46, rootPosZ: -0.72, armZ: 0.05, armX: -0.45, foreX: -1.35, legX: -1.25, kneeX: 1.25 },
-    poseB: { rootRotX: -0.98, rootPosY: 0.46, rootPosZ: -0.72, armZ: 0.48, armX: -1.88, foreX: -0.08, legX: -1.25, kneeX: 1.25 },
+    prop: "bench_incline_db", anchor: "bench_incline", view: VIEW_BENCH,
+    poseA: { rootRotX: -(Math.PI / 2 - INCLINE_ANGLE), armZ: -0.22, armX: -0.52, foreX: -1.28, legX: -0.22, legZ: 0.14, kneeX: 1.15 },
+    poseB: { rootRotX: -(Math.PI / 2 - INCLINE_ANGLE), armZ:  0.46, armX: -1.88, foreX: -0.08, legX: -0.22, legZ: 0.14, kneeX: 1.15 },
   },
   "Rozpiętki z hantlami": {
-    prop: "bench_flat_db", cam: CAM_BENCH,
-    poseA: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: -0.22, armX: -0.35, foreX: -0.35, legX: -1.35, kneeX: 1.45 },
-    poseB: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.55, armX: -1.50, foreX: -0.25, legX: -1.35, kneeX: 1.45 },
+    prop: "bench_flat_db", anchor: "bench_flat", view: VIEW_BENCH,
+    poseA: { rootRotX: -Math.PI / 2, armZ: -0.82, armX: -0.28, foreX: -0.32, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
+    poseB: { rootRotX: -Math.PI / 2, armZ:  0.54, armX: -1.52, foreX: -0.22, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
   },
   "Pompki na poręczach": {
-    prop: "dip_bars", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.30, hipRotX: 0.14, armZ: 0.52, armX: 0.05, foreX: -0.05, legX: 0.15, kneeX: 0.95 },
-    poseB: { hipY: 0.06, hipRotX: 0.24, armZ: 0.42, armX: 0.65, foreX: -1.35, legX: 0.15, kneeX: 1.05 },
+    prop: "dip_bars", anchor: "dip_bars", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.14, armZ: 0.44, armX: 0.04, foreX: -0.06, legX: 0.12, kneeX: 1.10 },
+    poseB: { hipRotX: 0.24, armZ: 0.36, armX: 0.72, foreX: -1.32, legX: 0.14, kneeX: 1.22 },
   },
   "Krzyżowanie linek wyciągu": {
-    prop: "cable_crossover", cam: CAM_FRONT_34,
-    poseA: { hipRotX: 0.14, armZ: -0.35, armX: -0.10, foreX: -0.28, lLegX: -0.22, rLegX: 0.22 },
-    poseB: { hipRotX: 0.18, armZ: 0.46, armX: -0.95, foreX: -0.35, lLegX: -0.22, rLegX: 0.22 },
+    prop: "cable_crossover", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { hipRotX: 0.12, armZ: -0.68, armX: -0.18, foreX: -0.28, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.15, rKneeX: 0.12 },
+    poseB: { hipRotX: 0.16, armZ:  0.48, armX: -0.98, foreX: -0.34, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.15, rKneeX: 0.12 },
   },
 
   // === PLECY (7) ===
   "Martwy ciąg": {
-    prop: "barbell_hands", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.26, hipZ: -0.14, hipRotX: 0.68, spineX: 0.16, headX: -0.45, armZ: 0.52, armX: -0.68, foreX: -0.04, legX: -1.15, kneeX: 0.82, footX: -0.15 },
-    poseB: { hipY: 0.0, hipZ: 0.0, hipRotX: 0.02, spineX: -0.04, headX: 0.0, armZ: 0.52, armX: -0.06, foreX: -0.04, legX: 0.0, kneeX: 0.02 },
+    prop: "barbell_hands", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.72, spineX: 0.10, headX: -0.42, armZ: 0.50, armX: -0.72, foreX: -0.04, legX: -1.12, kneeX: 0.85, footX: -0.12 },
+    poseB: { hipRotX: 0.02, spineX: -0.04, headX: 0.0,  armZ: 0.50, armX: -0.06, foreX: -0.04, legX:  0.0,  kneeX: 0.02 },
   },
   "Podciąganie na drążku": {
-    prop: "pullup_bar", cam: CAM_HIGH,
-    poseA: { hipY: 0.08, armZ: -1.22, armX: -2.65, foreX: -0.08, legX: 0.08, kneeX: 0.65 },
-    poseB: { hipY: 0.52, armZ: -0.18, armX: -0.65, foreX: -1.85, legX: 0.12, kneeX: 0.85 },
+    prop: "pullup_bar", anchor: "pullup_bar", view: VIEW_HIGH,
+    poseA: { armZ: -2.35, armX: -0.15, foreZ:  0.14, foreX: -0.06, legX: 0.08, kneeX: 0.82 },
+    poseB: { armZ: -0.58, armX: -0.25, foreZ:  1.45, foreX: -0.22, legX: 0.12, kneeX: 0.98 },
   },
   "Wiosłowanie sztangą": {
-    prop: "barbell_hands", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.62, spineX: 0.12, headX: -0.38, armZ: 0.48, armX: -0.62, foreX: -0.06, legX: -0.68, kneeX: 0.36 },
-    poseB: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.62, spineX: 0.08, headX: -0.38, armZ: 0.45, armX: 0.32, foreX: -1.45, legX: -0.68, kneeX: 0.36 },
+    prop: "barbell_hands", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.66, spineX: 0.08, headX: -0.38, armZ: 0.48, armX: -0.66, foreX: -0.06, legX: -0.68, kneeX: 0.42 },
+    poseB: { hipRotX: 0.66, spineX: 0.05, headX: -0.38, armZ: 0.46, armX:  0.34, foreX: -1.45, legX: -0.68, kneeX: 0.42 },
   },
   "Wiosłowanie hantlem": {
-    prop: "dumbbells", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.68, spineX: 0.10, headX: -0.40, lArmZ: -0.55, lArmX: -0.68, rArmZ: 0.55, rArmX: -0.68, lForeX: -0.06, rForeX: -0.06, lLegX: -0.78, rLegX: -0.45, lKneeX: 0.45, rKneeX: 0.25 },
-    poseB: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.68, spineX: 0.06, headX: -0.40, lArmZ: -0.55, lArmX: -0.68, rArmZ: 0.52, rArmX: 0.42, lForeX: -0.06, rForeX: -1.48, lLegX: -0.78, rLegX: -0.45, lKneeX: 0.45, rKneeX: 0.25 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.68, spineX: 0.08, headX: -0.38, lArmZ: -0.52, lArmX: -0.68, rArmZ: 0.52, rArmX: -0.68, lForeX: -0.06, rForeX: -0.06, lLegX: -0.76, rLegX: -0.42, lKneeX: 0.45, rKneeX: 0.24 },
+    poseB: { hipRotX: 0.68, spineX: 0.05, headX: -0.38, lArmZ: -0.52, lArmX: -0.68, rArmZ: 0.48, rArmX:  0.42, lForeX: -0.06, rForeX: -1.48, lLegX: -0.76, rLegX: -0.42, lKneeX: 0.45, rKneeX: 0.24 },
   },
   "Ściąganie drążka wyciągu górnego": {
-    prop: "lat_pulldown", cam: CAM_HIGH,
-    poseA: { hipY: -0.36, hipRotX: -0.06, armZ: -0.95, armX: -2.45, foreX: -0.10, legX: -1.45, kneeX: 1.48 },
-    poseB: { hipY: -0.36, hipRotX: -0.14, armZ: -0.15, armX: -0.45, foreX: -1.85, legX: -1.45, kneeX: 1.48 },
+    prop: "lat_pulldown", anchor: "seat", view: VIEW_SIDE_34,
+    poseA: { hipRotX: -0.06, armZ: -2.25, armX: -0.22, foreZ:  0.14, foreX: -0.08, legX: -1.48, kneeX: 1.48 },
+    poseB: { hipRotX: -0.14, armZ: -0.55, armX: -0.25, foreZ:  1.42, foreX: -0.20, legX: -1.48, kneeX: 1.48 },
   },
   "Przyciąganie linki wyciągu dolnego": {
-    prop: "cable_row", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.52, hipRotX: 0.12, armZ: 0.48, armX: -1.25, foreX: -0.08, legX: -1.42, kneeX: 0.42 },
-    poseB: { hipY: -0.52, hipRotX: -0.06, armZ: 0.52, armX: 0.35, foreX: -1.48, legX: -1.42, kneeX: 0.42 },
+    prop: "cable_row", anchor: "cable_row", view: VIEW_SIDE,
+    poseA: { hipRotX: 0.14, armZ: 0.48, armX: -1.28, foreX: -0.08, legX: -1.36, kneeX: 0.36 },
+    poseB: { hipRotX: -0.06, armZ: 0.50, armX:  0.34, foreX: -1.46, legX: -1.36, kneeX: 0.36 },
   },
   "Szrugsy": {
-    prop: "dumbbells", cam: CAM_FRONT_34,
-    poseA: { shrugY: 0.0, armZ: 0.52, armX: -0.02, foreX: -0.05 },
-    poseB: { shrugY: 0.055, armZ: 0.54, armX: -0.02, foreX: -0.05 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { shrugY: 0.0,   armZ: 0.50, armX: -0.02, foreX: -0.05 },
+    poseB: { shrugY: 0.058, armZ: 0.52, armX: -0.02, foreX: -0.05 },
   },
 
   // === NOGI (9) ===
   "Przysiad ze sztangą": {
-    prop: "barbell_back", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.0, hipZ: 0.0, hipRotX: 0.03, armZ: -0.34, armY: 0.32, foreZ: 1.30, foreX: -0.25, legX: 0.0, kneeX: 0.04, legZ: 0.08 },
-    poseB: { hipY: -0.31, hipZ: -0.12, hipRotX: 0.24, spineX: 0.16, headX: -0.28, armZ: -0.34, armY: 0.32, foreZ: 1.30, foreX: -0.25, legX: -1.42, kneeX: 1.48, footX: -0.28, legZ: 0.12 },
+    prop: "barbell_back", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.04, armZ: -0.62, armX: 0.28, foreZ:  1.58, foreX: -0.15, legX:  0.0,  kneeX: 0.04, legZ: 0.08 },
+    poseB: { hipRotX: 0.28, spineX: 0.12, headX: -0.26, armZ: -0.62, armX: 0.28, foreZ:  1.58, foreX: -0.15, legX: -1.42, kneeX: 1.48, footX: -0.24, legZ: 0.12 },
   },
   "Przysiad przedni": {
-    prop: "barbell_front", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.0, hipZ: 0.0, hipRotX: 0.02, armZ: 0.45, armX: -1.25, foreX: -1.65, legX: 0.0, kneeX: 0.04, legZ: 0.08 },
-    poseB: { hipY: -0.32, hipZ: -0.10, hipRotX: 0.12, spineX: 0.06, headX: -0.12, armZ: 0.45, armX: -1.28, foreX: -1.65, legX: -1.45, kneeX: 1.52, footX: -0.28, legZ: 0.12 },
+    prop: "barbell_front", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.02, armZ: 0.42, armX: -1.38, foreX: -2.02, legX:  0.0,  kneeX: 0.04, legZ: 0.08 },
+    poseB: { hipRotX: 0.14, spineX: 0.06, headX: -0.14, armZ: 0.42, armX: -1.42, foreX: -2.02, legX: -1.44, kneeX: 1.50, footX: -0.24, legZ: 0.12 },
   },
   "Wykroki": {
-    prop: "dumbbells", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.0, armZ: 0.52, foreX: -0.06, lLegX: -0.25, rLegX: 0.22, lKneeX: 0.15, rKneeX: 0.10 },
-    poseB: { hipY: -0.28, armZ: 0.52, foreX: -0.06, lLegX: -1.35, rLegX: 0.45, lKneeX: 1.35, rKneeX: 1.25 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { armZ: 0.50, foreX: -0.06, lLegX: -0.26, rLegX: 0.24, lKneeX: 0.16, rKneeX: 0.12 },
+    poseB: { armZ: 0.50, foreX: -0.06, lLegX: -1.32, rLegX: 0.44, lKneeX: 1.32, rKneeX: 1.22 },
   },
   "Martwy ciąg na prostych nogach": {
-    prop: "barbell_hands", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.0, hipZ: 0.0, hipRotX: 0.04, armZ: 0.52, armX: -0.05, foreX: -0.04, legX: -0.04, kneeX: 0.08 },
-    poseB: { hipY: -0.14, hipZ: -0.15, hipRotX: 1.05, spineX: 0.08, headX: -0.55, armZ: 0.52, armX: -1.05, foreX: -0.04, legX: -1.08, kneeX: 0.14 },
+    prop: "barbell_hands", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.04, armZ: 0.50, armX: -0.05, foreX: -0.04, legX: -0.04, kneeX: 0.08 },
+    poseB: { hipRotX: 1.04, spineX: 0.06, headX: -0.52, armZ: 0.50, armX: -1.04, foreX: -0.04, legX: -1.06, kneeX: 0.14 },
   },
   "Wyciskanie nóg na suwnicy": {
-    prop: "leg_press", cam: CAM_LOW_SIDE,
-    poseA: { rootRotX: -0.95, rootPosY: 0.42, rootPosZ: -0.55, armZ: 0.48, armX: -0.15, legX: -1.78, kneeX: 1.55 },
-    poseB: { rootRotX: -0.95, rootPosY: 0.42, rootPosZ: -0.55, armZ: 0.48, armX: -0.15, legX: -0.78, kneeX: 0.12 },
+    prop: "leg_press", anchor: "leg_press", view: VIEW_LOW_SIDE,
+    poseA: { rootRotX: -0.78, armZ: 0.48, armX: -0.15, foreX: -0.25, legX: -1.72, kneeX: 1.52 },
+    poseB: { rootRotX: -0.78, armZ: 0.48, armX: -0.15, foreX: -0.25, legX: -0.82, kneeX: 0.14 },
   },
   "Prostowanie nóg na maszynie": {
-    prop: "bench_seat", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.44, armZ: 0.45, armX: -0.15, legX: -1.52, kneeX: 1.52 },
-    poseB: { hipY: -0.44, armZ: 0.45, armX: -0.15, legX: -1.52, kneeX: 0.08 },
+    prop: "bench_seat_back", anchor: "seat", view: VIEW_SIDE_34,
+    poseA: { armZ: 0.44, armX: -0.12, foreX: -0.20, legX: -1.50, kneeX: 1.50 },
+    poseB: { armZ: 0.44, armX: -0.12, foreX: -0.20, legX: -1.50, kneeX: 0.08 },
   },
   "Uginanie nóg na maszynie": {
-    prop: "bench_seat", cam: CAM_SIDE_34,
-    poseA: { rootRotX: 1.57, rootPosY: 0.58, rootPosZ: 0.92, armZ: 0.42, armX: -0.35, legX: 0.05, kneeX: 0.10 },
-    poseB: { rootRotX: 1.57, rootPosY: 0.58, rootPosZ: 0.92, armZ: 0.42, armX: -0.35, legX: 0.08, kneeX: 1.68 },
+    prop: "bench_prone", anchor: "bench_prone", view: VIEW_BENCH,
+    poseA: { rootRotX: Math.PI / 2, armZ: 0.36, armX: -0.45, foreX: -0.55, legX: 0.04, kneeX: 0.10 },
+    poseB: { rootRotX: Math.PI / 2, armZ: 0.36, armX: -0.45, foreX: -0.55, legX: 0.06, kneeX: 1.66 },
   },
   "Wspięcia na palce": {
-    prop: "dumbbells", cam: CAM_SIDE_34,
-    poseA: { hipY: 0.0, armZ: 0.52, foreX: -0.05, footX: 0.0 },
-    poseB: { hipY: 0.09, armZ: 0.52, foreX: -0.05, footX: 0.48 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { armZ: 0.50, foreX: -0.05, footX: 0.0,  extraY: 0.0 },
+    poseB: { armZ: 0.50, foreX: -0.05, footX: 0.46, extraY: 0.07 },
   },
   "Hip thrust": {
-    prop: "bench_hipthrust", cam: CAM_LOW_SIDE,
-    poseA: { rootRotX: -1.05, rootPosY: 0.25, rootPosZ: -0.58, hipRotX: 0.45, armZ: 0.35, legX: -1.65, kneeX: 1.45 },
-    poseB: { rootRotX: -1.52, rootPosY: 0.46, rootPosZ: -0.82, hipRotX: -0.04, armZ: 0.35, legX: -0.05, kneeX: 1.45 },
+    prop: "bench_hipthrust", anchor: "hip_thrust", view: VIEW_LOW_SIDE,
+    poseA: { rootRotX: -0.96, hipRotX: 0.42, armZ: 0.34, armX: -0.20, legX: -1.10, kneeX: 1.48 },
+    poseB: { rootRotX: -1.52, hipRotX: -0.04, armZ: 0.34, armX: -0.20, legX:  0.10, kneeX: 1.46 },
   },
 
   // === BARKI (5) ===
   "Wyciskanie żołnierskie": {
-    prop: "barbell_hands", cam: CAM_FRONT_34,
-    poseA: { armZ: 0.18, armX: -0.95, foreX: -1.65, foreZ: 0.18 },
-    poseB: { armZ: -0.88, armX: -2.65, foreX: -0.08, foreZ: 0.05 },
+    prop: "barbell_hands", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { armZ:  0.22, armX: -0.92, foreX: -1.65, foreZ: 0.16 },
+    poseB: { armZ:  0.28, armX: -2.85, foreX: -0.06, foreZ: 0.04 },
   },
   "Wyciskanie hantli siedząc": {
-    prop: "bench_seat_db", cam: CAM_FRONT_34,
-    poseA: { hipY: -0.44, armZ: -0.42, armX: -0.35, foreX: -1.45, foreZ: 0.38, legX: -1.48, kneeX: 1.48 },
-    poseB: { hipY: -0.44, armZ: -1.12, armX: -2.55, foreX: -0.10, foreZ: 0.06, legX: -1.48, kneeX: 1.48 },
+    prop: "bench_seat_db", anchor: "seat", view: VIEW_FRONT_34,
+    poseA: { armZ: -0.78, armX: -0.22, foreZ:  1.38, foreX: -0.14, legX: -1.48, kneeX: 1.48 },
+    poseB: { armZ: -2.42, armX: -0.15, foreZ:  0.10, foreX: -0.06, legX: -1.48, kneeX: 1.48 },
   },
   "Unoszenie hantli bokiem": {
-    prop: "dumbbells", cam: CAM_FRONT_34,
-    poseA: { armZ: 0.50, armX: -0.04, foreX: -0.15 },
-    poseB: { armZ: -0.78, armX: -0.08, foreX: -0.22 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { armZ:  0.48, armX: -0.04, foreX: -0.14 },
+    poseB: { armZ: -0.82, armX: -0.08, foreX: -0.20 },
   },
   "Unoszenie hantli w opadzie": {
-    prop: "dumbbells", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.85, headX: -0.45, armZ: 0.50, armX: -0.82, foreX: -0.15, legX: -0.85, kneeX: 0.32 },
-    poseB: { hipY: -0.12, hipZ: -0.08, hipRotX: 0.85, headX: -0.45, armZ: -0.82, armX: -0.45, foreX: -0.25, legX: -0.85, kneeX: 0.32 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.84, headX: -0.42, armZ:  0.48, armX: -0.82, foreX: -0.15, legX: -0.84, kneeX: 0.34 },
+    poseB: { hipRotX: 0.84, headX: -0.42, armZ: -0.84, armX: -0.46, foreX: -0.24, legX: -0.84, kneeX: 0.34 },
   },
   "Face pull": {
-    prop: "cable_facepull", cam: CAM_SIDE_34,
-    poseA: { hipRotX: -0.06, armZ: 0.32, armX: -1.45, foreX: -0.12, lLegX: -0.18, rLegX: 0.18 },
-    poseB: { hipRotX: -0.12, armZ: -0.68, armX: -0.55, foreX: -1.65, lLegX: -0.18, rLegX: 0.18 },
+    prop: "cable_facepull", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: -0.06, armZ:  0.30, armX: -1.42, foreX: -0.12, lLegX: -0.18, rLegX: 0.18, lKneeX: 0.12, rKneeX: 0.10 },
+    poseB: { hipRotX: -0.12, armZ: -0.66, armX: -0.58, foreX: -1.62, lLegX: -0.18, rLegX: 0.18, lKneeX: 0.12, rKneeX: 0.10 },
   },
 
   // === BICEPS & TRICEPS (6) ===
   "Uginanie ramion ze sztangą": {
-    prop: "barbell_hands", cam: CAM_FRONT_34,
-    poseA: { armZ: 0.56, armX: -0.05, foreX: -0.18, foreZ: 0.12 },
-    poseB: { armZ: 0.62, armX: -0.10, foreX: -1.52, foreZ: 0.24 },
+    prop: "barbell_hands", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { armZ: 0.54, armX: -0.05, foreX: -0.18, foreZ: 0.10 },
+    poseB: { armZ: 0.60, armX: -0.10, foreX: -1.52, foreZ: 0.22 },
   },
   "Uginanie ramion z hantlami": {
-    prop: "dumbbells", cam: CAM_FRONT_34,
-    poseA: { armZ: 0.52, armX: -0.04, foreX: -0.16, foreZ: 0.08 },
-    poseB: { armZ: 0.58, armX: -0.12, foreX: -1.68, foreZ: 0.16 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { armZ: 0.50, armX: -0.04, foreX: -0.16, foreZ: 0.08 },
+    poseB: { armZ: 0.56, armX: -0.12, foreX: -1.66, foreZ: 0.16 },
   },
   "Uginanie młotkowe": {
-    prop: "dumbbells", cam: CAM_FRONT_34,
-    poseA: { armZ: 0.54, armX: -0.04, foreX: -0.15, foreZ: 0.04 },
-    poseB: { armZ: 0.58, armX: -0.12, foreX: -1.62, foreZ: 0.08 },
+    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    poseA: { armZ: 0.52, armX: -0.04, foreX: -0.15, foreZ: 0.04 },
+    poseB: { armZ: 0.56, armX: -0.12, foreX: -1.62, foreZ: 0.08 },
   },
   "Prostowanie ramion na wyciągu": {
-    prop: "cable_pushdown", cam: CAM_SIDE_34,
-    poseA: { hipRotX: 0.12, armZ: 0.56, armX: -0.06, foreX: -1.55, foreZ: 0.14 },
-    poseB: { hipRotX: 0.12, armZ: 0.58, armX: 0.08, foreX: -0.12, foreZ: 0.08 },
+    prop: "cable_pushdown", anchor: "feet", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.12, armZ: 0.54, armX: -0.06, foreX: -1.54, foreZ: 0.12 },
+    poseB: { hipRotX: 0.12, armZ: 0.56, armX:  0.08, foreX: -0.12, foreZ: 0.08 },
   },
   "Wyciskanie francuskie": {
-    prop: "bench_flat_barbell", cam: CAM_BENCH,
-    poseA: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.48, armX: -1.72, foreX: -1.68, legX: -1.35, kneeX: 1.45 },
-    poseB: { rootRotX: -1.57, rootPosY: 0.56, rootPosZ: -0.92, armZ: 0.48, armX: -1.58, foreX: -0.08, legX: -1.35, kneeX: 1.45 },
+    prop: "bench_flat_barbell", anchor: "bench_flat", view: VIEW_BENCH,
+    poseA: { rootRotX: -Math.PI / 2, armZ: 0.44, armX: -1.72, foreX: -1.64, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
+    poseB: { rootRotX: -Math.PI / 2, armZ: 0.44, armX: -1.56, foreX: -0.08, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
   },
   "Pompki na ławce (triceps)": {
-    prop: "bench_triceps", cam: CAM_LOW_SIDE,
-    poseA: { hipY: -0.42, hipZ: 0.25, armZ: 0.42, armX: 0.55, foreX: -0.15, legX: -1.15, kneeX: 0.35 },
-    poseB: { hipY: -0.64, hipZ: 0.28, armZ: 0.38, armX: 1.05, foreX: -1.45, legX: -1.35, kneeX: 0.55 },
+    prop: "bench_triceps", anchor: "bench_triceps", view: VIEW_LOW_SIDE,
+    poseA: { armZ: 0.42, armX: 0.56, foreX: -0.16, legX: -1.24, kneeX: 0.16 },
+    poseB: { armZ: 0.36, armX: 1.12, foreX: -1.42, legX: -1.42, kneeX: 0.28 },
   },
 
   // === BRZUCH (4) ===
   "Plank": {
-    prop: "mat", cam: CAM_LOW_SIDE,
-    poseA: { rootRotX: 1.42, rootPosY: 0.42, rootPosZ: 0.85, armZ: 0.48, armX: -1.35, foreX: -1.35, spineX: 0.02 },
-    poseB: { rootRotX: 1.44, rootPosY: 0.44, rootPosZ: 0.85, armZ: 0.48, armX: -1.38, foreX: -1.35, spineX: -0.04 },
+    prop: "mat", anchor: "floor_plank", view: VIEW_LOW_SIDE,
+    poseA: { rootRotX: 1.38, armZ: 0.46, armX: -1.35, foreX: -1.35, spineX:  0.02, footX: -0.45 },
+    poseB: { rootRotX: 1.40, armZ: 0.46, armX: -1.38, foreX: -1.35, spineX: -0.04, footX: -0.45 },
   },
   "Brzuszki": {
-    prop: "mat", cam: CAM_LOW_SIDE,
-    poseA: { rootRotX: -1.57, rootPosY: 0.14, rootPosZ: -0.88, spineX: 0.05, armZ: 0.22, armX: -0.85, foreX: -1.85, legX: -1.25, kneeX: 1.72 },
-    poseB: { rootRotX: -1.57, rootPosY: 0.14, rootPosZ: -0.88, spineX: 0.72, headX: 0.25, armZ: 0.22, armX: -1.15, foreX: -1.75, legX: -1.25, kneeX: 1.72 },
+    prop: "mat", anchor: "floor_supine", view: VIEW_LOW_SIDE,
+    poseA: { rootRotX: -Math.PI / 2, spineX: 0.06, armZ: 0.42, armX: -0.95, foreX: -2.05, legX: -0.95, kneeX: 1.75 },
+    poseB: { rootRotX: -Math.PI / 2, spineX: 0.78, headX: 0.24, armZ: 0.42, armX: -1.18, foreX: -1.95, legX: -0.95, kneeX: 1.75 },
   },
   "Unoszenie nóg w zwisie": {
-    prop: "pullup_bar", cam: CAM_HIGH,
-    poseA: { hipY: 0.18, armZ: -1.18, armX: -2.65, foreX: -0.08, legX: 0.02, kneeX: 0.08 },
-    poseB: { hipY: 0.18, armZ: -1.18, armX: -2.65, foreX: -0.08, legX: -1.62, kneeX: 0.28 },
+    prop: "pullup_bar", anchor: "pullup_bar", view: VIEW_HIGH,
+    poseA: { armZ: -2.42, armX: -0.12, foreZ: -0.12, foreX: -0.05, legX:  0.02, kneeX: 0.08 },
+    poseB: { armZ: -2.42, armX: -0.12, foreZ: -0.12, foreX: -0.05, legX: -1.62, kneeX: 0.24 },
   },
   "Allahy na wyciągu": {
-    prop: "cable_crunch", cam: CAM_SIDE_34,
-    poseA: { hipY: -0.46, hipRotX: 0.15, spineX: 0.05, armZ: 0.35, armX: -1.55, foreX: -1.65, legX: -0.15, kneeX: 1.85 },
-    poseB: { hipY: -0.52, hipRotX: 0.85, spineX: 0.55, headX: 0.25, armZ: 0.35, armX: -1.45, foreX: -1.75, legX: -0.15, kneeX: 1.85 },
+    prop: "cable_crunch", anchor: "cable_crunch", view: VIEW_SIDE_34,
+    poseA: { hipRotX: 0.12, spineX: 0.06, armZ: 0.36, armX: -1.52, foreX: -1.62, legX: -0.12, kneeX: 1.68 },
+    poseB: { hipRotX: 0.52, spineX: 0.62, headX: 0.25, armZ: 0.36, armX: -1.42, foreX: -1.72, legX: -0.52, kneeX: 1.68 },
   },
 };
 
 function attachProps(scene, propType) {
-  const refs = { type: propType, dynamic: [] };
+  const refs = { type: propType, propObjects: [] };
   if (!propType) return refs;
+  const add = (...objs) => {
+    for (const o of objs) {
+      scene.add(o);
+      refs.propObjects.push(o);
+    }
+  };
 
   if (propType === "barbell_hands" || propType === "barbell_back" || propType === "barbell_front") {
-    const bb = makeBarbell(propType === "barbell_back" ? 1.70 : 1.42, propType === "barbell_back" ? 0.175 : 0.145);
-    scene.add(bb);
+    const bb = makeBarbell(propType === "barbell_back" ? 1.66 : 1.42, propType === "barbell_back" ? 0.165 : 0.145);
+    add(bb);
     refs.barbell = bb;
   } else if (propType === "dumbbells") {
     const dL = makeDumbbell(), dR = makeDumbbell();
-    scene.add(dL, dR);
+    add(dL, dR);
     refs.dbL = dL; refs.dbR = dR;
   } else if (propType === "bench_flat_barbell" || propType === "bench_incline_barbell") {
-    const b = makeBench(propType.includes("incline"));
-    b.position.set(0, 0, -0.08);
-    scene.add(b);
-    const bb = makeBarbell(1.52, 0.155);
-    scene.add(bb);
+    const b = propType.includes("incline") ? makeInclineBench() : makeFlatBench();
+    const bb = makeBarbell(1.48, 0.15);
+    add(b, bb);
     refs.barbell = bb;
   } else if (propType === "bench_flat_db" || propType === "bench_incline_db") {
-    const b = makeBench(propType.includes("incline"));
-    b.position.set(0, 0, -0.08);
-    scene.add(b);
+    const b = propType.includes("incline") ? makeInclineBench() : makeFlatBench();
     const dL = makeDumbbell(), dR = makeDumbbell();
-    scene.add(dL, dR);
+    add(b, dL, dR);
     refs.dbL = dL; refs.dbR = dR;
-  } else if (propType === "bench_seat" || propType === "bench_seat_db") {
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.44), PROP_MATS.pad);
-    seat.position.set(0, 0.46, -0.02);
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.08), PROP_MATS.frame);
-    leg.position.set(0, 0.23, -0.02);
-    scene.add(seat, leg);
+  } else if (propType === "bench_prone") {
+    add(makeFlatBench());
+  } else if (propType === "bench_seat" || propType === "bench_seat_back" || propType === "bench_seat_db") {
+    add(makeSeat(propType !== "bench_seat", 0.48, 0));
     if (propType === "bench_seat_db") {
       const dL = makeDumbbell(), dR = makeDumbbell();
-      scene.add(dL, dR);
+      add(dL, dR);
       refs.dbL = dL; refs.dbR = dR;
     }
   } else if (propType === "bench_triceps") {
-    const b = makeBench(false);
+    const b = makeFlatBench();
     b.rotation.y = Math.PI / 2;
-    b.position.set(0, 0, -0.22);
-    scene.add(b);
+    b.position.set(0, 0, -0.34);
+    add(b);
   } else if (propType === "bench_hipthrust") {
-    const b = makeBench(false);
+    const b = makeFlatBench();
     b.rotation.y = Math.PI / 2;
-    b.position.set(0, 0, -0.45);
-    scene.add(b);
-    const bb = makeBarbell(1.48, 0.16);
-    scene.add(bb);
+    b.position.set(0, 0, -0.44);
+    const bb = makeBarbell(1.44, 0.155);
+    add(b, bb);
     refs.hipBar = bb;
   } else if (propType === "pullup_bar") {
-    scene.add(makePullupBar(2.22));
+    add(makePullupBar(2.20));
   } else if (propType === "dip_bars") {
-    scene.add(makeDipBars());
+    const db = makeDipBars(0.28);
+    add(db.group);
+    refs.dipLeft = db.leftSide;
+    refs.dipRight = db.rightSide;
   } else if (propType === "mat") {
-    scene.add(makeFloorMat());
+    add(makeFloorMat());
   } else if (propType === "leg_press") {
-    const sled = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.08), PROP_MATS.frame);
-    sled.rotation.x = 0.52;
-    scene.add(sled);
-    refs.sled = sled;
-  } else if (propType === "lat_pulldown" || propType === "cable_row" || propType === "cable_pushdown" || propType === "cable_facepull" || propType === "cable_crunch" || propType === "cable_crossover") {
-    if (propType === "cable_crossover") {
-      const c1 = makeCableColumn(0, 2.05); c1.position.x = -0.95;
-      const c2 = makeCableColumn(0, 2.05); c2.position.x = 0.95;
-      scene.add(c1, c2);
-    } else {
-      scene.add(makeCableColumn(0.88, 2.15));
-      const handle = makeHandleBar(propType === "lat_pulldown" ? 0.95 : 0.48);
-      scene.add(handle);
-      refs.handle = handle;
-      // Cable line
-      const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 2.0, 0.88), new THREE.Vector3(0, 1.4, 0.2)]);
-      const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: "#475569" }));
-      scene.add(line);
-      refs.cableLine = line;
-      refs.cableAnchor = new THREE.Vector3(0, propType === "cable_row" ? 0.55 : 2.05, 0.88);
+    const lp = makeLegPressMachine();
+    add(lp.group);
+    refs.sled = lp.sled;
+  } else if (propType === "cable_crossover") {
+    const c1 = makeCableColumn(0, 2.08); c1.position.x = -0.98;
+    const c2 = makeCableColumn(0, 2.08); c2.position.x =  0.98;
+    const matL = new THREE.LineBasicMaterial({ color: "#475569" });
+    const lGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.98, 1.85, 0), new THREE.Vector3(0.5, 1.2, 0)]);
+    const rGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.98, 1.85, 0), new THREE.Vector3(-0.5, 1.2, 0)]);
+    const lineL = new THREE.Line(lGeo, matL);
+    const lineR = new THREE.Line(rGeo, matL);
+    const hL = makeHandleBar(0.14);
+    const hR = makeHandleBar(0.14);
+    add(c1, c2, lineL, lineR, hL, hR);
+    refs.crossL = { line: lineL, anchor: new THREE.Vector3( 0.98, 1.85, 0), handle: hL };
+    refs.crossR = { line: lineR, anchor: new THREE.Vector3(-0.98, 1.85, 0), handle: hR };
+  } else if (propType === "lat_pulldown" || propType === "cable_row" || propType === "cable_pushdown" || propType === "cable_facepull" || propType === "cable_crunch") {
+    const colZ = propType === "cable_facepull" ? 1.18 : (propType === "cable_row" ? 1.08 : (propType === "cable_crunch" ? 0.96 : 0.92));
+    const colH = 2.15;
+    add(makeCableColumn(colZ, colH));
+    if (propType === "lat_pulldown") {
+      add(makeSeat(false, 0.48, 0));
+    } else if (propType === "cable_row") {
+      add(makeSeat(false, 0.34, -0.24));
+    } else if (propType === "cable_crunch") {
+      add(makeFloorMat());
     }
+    const handle = makeHandleBar(propType === "lat_pulldown" ? 0.92 : 0.44);
+    const anchorY = propType === "cable_row" ? 0.48 : (propType === "cable_facepull" ? 1.52 : 2.08);
+    const anchorZ = colZ - 0.06;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, anchorY, anchorZ),
+      new THREE.Vector3(0, 1.3, 0.2),
+    ]);
+    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: "#475569" }));
+    add(handle, line);
+    refs.handle = handle;
+    refs.cableLine = line;
+    refs.cableAnchor = new THREE.Vector3(0, anchorY, anchorZ);
   }
   return refs;
 }
@@ -823,6 +1048,9 @@ function attachProps(scene, propType) {
 const _vL = new THREE.Vector3();
 const _vR = new THREE.Vector3();
 const _vMid = new THREE.Vector3();
+const _vDir = new THREE.Vector3();
+const _vForeL = new THREE.Vector3();
+const _vForeR = new THREE.Vector3();
 
 function updateProps(refs, bones) {
   if (!refs || !bones.LeftHand || !bones.RightHand) return;
@@ -833,24 +1061,64 @@ function updateProps(refs, bones) {
   if (refs.barbell) {
     if (refs.type === "barbell_back") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.05, _vMid.z - 0.085);
+      refs.barbell.position.set(0, _vMid.y - 0.04, _vMid.z - 0.075);
+      refs.barbell.quaternion.identity();
     } else if (refs.type === "barbell_front") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.06, _vMid.z + 0.11);
+      refs.barbell.position.set(0, _vMid.y - 0.05, _vMid.z + 0.105);
+      refs.barbell.quaternion.identity();
     } else {
-      refs.barbell.position.set(_vMid.x, _vMid.y + 0.015, _vMid.z + 0.03);
+      refs.barbell.position.copy(_vMid);
+      _vDir.copy(_vL).sub(_vR);
+      if (_vDir.lengthSq() > 1e-4) {
+        _vDir.normalize();
+        refs.barbell.quaternion.setFromUnitVectors(AX_X, _vDir);
+      } else {
+        refs.barbell.quaternion.identity();
+      }
     }
   }
   if (refs.hipBar && bones.Hips) {
     bones.Hips.getWorldPosition(_vMid);
-    refs.hipBar.position.set(0, _vMid.y + 0.10, _vMid.z + 0.04);
+    refs.hipBar.position.set(0, _vMid.y + 0.095, _vMid.z + 0.03);
   }
   if (refs.dbL && refs.dbR) {
-    refs.dbL.position.copy(_vL);
-    refs.dbR.position.copy(_vR);
+    if (bones.LeftForeArm && bones.RightForeArm) {
+      bones.LeftForeArm.getWorldPosition(_vForeL);
+      bones.RightForeArm.getWorldPosition(_vForeR);
+      _vDir.copy(_vL).sub(_vForeL).normalize();
+      refs.dbL.position.copy(_vL).addScaledVector(_vDir, 0.035);
+      _vDir.copy(_vR).sub(_vForeR).normalize();
+      refs.dbR.position.copy(_vR).addScaledVector(_vDir, 0.035);
+    } else {
+      refs.dbL.position.copy(_vL);
+      refs.dbR.position.copy(_vR);
+    }
+  }
+  if (refs.dipLeft && refs.dipRight) {
+    const spread = Math.max(0.24, Math.min(0.38, Math.abs(_vL.x - _vR.x) * 0.5));
+    refs.dipLeft.position.x = spread;
+    refs.dipRight.position.x = -spread;
+  }
+  if (refs.crossL && refs.crossR) {
+    refs.crossL.handle.position.copy(_vL);
+    refs.crossR.handle.position.copy(_vR);
+    const pL = refs.crossL.line.geometry.attributes.position;
+    pL.setXYZ(0, refs.crossL.anchor.x, refs.crossL.anchor.y, refs.crossL.anchor.z);
+    pL.setXYZ(1, _vL.x, _vL.y, _vL.z);
+    pL.needsUpdate = true;
+    const pR = refs.crossR.line.geometry.attributes.position;
+    pR.setXYZ(0, refs.crossR.anchor.x, refs.crossR.anchor.y, refs.crossR.anchor.z);
+    pR.setXYZ(1, _vR.x, _vR.y, _vR.z);
+    pR.needsUpdate = true;
   }
   if (refs.handle) {
     refs.handle.position.copy(_vMid);
+    _vDir.copy(_vL).sub(_vR);
+    if (_vDir.lengthSq() > 1e-4) {
+      _vDir.normalize();
+      refs.handle.quaternion.setFromUnitVectors(AX_X, _vDir);
+    }
     if (refs.cableLine && refs.cableAnchor) {
       const pos = refs.cableLine.geometry.attributes.position;
       pos.setXYZ(0, refs.cableAnchor.x, refs.cableAnchor.y, refs.cableAnchor.z);
@@ -862,8 +1130,90 @@ function updateProps(refs, bones) {
     bones.LeftFoot.getWorldPosition(_vL);
     bones.RightFoot.getWorldPosition(_vR);
     _vMid.copy(_vL).add(_vR).multiplyScalar(0.5);
-    refs.sled.position.set(0, _vMid.y + 0.06, _vMid.z + 0.12);
+    refs.sled.position.set(0, _vMid.y + 0.05, _vMid.z + 0.10);
   }
+}
+
+// Compute true animated world-space Box3 across poseA, mid, poseB (bones + props)
+function computeExerciseBounds(bones, bindSnap, cfg, model, propRefs) {
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  const pad = new THREE.Vector3(0.14, 0.12, 0.14);
+  const pBox = new THREE.Box3();
+
+  for (const sampleT of [0, 0.5, 1]) {
+    applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, sampleT, model, cfg.anchor || "feet");
+    updateProps(propRefs, bones);
+    for (const [bName, b] of Object.entries(bones)) {
+      b.getWorldPosition(v);
+      const bPad = bName === "head_end" ? 0.10 : 0.13;
+      box.expandByPoint(new THREE.Vector3(v.x - bPad, v.y - bPad, v.z - bPad));
+      box.expandByPoint(new THREE.Vector3(v.x + bPad, v.y + bPad, v.z + bPad));
+    }
+    for (const obj of propRefs.propObjects || []) {
+      if (obj.userData && obj.userData.ignoreBounds) continue;
+      obj.updateMatrixWorld(true);
+      pBox.setFromObject(obj);
+      if (!pBox.isEmpty()) box.union(pBox);
+    }
+  }
+  // Ensure floor isn't below 0
+  if (box.min.y < 0) box.min.y = 0;
+  return box;
+}
+
+function fitCameraToBounds(camera, box, view, aspect) {
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+
+  const az = view?.az ?? 0.55;
+  const el = view?.el ?? 0.18;
+  const dir = new THREE.Vector3(
+    Math.sin(az) * Math.cos(el),
+    Math.sin(el),
+    Math.cos(az) * Math.cos(el)
+  ).normalize();
+
+  // Compute projected extents perpendicular to camera direction
+  const up = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(up, dir).normalize();
+  const camUp = new THREE.Vector3().crossVectors(dir, right).normalize();
+
+  const corners = [
+    new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.max.z),
+  ];
+
+  let maxH = 0;
+  let maxW = 0;
+  let maxD = 0;
+  const rel = new THREE.Vector3();
+  for (const c of corners) {
+    rel.copy(c).sub(center);
+    maxW = Math.max(maxW, Math.abs(rel.dot(right)));
+    maxH = Math.max(maxH, Math.abs(rel.dot(camUp)));
+    maxD = Math.max(maxD, Math.abs(rel.dot(dir)));
+  }
+
+  const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+  const tanHalfV = Math.tan(vFovRad / 2);
+  const tanHalfH = tanHalfV * Math.max(0.75, aspect || 1);
+
+  const margin = 1.18; // ~15% breathing room on all sides
+  const distV = (maxH * margin) / tanHalfV + maxD * 0.55;
+  const distH = (maxW * margin) / tanHalfH + maxD * 0.55;
+  const dist = Math.max(distV, distH, 2.35);
+
+  const pos = center.clone().addScaledVector(dir, dist);
+  return { pos, target: center };
 }
 
 // ===== Session Lifecycle (Always max 1 active WebGL session) =====
@@ -880,6 +1230,9 @@ export function unmount3D() {
       if (obj.isMesh && !obj.isSkinnedMesh) {
         if (obj.geometry) obj.geometry.dispose();
       }
+      if (obj.isLine && obj.geometry) {
+        obj.geometry.dispose();
+      }
     });
   }
   if (sharedRenderer && sharedRenderer.domElement.parentNode) {
@@ -887,7 +1240,7 @@ export function unmount3D() {
   }
 }
 
-function attachRendererTo(container, camera, controls) {
+function attachRendererTo(container, camera) {
   const renderer = getSharedRenderer();
   const w = Math.max(220, container.clientWidth || 340);
   const h = Math.max(200, container.clientHeight || 280);
@@ -908,7 +1261,7 @@ function attachRendererTo(container, camera, controls) {
     }
   });
   ro.observe(container);
-  return { renderer, resizeObs: ro };
+  return { renderer, resizeObs: ro, aspect: w / h };
 }
 
 // ===== 1. INTERACTIVE 360° RECOVERY MODEL =====
@@ -950,12 +1303,17 @@ export async function mountRecovery3D(container, recData, selectedId = null) {
 
   const bones = getBoneMap(model);
   const bindSnap = snapshotBindPose(bones);
-  applyInterpolatedPose(bones, bindSnap, { armZ: 0.36, foreX: -0.14, foreZ: 0.06, legZ: 0.03 }, { armZ: 0.36, foreX: -0.14, foreZ: 0.06, legZ: 0.03 }, 0, model);
+  applyInterpolatedPose(
+    bones, bindSnap,
+    { armZ: 0.36, foreX: -0.14, foreZ: 0.06, legZ: 0.03 },
+    { armZ: 0.36, foreX: -0.14, foreZ: 0.06, legZ: 0.03 },
+    0, model, "feet"
+  );
   applyRecoveryColors(uniforms, recData, selectedId);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
-  const target = new THREE.Vector3(0, 0.88, 0);
-  camera.position.set(0.38, 1.06, 3.45);
+  const target = new THREE.Vector3(0, 0.90, 0);
+  camera.position.set(0.38, 1.04, 3.65);
   camera.lookAt(target);
 
   const { renderer, resizeObs } = attachRendererTo(container, camera);
@@ -992,7 +1350,7 @@ export async function mountRecovery3D(container, recData, selectedId = null) {
 
   controls.addEventListener("start", () => { targetAzimuth = null; });
 
-  const radius = 3.48;
+  const radius = 3.65;
   function tick(now) {
     if (activeSession !== session) return;
     if (targetAzimuth !== null) {
@@ -1038,7 +1396,8 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
 
   const cfg = EXERCISE_3D_CONFIG[exerciseName] || {
     prop: "dumbbells",
-    cam: CAM_FRONT_34,
+    anchor: "feet",
+    view: VIEW_FRONT_34,
     poseA: { armZ: 0.45, foreX: -0.15 },
     poseB: { armZ: 0.55, foreX: -1.45 },
   };
@@ -1067,19 +1426,23 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
   const bindSnap = snapshotBindPose(bones);
   const propRefs = attachProps(scene, cfg.prop);
 
-  const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 20);
-  camera.position.set(...cfg.cam.pos);
-  const target = new THREE.Vector3(...cfg.cam.target);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 25);
+  const { renderer, resizeObs, aspect } = attachRendererTo(container, camera);
+
+  // Auto-fit camera to the full range of motion (poseA..poseB) + equipment
+  const bounds = computeExerciseBounds(bones, bindSnap, cfg, model, propRefs);
+  const fitted = fitCameraToBounds(camera, bounds, cfg.view, aspect);
+  camera.position.copy(fitted.pos);
+  const target = fitted.target.clone();
   camera.lookAt(target);
 
-  const { renderer, resizeObs } = attachRendererTo(container, camera);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.enableZoom = false;
-  controls.minPolarAngle = 0.75;
+  controls.minPolarAngle = 0.55;
   controls.maxPolarAngle = 1.78;
   controls.rotateSpeed = 0.85;
   controls.update();
@@ -1098,8 +1461,16 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
     togglePlaying() { playing = !playing; return playing; },
     setSpeed(s) { speed = s; },
     toggleSpeed() { speed = speed === 1 ? 0.5 : 1; return speed; },
+    setPoseT(tVal) {
+      playing = false;
+      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, tVal, model, cfg.anchor || "feet");
+      updateProps(propRefs, bones);
+      uniforms.uPulse.value = 0.82 + 0.42 * tVal;
+      controls.update();
+      renderer.render(scene, camera);
+    },
     resetCamera() {
-      camera.position.set(...cfg.cam.pos);
+      camera.position.copy(fitted.pos);
       controls.target.copy(target);
       controls.update();
     },
@@ -1110,27 +1481,24 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
     if (activeSession !== session) return;
     const dt = Math.min(100, now - lastNow);
     lastNow = now;
-    if (playing) elapsed += dt * speed;
-
-    const ph = calcPhase(elapsed);
-    applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model);
-    updateProps(propRefs, bones);
-
-    // Subtle pulsing emissive peak on contraction
-    uniforms.uPulse.value = 0.82 + 0.42 * ph.t;
-
-    if (opts.onPhase && ph.phaseKey !== lastPhaseKey) {
-      lastPhaseKey = ph.phaseKey;
-      opts.onPhase(ph.phaseKey);
+    if (playing) {
+      elapsed += dt * speed;
+      const ph = calcPhase(elapsed);
+      applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model, cfg.anchor || "feet");
+      updateProps(propRefs, bones);
+      uniforms.uPulse.value = 0.82 + 0.42 * ph.t;
+      if (opts.onPhase && ph.phaseKey !== lastPhaseKey) {
+        lastPhaseKey = ph.phaseKey;
+        opts.onPhase(ph.phaseKey);
+      }
     }
-
     controls.update();
     renderer.render(scene, camera);
     session.rafId = requestAnimationFrame(tick);
   }
 
   // Render frame 0 immediately so canvas is never blank
-  applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, 0.5, model);
+  applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, 0.5, model, cfg.anchor || "feet");
   updateProps(propRefs, bones);
   renderer.render(scene, camera);
 

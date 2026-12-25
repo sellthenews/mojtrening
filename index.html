@@ -2308,26 +2308,44 @@ function finishRest() {
 function renderRestHost() {
   const el = document.getElementById('restHost');
   if (!el) return;
-  if (!rest) { el.innerHTML = ''; return; }
+  if (!rest) { el.innerHTML = ''; el.dataset.restKey = ''; return; }
   const left = restLeft();
   const pct = rest.done ? 1 : Math.max(0, Math.min(1, left / Math.max(1, rest.total)));
+  const R = 82, C = 2 * Math.PI * R;
+  const dash = C * (1 - pct);
+  const stateKey = (rest.minimized ? 'min' : 'full') + '|' + (rest.done ? '1' : '0') + '|' + (rest.label || '') + '|' + getLang();
+
+  // Update in-place without detaching buttons on every 300ms tick!
+  if (el.dataset.restKey === stateKey) {
+    if (rest.minimized) {
+      const sp = document.getElementById('restPillTxt');
+      if (sp && !rest.done) sp.textContent = '⏱ ' + fmtRest(left);
+    } else {
+      const tt = document.getElementById('restTimeTxt');
+      const arc = document.getElementById('restArc');
+      if (tt) tt.textContent = rest.done ? '00:00' : fmtRest(left);
+      if (arc) arc.setAttribute('stroke-dashoffset', f1(dash));
+    }
+    return;
+  }
+
+  el.dataset.restKey = stateKey;
   if (rest.minimized) {
     el.innerHTML = '<div class="rest-pill" id="restPill">' +
-      '<span style="font-weight:800;color:' + (rest.done ? '#4ADE80' : '#60A5FA') + '">' + (rest.done ? '✓ Koniec przerwy!' : '⏱ ' + fmtRest(left)) + '</span>' +
+      '<span id="restPillTxt" style="font-weight:800;color:' + (rest.done ? '#4ADE80' : '#60A5FA') + '">' + (rest.done ? '✓ Koniec przerwy!' : '⏱ ' + fmtRest(left)) + '</span>' +
       '<button class="btn xs pri" data-rest="expand">Otwórz</button>' +
       '<button class="btn xs ghost" data-rest="skip">Pomiń</button>' +
     '</div>';
+    if (window.MT_I18N) window.MT_I18N.translateTree(el);
     return;
   }
-  const R = 82, C = 2 * Math.PI * R;
-  const dash = C * (1 - pct);
   el.innerHTML = '<div class="rest-overlay" id="restOverlay" role="dialog" aria-label="Stoper przerwy">' +
     '<div class="rest-card">' +
       '<div class="row between"><span class="badge">⏱ Przerwa</span><button class="btn xs ghost" data-rest="min">Minimalizuj</button></div>' +
       '<div class="mut small" style="margin-top:8px">' + esc(rest.label) + '</div>' +
       '<div class="rest-ring">' +
         '<svg viewBox="0 0 184 184"><circle class="rest-track" cx="92" cy="92" r="' + R + '" fill="none" stroke="#1E293B" stroke-width="10"/>' +
-        '<circle cx="92" cy="92" r="' + R + '" fill="none" stroke="' + (rest.done ? '#22C55E' : '#3B82F6') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + f1(C) + '" stroke-dashoffset="' + f1(dash) + '"/></svg>' +
+        '<circle id="restArc" cx="92" cy="92" r="' + R + '" fill="none" stroke="' + (rest.done ? '#22C55E' : '#3B82F6') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + f1(C) + '" stroke-dashoffset="' + f1(dash) + '"/></svg>' +
         '<div><div class="rest-time" id="restTimeTxt">' + (rest.done ? '00:00' : fmtRest(left)) + '</div>' +
         '<div class="rest-sub">' + (rest.done ? 'Czas na kolejną serię!' : 'Do kolejnej serii') + '</div></div>' +
       '</div>' +
@@ -2338,7 +2356,7 @@ function renderRestHost() {
       '<button class="btn pri" data-rest="skip" id="restSkipBtn">' + (rest.done ? '✓ Zaczynam serię' : 'Pomiń przerwę') + '</button>' +
     '</div>' +
   '</div>';
-  if (window.MT_I18N) window.MT_I18N.translateTree(document.getElementById('restHost'));
+  if (window.MT_I18N) window.MT_I18N.translateTree(el);
 }
 function tickRest() {
   if (!rest) return;
@@ -3652,7 +3670,6 @@ checkRemindersOnOpen();
   });
 })();
 </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"4e676de8384a45cda32c1e0cd79d02ab"}'></script>
 <script type="module">
 import * as MT3D from './assets/3d/mojtrening-3d.js';
 window.MT3D = MT3D;
