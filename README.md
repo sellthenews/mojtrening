@@ -32,7 +32,3 @@
 ### Open-Source Licenses
 - 3D Human Model: Grab3D *Man Base Mesh* (**CC0 / Public Domain**)
 - 3D Engine: Three.js (**MIT**) & Draco Decoder (**Apache 2.0**)
-
-## Attribution
-
-Exercise data by [RepDB](https://repdb.co)

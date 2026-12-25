@@ -1,5 +1,5 @@
-/* MójTrening (v15-ux-polish) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v15';
+/* MójTrening (v16-3d-avatar-measurements) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v16';
 const PRECACHE = [
   './',
   './index.html',
@@ -10,7 +10,6 @@ const PRECACHE = [
   './assets/supabase.min.js',
   './assets/3d/mojtrening-3d.js',
   './assets/3d/three-bundle.js',
-  './assets/3d/man-base-character-web.glb',
   './assets/3d/draco/draco_decoder.wasm',
   './assets/3d/draco/draco_wasm_wrapper.js',
 ];

@@ -33,7 +33,7 @@
   --acc:#14B8A6;
   --acc-hover:#2DD4BF;
   --acc2:rgba(20,184,166,0.16);
-  --brand-grad:linear-gradient(135deg,#14B8A6,#7C3AED);
+  --brand-grad:linear-gradient(135deg,#14B8A6,#0D9488);
   --nav-bg:rgba(11,15,23,0.95);
   --inp-bg:#0B0F17;
   --badge-txt:#5EEAD4;
@@ -58,7 +58,7 @@ html[data-theme="jasny"]{
   --acc:#0D9488;
   --acc-hover:#0F766E;
   --acc2:rgba(13,148,136,0.12);
-  --brand-grad:linear-gradient(135deg,#14B8A6,#7C3AED);
+  --brand-grad:linear-gradient(135deg,#14B8A6,#0D9488);
   --nav-bg:rgba(255,255,255,0.96);
   --inp-bg:#F8FAFC;
   --badge-txt:#0F766E;
@@ -103,8 +103,8 @@ nav button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;heig
 /* Buttons */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;font-weight:700;font-size:15.5px;background:var(--card2);color:var(--txt);border:1px solid var(--line2);padding:11px 16px;transition:transform .08s,background .15s}
 .btn:active{transform:scale(.985)}
-.btn.pri{background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(37,99,235,0.35)}
-.btn.pri:hover{background:linear-gradient(135deg,#60A5FA,#2563EB)}
+.btn.pri{background:linear-gradient(135deg,#14B8A6,#0D9488);color:#fff;border-color:transparent;box-shadow:0 6px 20px rgba(20,184,166,0.32)}
+.btn.pri:hover{background:linear-gradient(135deg,#2DD4BF,#0D9488)}
 .btn.ok{background:linear-gradient(135deg,#22C55E,#16A34A);color:#fff;border-color:transparent}
 .btn.danger{background:rgba(239,68,68,0.14);color:#FCA5A5;border-color:rgba(239,68,68,0.32)}
 .btn.sm{min-height:44px;font-size:14px;width:auto;padding:9px 14px;border-radius:12px}
@@ -113,7 +113,7 @@ nav button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;heig
 
 /* Cards & Layout */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px rgba(0,0,0,0.22)}
-.card.hero{background:linear-gradient(145deg,#172542 0%,#111A2E 100%);border-color:rgba(59,130,246,0.35)}
+.card.hero{background:linear-gradient(145deg,#11262D 0%,#0E1924 100%);border-color:rgba(20,184,166,0.35)}
 .mut{color:var(--mut)}
 .small{font-size:13px}
 .xs-txt{font-size:11.5px}
@@ -180,12 +180,12 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 .studio-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:2}
 .studio-phase{background:rgba(15,23,42,0.78);color:#F8FAFC;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;backdrop-filter:blur(6px)}
 .studio-tips{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 10px;background:rgba(241,245,249,0.92);border-top:1px solid #CBD5E1}
-.tip-badge{display:inline-flex;align-items:center;gap:4px;background:#2563EB;color:#FFFFFF;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(37,99,235,0.28)}
+.tip-badge{display:inline-flex;align-items:center;gap:4px;background:#0D9488;color:#FFFFFF;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(37,99,235,0.28)}
 .tip-badge::before{content:'•';font-size:13px;line-height:1;color:#93C5FD}
 .demo-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid #CBD5E1;background:#F1F5F9;color:#0F172A;font-size:12.5px;gap:6px;flex-wrap:wrap}
 .demo-ctrl{display:flex;gap:6px;align-items:center}
 .demo-ctrl button{background:#0F172A;color:#F8FAFC;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;min-height:32px}
-.demo-ctrl button.on{background:#2563EB;color:#fff}
+.demo-ctrl button.on{background:var(--acc);color:#fff}
 .muscles{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border-top:1px solid #CBD5E1;background:#E2E8F0;color:#0F172A;font-size:12px}
 .m-item{display:flex;align-items:center;gap:6px}
 .m-pri{display:inline-block;width:10px;height:10px;border-radius:50%;background:#EF4444;box-shadow:0 0 6px #EF4444}
@@ -208,7 +208,7 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 
 /* Rest Timer Modal Overlay */
 .rest-overlay{position:fixed;inset:0;background:rgba(7,12,24,0.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:55}
-.rest-card{width:100%;max-width:360px;background:linear-gradient(160deg,#16233D 0%,#0E1629 100%);border:1px solid rgba(59,130,246,0.4);border-radius:26px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.65)}
+.rest-card{width:100%;max-width:360px;background:linear-gradient(160deg,#11252C 0%,#0C1620 100%);border:1px solid rgba(20,184,166,0.42);border-radius:26px;padding:22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.65)}
 .rest-ring{position:relative;width:184px;height:184px;margin:12px auto 16px;display:flex;align-items:center;justify-content:center}
 .rest-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .rest-time{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;color:var(--txt)}
@@ -218,7 +218,7 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 
 /* Celebratory Finish Modal */
 .finish-overlay{position:fixed;inset:0;background:rgba(7,12,24,0.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60;overflow-y:auto}
-.finish-card{position:relative;width:100%;max-width:420px;background:linear-gradient(160deg,#16233D 0%,#0E1629 100%);border:1px solid rgba(59,130,246,0.45);border-radius:24px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.7);z-index:2;max-height:90vh;overflow-y:auto}
+.finish-card{position:relative;width:100%;max-width:420px;background:linear-gradient(160deg,#11252C 0%,#0C1620 100%);border:1px solid rgba(20,184,166,0.45);border-radius:24px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.7);z-index:2;max-height:90vh;overflow-y:auto}
 #confettiCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61}
 
 /* Plans & Mini Anatomical Body Preview */
@@ -279,7 +279,7 @@ html[data-theme="jasny"]{--rec-lbl:#334155;--rec-sel:#0F172A;--rec-outline:#4755
 .dow button{min-height:40px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-weight:700;font-size:12.5px;color:var(--mut)}
 .dow button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .pickrow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:8px 11px;margin-bottom:7px;text-align:left}
-.pickrow.on{border-color:var(--acc);background:rgba(59,130,246,0.16)}
+.pickrow.on{border-color:var(--acc);background:rgba(20,184,166,0.16)}
 .pbox{width:24px;height:24px;border-radius:7px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:800}
 .pickrow.on .pbox{background:var(--acc);border-color:var(--acc);color:#fff}
 .pickfoot{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line);margin-top:8px}
@@ -414,6 +414,37 @@ html[data-theme="jasny"] .cloud-msg.ok{color:#047857}
 .prev-chip{background:var(--prev-bg);border:1px solid var(--prev-bdr);color:var(--badge-txt);border-radius:9px;padding:5px 6px;font-size:11.5px;font-weight:700;min-height:36px;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center}
 .prev-chip:active{transform:scale(.96)}
 
+
+/* ===== v16: Sylwetka 3D, Somatotyp, Pomiary i Przypomnienia ===== */
+.pill-switch{display:inline-flex;align-items:center;gap:3px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:3px}
+.pill-switch button{background:none;color:var(--mut);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:9px;min-height:36px;white-space:nowrap;transition:all .15s}
+.pill-switch button.on{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(20,184,166,0.32)}
+.pill-switch.full{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:12px}
+.pill-switch.full button{min-height:44px;font-size:13px;padding:8px 8px;text-align:center}
+.stage-3d{width:100%;height:340px;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1c2942 0%,#0b111e 100%);border:1px solid var(--line2);touch-action:none}
+.stage-3d.compact{height:300px}
+html[data-theme="jasny"] .stage-3d{background:radial-gradient(ellipse at 50% 42%,#e8eef6 0%,#cbd5e1 100%);border-color:rgba(15,23,42,0.14)}
+.mt3d-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mut);background:rgba(11,15,23,0.35);pointer-events:none}
+html[data-theme="jasny"] .mt3d-loading{background:rgba(241,245,249,0.55);color:#334155}
+.ctrl-3d{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ctrl-3d button{min-height:38px;padding:6px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);color:var(--txt);font-size:12.5px;font-weight:700}
+.ctrl-3d button:active{transform:scale(.97)}
+.soma-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.soma-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:8px 4px;border-radius:12px;background:var(--card2);border:1.5px solid var(--line2);color:var(--txt);text-align:center;transition:all .15s}
+.soma-btn b{font-size:12.5px;font-weight:800;line-height:1.15}
+.soma-btn span{font-size:10.5px;color:var(--mut);font-weight:600}
+.soma-btn.on{border-color:var(--acc);background:rgba(20,184,166,0.15);box-shadow:0 0 0 1px rgba(20,184,166,0.38)}
+.soma-btn.on b{color:var(--acc)}
+html[data-theme="jasny"] .soma-btn.on{background:rgba(13,148,136,0.12)}
+.growth-box{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line2)}
+.growth-slider{width:100%;accent-color:var(--acc);height:28px;margin:6px 0 4px;cursor:pointer}
+.growth-bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.growth-bar-item{font-size:11.5px}
+.growth-bar-item .row{margin-bottom:3px}
+.meas-banner{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:linear-gradient(135deg,rgba(20,184,166,0.16),rgba(16,185,129,0.10));border:1px solid rgba(20,184,166,0.42)}
+html[data-theme="jasny"] .meas-banner{background:linear-gradient(135deg,rgba(13,148,136,0.10),rgba(16,185,129,0.08));border-color:rgba(13,148,136,0.34)}
+.meas-rem-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
+.meas-rem-row select,.meas-rem-row input{min-height:44px}
 </style>
 </head>
 <body>
@@ -2046,6 +2077,8 @@ let db = Object.assign({
   reminders: { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
   starterProg: {},
   measurements: [],
+  somatotype: 'mezomorfik',
+  measReminders: { weightDays: 7, fullDays: 30, snoozedUntil: 0 },
   profiles: [],
   activeProfileId: null,
   loggedOut: false
@@ -2061,7 +2094,9 @@ function workingSnapshot() {
     settings: db.settings || { rest: 60, mute: false, autoRest: true },
     reminders: db.reminders || { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
     starterProg: db.starterProg || {},
-    measurements: db.measurements || []
+    measurements: db.measurements || [],
+    somatotype: db.somatotype || 'mezomorfik',
+    measReminders: db.measReminders || { weightDays: 7, fullDays: 30, snoozedUntil: 0 }
   };
 }
 function applySnapshot(snap) {
@@ -2075,6 +2110,10 @@ function applySnapshot(snap) {
   db.reminders = Object.assign({ on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' }, s.reminders || {});
   db.starterProg = (s.starterProg && typeof s.starterProg === 'object') ? s.starterProg : {};
   db.measurements = Array.isArray(s.measurements) ? s.measurements : [];
+  if (s.somatotype === 'ektomorfik' || s.somatotype === 'mezomorfik' || s.somatotype === 'endomorfik') db.somatotype = s.somatotype;
+  if (s.measReminders && typeof s.measReminders === 'object') {
+    db.measReminders = Object.assign({ weightDays: 7, fullDays: 30, snoozedUntil: 0 }, s.measReminders);
+  }
 }
 function activeProfile() {
   if (db.loggedOut || !db.activeProfileId || !Array.isArray(db.profiles)) return null;
@@ -2216,6 +2255,9 @@ function applyTheme(mode, persist) {
     try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
     save();
   }
+  if (avatar3DSession && avatar3DSession.refreshTheme) avatar3DSession.refreshTheme();
+  if (rec3DSession && rec3DSession.refreshTheme) rec3DSession.refreshTheme();
+  if (howto3DSession && howto3DSession.refreshTheme) howto3DSession.refreshTheme();
 }
 function plans() { if (!Array.isArray(db.plans)) db.plans = []; return db.plans; }
 function starterProg() { if (!db.starterProg || typeof db.starterProg !== 'object') db.starterProg = {}; return db.starterProg; }
@@ -2232,6 +2274,160 @@ let measMetric = 'biceps';
 let recSel = null;
 let inlineOpen = {}; // { exerciseIndex: true/false }
 let inlineRAF = null;
+let recViewMode = '2d'; // '2d' | '3d'
+let howtoViewMode = '2d'; // '2d' | '3d'
+let howtoExName = '';
+let kontoProfTab = 'avatar'; // 'avatar' | 'charts'
+let simProgress = null; // null = real workout progress, 0..100 = interactive preview
+let avatar3DSession = null;
+let howto3DSession = null;
+
+const SOMATOTYPES = [
+  { id: 'ektomorfik', label: 'Ektomorfik', sub: 'smukła' },
+  { id: 'mezomorfik', label: 'Mezomorfik', sub: 'atletyczna' },
+  { id: 'endomorfik', label: 'Endomorfik', sub: 'masywniejsza' }
+];
+function getSomatotype() {
+  const prof = activeProfile();
+  const s = (prof && prof.somatotype) || db.somatotype || 'mezomorfik';
+  return (s === 'ektomorfik' || s === 'endomorfik') ? s : 'mezomorfik';
+}
+function setSomatotype(val) {
+  const v = (val === 'ektomorfik' || val === 'endomorfik') ? val : 'mezomorfik';
+  db.somatotype = v;
+  const prof = activeProfile();
+  if (prof) prof.somatotype = v;
+  save();
+}
+function measReminders() {
+  if (!db.measReminders || typeof db.measReminders !== 'object') {
+    db.measReminders = { weightDays: 7, fullDays: 30, snoozedUntil: 0 };
+  }
+  return db.measReminders;
+}
+function calcMuscleGrowth() {
+  const scores = { chest: 0, shoulders: 0, arms: 0, back: 0, abs: 0, legs: 0 };
+  const keyToBucket = {
+    klatka: 'chest', barki: 'shoulders',
+    biceps: 'arms', triceps: 'arms', przedramiona: 'arms',
+    plecy: 'back', czworoboczny: 'back',
+    brzuch: 'abs',
+    czworoglowe: 'legs', dwuglowe: 'legs', posladki: 'legs', lydki: 'legs'
+  };
+  let totalSets = 0;
+  (db.workouts || []).forEach(w => {
+    (w.exercises || []).forEach(ex => {
+      const ms = MUSCLES[ex.name] || [];
+      const sets = ex.sets || [];
+      const doneSets = sets.filter(s => s.done !== false);
+      const cnt = doneSets.length || sets.length;
+      if (!cnt) return;
+      totalSets += cnt;
+      const volBonus = Math.min(1.6, 1 + doneSets.reduce((a, s) => a + num(s.kg) * num(s.reps), 0) / 3500);
+      ms.forEach((mk, idx) => {
+        const b = keyToBucket[mk];
+        if (!b) return;
+        scores[b] += cnt * (idx === 0 ? 1.0 : 0.45) * volBonus;
+      });
+    });
+  });
+  const norm = v => Math.max(0, Math.min(1, 1 - Math.exp(-v / 48)));
+  const muscles = {
+    chest: norm(scores.chest),
+    shoulders: norm(scores.shoulders),
+    arms: norm(scores.arms),
+    back: norm(scores.back),
+    abs: norm(scores.abs),
+    legs: norm(scores.legs)
+  };
+  const avgPct = Math.round((muscles.chest + muscles.shoulders + muscles.arms + muscles.back + muscles.abs + muscles.legs) / 6 * 100);
+  return { muscles, avgPct, totalSets };
+}
+function calcWaistFat() {
+  const prof = activeProfile();
+  const h = (prof && prof.height) ? num(prof.height) : 178;
+  const waistSt = metricStats('waist');
+  const weightSt = metricStats('weight');
+  const wVal = weightSt ? weightSt.latest : (prof && prof.startWeight ? num(prof.startWeight) : null);
+  let fat = 0.08;
+  if (waistSt && waistSt.latest > 0 && h > 100) {
+    const whtr = waistSt.latest / h;
+    fat = Math.max(0, Math.min(1, (whtr - 0.44) / 0.16));
+  } else if (wVal && wVal > 0 && h > 100) {
+    const bmi = wVal / Math.pow(h / 100, 2);
+    fat = Math.max(0, Math.min(1, (bmi - 22.5) / 10.5));
+  }
+  return fat;
+}
+function calcAvatarMorphs() {
+  const growth = calcMuscleGrowth();
+  const muscles = simProgress !== null
+    ? { chest: simProgress / 100, shoulders: simProgress / 100, arms: simProgress / 100, back: simProgress / 100, abs: simProgress / 100, legs: simProgress / 100 }
+    : growth.muscles;
+  return {
+    somatotype: getSomatotype(),
+    waistFat: calcWaistFat(),
+    muscles
+  };
+}
+function latestMeasDateFor(keys) {
+  const list = measurements().filter(m => keys.some(k => m[k] !== undefined && m[k] !== null && m[k] !== ''));
+  if (!list.length) return null;
+  list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  return list[list.length - 1].date || null;
+}
+function daysSinceIso(isoDate) {
+  if (!isoDate) return null;
+  const ts = Date.parse(isoDate + 'T00:00:00');
+  if (!ts) return null;
+  return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+}
+function getDueMeasReminder() {
+  const mr = measReminders();
+  if (mr.snoozedUntil && Date.now() < mr.snoozedUntil) return null;
+  const wDays = num(mr.weightDays);
+  if (wDays > 0) {
+    const lastW = latestMeasDateFor(['weight', 'waist']);
+    const d = daysSinceIso(lastW);
+    if (d === null || d >= wDays) {
+      return {
+        type: 'weight',
+        daysAgo: d,
+        interval: wDays,
+        text: d === null
+          ? '⚖️ Czas na pierwsze ważenie i pomiar pasa'
+          : '⚖️ Czas na ważenie i pomiar pasa (minęło ' + d + ' ' + (d === 1 ? 'dzień' : 'dni') + ')'
+      };
+    }
+  }
+  const fDays = num(mr.fullDays);
+  if (fDays > 0) {
+    const lastF = latestMeasDateFor(['chest', 'biceps', 'thigh', 'shoulders']);
+    const d = daysSinceIso(lastF);
+    if (d === null || d >= fDays) {
+      return {
+        type: 'full',
+        daysAgo: d,
+        interval: fDays,
+        text: d === null
+          ? '📏 Czas na pierwsze pomiary obwodów (klatka, biceps, udo)'
+          : '📏 Czas na pełne pomiary obwodów (minęło ' + d + ' ' + (d === 1 ? 'dzień' : 'dni') + ')'
+      };
+    }
+  }
+  return null;
+}
+function measReminderBannerHtml() {
+  const due = getDueMeasReminder();
+  if (!due) return '';
+  return '<div class="meas-banner" id="measReminderBanner">' +
+    '<div style="font-size:13.5px;font-weight:700;line-height:1.35">' + esc(due.text) + '</div>' +
+    '<div class="row" style="gap:8px">' +
+      '<button type="button" class="btn xs pri" id="bannerAddMeas" style="flex:1">Wpisz pomiar</button>' +
+      '<button type="button" class="btn xs ghost" id="bannerSnoozeMeas">Później</button>' +
+    '</div>' +
+  '</div>';
+}
 let rest = null; // { endsAt, total, done, doneAt, label, minimized }
 let finishWorkoutId = null;
 let modalStack = [];
@@ -2508,7 +2704,7 @@ function chartSvg(pts, mode) {
     s += '<line x1="' + L + '" y1="' + f1(yy) + '" x2="' + (W - R) + '" y2="' + f1(yy) + '" class="gridln" stroke="#1E293B" stroke-width="1"/>' +
       '<text x="' + (L - 6) + '" y="' + f1(yy + 4) + '" text-anchor="end" font-size="10" fill="var(--mut)">' + fmtKg(Math.round(v * 10) / 10) + '</text>';
   }
-  s += '<polyline points="' + pts.map((p, i) => f1(x(i)) + ',' + f1(y(p[mode]))).join(' ') + '" fill="none" stroke="#3B82F6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += '<polyline points="' + pts.map((p, i) => f1(x(i)) + ',' + f1(y(p[mode]))).join(' ') + '" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
   const step = Math.ceil(pts.length / 5);
   pts.forEach((p, i) => {
     s += '<circle cx="' + f1(x(i)) + '" cy="' + f1(y(p[mode])) + '" r="4.5" fill="var(--inp-bg)" stroke="var(--acc)" stroke-width="2.5"/>';
@@ -2532,16 +2728,52 @@ function chartBlock(n) {
   return h;
 }
 
+function renderHowtoBody(name) {
+  const eq = eqOf(name), grp = groupOf(name);
+  const ms = MUSCLES[name] || [];
+  const ex = DEMOS[name];
+  const block3d = '<div class="studio-card">' +
+    '<div class="stage-3d compact" id="howto3dStage"></div>' +
+    '<div class="ctrl-3d">' +
+      '<button type="button" data-h3d="front">Przód</button>' +
+      '<button type="button" data-h3d="back">Tył</button>' +
+      '<button type="button" data-h3d="reset">Reset</button>' +
+    '</div>' +
+    muscleLegendHtml(name) +
+  '</div>' +
+  (ex && ex.steps ? '<ol class="steps">' + ex.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '');
+
+  return '<div class="overlay howtoOverlay" id="mbg"><div class="sheet">' +
+    '<div class="row between" style="margin-bottom:8px"><div><h2 style="margin:0">' + esc(name) + '</h2>' +
+    '<div class="mut xs-txt">' + esc([grp, eq].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
+    '<div class="pill-switch full">' +
+      '<button type="button" data-howto-mode="2d" class="' + (howtoViewMode === '2d' ? 'on' : '') + '">🖼 2D Instrukcja</button>' +
+      '<button type="button" data-howto-mode="3d" class="' + (howtoViewMode === '3d' ? 'on' : '') + '">🧍 3D Mięśnie</button>' +
+    '</div>' +
+    (howtoViewMode === '3d' ? block3d : demoBlock(name)) +
+    chartBlock(name) +
+    '<button class="btn pri" id="mclose2" style="margin-top:14px">Zamknij</button></div></div>';
+}
+function mountHowto3D(name) {
+  const el = document.getElementById('howto3dStage');
+  if (!el || !window.MT3D) return;
+  const ms = MUSCLES[name] || [];
+  const primary = ms.length ? [ms[0]] : [];
+  const secondary = ms.slice(1);
+  window.MT3D.mountAvatar3D(el, {
+    mode: 'exercise',
+    primary,
+    secondary,
+    morphs: calcAvatarMorphs()
+  }).then(s => { howto3DSession = s; }).catch(() => {});
+}
 function openHowto(name) {
   const m = $('#modal');
   if (m.innerHTML && !$('#modal .howtoOverlay')) modalStack.push(m.innerHTML);
-  const eq = eqOf(name), grp = groupOf(name);
-  m.innerHTML = '<div class="overlay howtoOverlay" id="mbg"><div class="sheet">' +
-    '<div class="row between" style="margin-bottom:6px"><div><h2 style="margin:0">' + esc(name) + '</h2>' +
-    '<div class="mut xs-txt">' + esc([grp, eq].filter(Boolean).join(' · ')) + '</div></div>' +
-    '<button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
-    demoBlock(name) + chartBlock(name) +
-    '<button class="btn pri" id="mclose2" style="margin-top:14px">Zamknij</button></div></div>';
+  howtoExName = name;
+  howtoViewMode = '2d';
+  m.innerHTML = renderHowtoBody(name);
   if (window.MT_I18N) window.MT_I18N.translateTree(m);
   startDemo(name);
 }
@@ -2638,7 +2870,7 @@ function renderRestHost() {
       '<div class="mut small" style="margin-top:8px">' + esc(rest.label) + '</div>' +
       '<div class="rest-ring">' +
         '<svg viewBox="0 0 184 184"><circle class="rest-track" cx="92" cy="92" r="' + R + '" fill="none" stroke="#1E293B" stroke-width="10"/>' +
-        '<circle id="restArc" cx="92" cy="92" r="' + R + '" fill="none" stroke="' + (rest.done ? '#22C55E' : '#3B82F6') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + f1(C) + '" stroke-dashoffset="' + f1(dash) + '"/></svg>' +
+        '<circle id="restArc" cx="92" cy="92" r="' + R + '" fill="none" stroke="' + (rest.done ? '#22C55E' : '#14B8A6') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + f1(C) + '" stroke-dashoffset="' + f1(dash) + '"/></svg>' +
         '<div><div class="rest-time" id="restTimeTxt">' + (rest.done ? '00:00' : fmtRest(left)) + '</div>' +
         '<div class="rest-sub">' + (rest.done ? 'Czas na kolejną serię!' : 'Do kolejnej serii') + '</div></div>' +
       '</div>' +
@@ -2844,8 +3076,8 @@ function measurementChartSvg(metricObj, stats) {
   }
   if (pts.length >= 2) {
     const areaPts = pts.map((p, i) => f1(x(i)) + ',' + f1(y(p.val))).join(' ') + ' ' + f1(x(pts.length - 1)) + ',' + (H - B) + ' ' + f1(x(0)) + ',' + (H - B);
-    s += '<polygon points="' + areaPts + '" fill="rgba(59,130,246,0.14)"/>';
-    s += '<polyline points="' + pts.map((p, i) => f1(x(i)) + ',' + f1(y(p.val))).join(' ') + '" fill="none" stroke="#3B82F6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<polygon points="' + areaPts + '" fill="rgba(20,184,166,0.14)"/>';
+    s += '<polyline points="' + pts.map((p, i) => f1(x(i)) + ',' + f1(y(p.val))).join(' ') + '" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
   }
   const step = Math.ceil(pts.length / 5);
   pts.forEach((p, i) => {
@@ -2912,7 +3144,7 @@ function launchConfetti() {
   c.width = window.innerWidth; c.height = window.innerHeight;
   document.body.appendChild(c);
   const ctx = c.getContext('2d');
-  const colors = ['#3B82F6','#60A5FA','#22C55E','#F97316','#EF4444','#FACC15','#F8FAFC'];
+  const colors = ['#14B8A6','#60A5FA','#22C55E','#F97316','#EF4444','#FACC15','#F8FAFC'];
   const parts = Array.from({ length: 70 }, () => ({
     x: Math.random() * c.width, y: -20 - Math.random() * 140,
     vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
@@ -3004,6 +3236,7 @@ function viewTreningStart() {
   const week = (db.workouts || []).filter(w => Date.now() - w.endedAt < 7 * 864e5).length;
 
   return (prof ? '<div class="mut small" style="margin-bottom:8px"><span>Cześć,</span> <b style="color:var(--txt)">' + esc(prof.name) + '</b> 👋 · <span>Cel:</span> <span>' + esc(prof.goal || 'Budować mięśnie') + '</span></div>' : '') +
+    measReminderBannerHtml() +
     '<div class="card hero">' +
       '<div class="row between" style="margin-bottom:8px"><span class="badge">✨ Następny trening</span><span class="badge ' + recBadgeClass(avgRec) + '">Regeneracja ' + avgRec + '%</span></div>' +
       '<div class="plan-card">' +
@@ -3052,7 +3285,7 @@ function viewTreningStart() {
 function viewTreningActive() {
   const a = db.active;
   const s = settings();
-  return (a.starter ? '<div class="card" style="border-color:rgba(59,130,246,0.45);padding:10px 14px"><div class="row between"><div><span class="badge">Plan startowy</span> <b class="small">' + esc(a.starter.day) + '</b></div><span class="xs-txt mut">' + esc(a.starter.title) + '</span></div></div>' : '') +
+  return (a.starter ? '<div class="card" style="border-color:rgba(20,184,166,0.45);padding:10px 14px"><div class="row between"><div><span class="badge">Plan startowy</span> <b class="small">' + esc(a.starter.day) + '</b></div><span class="xs-txt mut">' + esc(a.starter.title) + '</span></div></div>' : '') +
     '<div class="card row between">' +
       '<div><div class="xs-txt mut">Trening w toku · start ' + esc(tstr(a.startedAt)) + '</div><div class="timer" id="timer" style="font-size:24px">00:00</div></div>' +
       '<div style="text-align:right"><div class="xs-txt mut">' + a.exercises.length + ' ćw. · ' + serieTxt(nsets(a)) + '</div>' +
@@ -3251,11 +3484,22 @@ function viewRegeneracja() {
   const selObj = recSel ? REC_GROUPS.find(g => g.id === recSel) : null;
   const selExercises = selObj ? allNames().filter(n => (MUSCLES[n] || []).some(k => selObj.keys.includes(k))).slice(0, 6) : [];
 
-  return '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🫀 Regeneracja mięśni</h2><span class="badge ' + recBadgeClass(avg) + '">Średnia: ' + avg + '%</span></div>' +
-    '<div class="rec-studio">' +
-      '<div class="rec-map-2d" id="rec2dStage">' +
-        renderBodyMapSvg('recovery', rec, recSel) +
+  return '<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">' +
+      '<div class="row" style="gap:8px"><h2 style="margin:0">🫀 Regeneracja</h2><span class="badge ' + recBadgeClass(avg) + '">' + avg + '%</span></div>' +
+      '<div class="pill-switch">' +
+        '<button type="button" data-rec-mode="2d" class="' + (recViewMode === '2d' ? 'on' : '') + '">2D</button>' +
+        '<button type="button" data-rec-mode="3d" class="' + (recViewMode === '3d' ? 'on' : '') + '">3D</button>' +
       '</div>' +
+    '</div>' +
+    '<div class="rec-studio">' +
+      (recViewMode === '3d'
+        ? '<div class="stage-3d" id="rec3dStage"></div>' +
+          '<div class="ctrl-3d">' +
+            '<button type="button" data-rec3d="front">Przód</button>' +
+            '<button type="button" data-rec3d="back">Tył</button>' +
+            '<button type="button" data-rec3d="reset">Reset</button>' +
+          '</div>'
+        : '<div class="rec-map-2d" id="rec2dStage">' + renderBodyMapSvg('recovery', rec, recSel) + '</div>') +
       (selObj
         ? '<div class="rec-sel-pill"><i class="rec-dot" style="margin:0;background:' + recColor(rec[selObj.id].pct) + '"></i><span>' + esc(selObj.label) + '</span><span style="color:' + recColor(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '%</span><button type="button" class="rec-sel-clear" data-rec-clear="1" aria-label="Wyczyść">✕</button></div>'
         : '<div class="rec-sel-pill hint">Dotknij partię mięśniową, aby sprawdzić szczegóły</div>') +
@@ -3314,7 +3558,8 @@ function viewKontoProfil() {
       prof.age ? prof.age + (isEnP ? ' yrs' : ' lat') : '',
       prof.height ? prof.height + ' cm' : '',
       latestWeight ? fmtDec(latestWeight) + ' kg' : '',
-      goalTxt ? (isEnP ? 'Goal: ' : 'Cel: ') + goalTxt : ''
+      goalTxt ? (isEnP ? 'Goal: ' : 'Cel: ') + goalTxt : '',
+      (SOMATOTYPES.find(x => x.id === getSomatotype()) || {}).label || ''
     ].filter(Boolean);
     h += '<div class="card hero">' +
       '<div class="row between" style="align-items:flex-start;gap:8px">' +
@@ -3326,7 +3571,107 @@ function viewKontoProfil() {
         '</div>' +
       '</div>' +
       '<div style="margin-top:12px"><div class="row between xs-txt"><span>Cel tygodniowy</span><b>' + week + ' / ' + wg + ' treningów</b></div>' +
-      '<div class="rec-bar-wrap"><div class="rec-bar" style="width:' + wpct + '%;background:linear-gradient(90deg,#3B82F6,#22C55E)"></div></div></div>' +
+      '<div class="rec-bar-wrap"><div class="rec-bar" style="width:' + wpct + '%;background:linear-gradient(90deg,#14B8A6,#22C55E)"></div></div></div>' +
+    '</div>';
+  }
+
+  // Przełącznik: Sylwetka 3D i pomiary | Wykresy i rekordy
+  h += '<div class="pill-switch full" style="margin-top:12px">' +
+    '<button type="button" data-kptab="avatar" class="' + (kontoProfTab === 'avatar' ? 'on' : '') + '">🧍 Sylwetka 3D i pomiary</button>' +
+    '<button type="button" data-kptab="charts" class="' + (kontoProfTab === 'charts' ? 'on' : '') + '">📊 Wykresy i rekordy</button>' +
+  '</div>';
+
+  if (kontoProfTab === 'avatar') {
+    const curSom = getSomatotype();
+    const growth = calcMuscleGrowth();
+    const shownPct = simProgress !== null ? simProgress : growth.avgPct;
+    const mr = measReminders();
+    const wPresetVals = [0, 3, 7, 14, 30];
+    const fPresetVals = [0, 14, 30];
+    const isCustomW = !wPresetVals.includes(num(mr.weightDays));
+    const isCustomF = !fPresetVals.includes(num(mr.fullDays));
+    const mLabels = [
+      ['chest', 'Klatka'], ['shoulders', 'Barki'], ['arms', 'Ramiona'],
+      ['back', 'Plecy'], ['abs', 'Brzuch'], ['legs', 'Nogi']
+    ];
+    const activeMuscles = simProgress !== null
+      ? { chest: simProgress / 100, shoulders: simProgress / 100, arms: simProgress / 100, back: simProgress / 100, abs: simProgress / 100, legs: simProgress / 100 }
+      : growth.muscles;
+
+    h += '<div class="card">' +
+      '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🧍 Twoja sylwetka 3D</h2><span class="badge">' + (simProgress !== null ? 'Symulacja ' + simProgress + '%' : 'Twoja forma ' + growth.avgPct + '%') + '</span></div>' +
+      '<div class="stage-3d" id="avatar3dStage"></div>' +
+      '<div class="ctrl-3d">' +
+        '<button type="button" data-av3d="front">Przód</button>' +
+        '<button type="button" data-av3d="back">Tył</button>' +
+        '<button type="button" data-av3d="reset">Reset</button>' +
+      '</div>' +
+      '<div class="xs-txt mut" style="margin-top:12px;font-weight:700">Typ budowy ciała (somatotyp):</div>' +
+      '<div class="soma-grid">' +
+        SOMATOTYPES.map(s => '<button type="button" class="soma-btn' + (curSom === s.id ? ' on' : '') + '" data-soma="' + s.id + '"><b>' + esc(s.label) + '</b><span>' + esc(s.sub) + '</span></button>').join('') +
+      '</div>' +
+      '<div class="growth-box">' +
+        '<div class="row between" style="align-items:center">' +
+          '<b class="small">💪 Podgląd rozwoju mięśni</b>' +
+          (simProgress !== null ? '<button type="button" class="btn xs" id="simResetBtn">Twoja forma (' + growth.avgPct + '%)</button>' : '<span class="xs-txt mut">' + growth.totalSets + ' serii w historii</span>') +
+        '</div>' +
+        '<div class="xs-txt mut" style="margin-top:4px">Symulacja progresu treningowego: <b>' + shownPct + '%</b></div>' +
+        '<input type="range" class="growth-slider" id="simProgressSlider" min="0" max="100" step="1" value="' + shownPct + '" aria-label="Symulacja progresu treningowego">' +
+        '<div class="growth-bars">' +
+          mLabels.map(([k, lbl]) => {
+            const p = Math.round((activeMuscles[k] || 0) * 100);
+            return '<div class="growth-bar-item"><div class="row between"><span class="mut">' + lbl + '</span><b>' + p + '%</b></div>' +
+              '<div class="rec-bar-wrap" style="height:5px"><div class="rec-bar" style="width:' + Math.max(4, p) + '%;background:linear-gradient(90deg,#14B8A6,#EF4444)"></div></div></div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Przypomnienia o ważeniu i pomiarach
+    h += '<div class="card">' +
+      '<h3 style="margin-bottom:4px">⏰ Przypomnienia o ważeniu i pomiarach</h3>' +
+      '<div class="xs-txt mut" style="margin-bottom:8px">Gdy minie wybrany czas, zobaczysz delikatne przypomnienie na ekranie Trening.</div>' +
+      '<div class="field" style="margin-bottom:8px"><label>Ważenie i pomiar pasa</label>' +
+        '<div class="meas-rem-row">' +
+          '<select id="mrWeightSel">' +
+            '<option value="0"' + (num(mr.weightDays) === 0 ? ' selected' : '') + '>Wyłączone</option>' +
+            '<option value="3"' + (num(mr.weightDays) === 3 ? ' selected' : '') + '>Co 3 dni</option>' +
+            '<option value="7"' + (num(mr.weightDays) === 7 ? ' selected' : '') + '>Co 7 dni</option>' +
+            '<option value="14"' + (num(mr.weightDays) === 14 ? ' selected' : '') + '>Co 14 dni</option>' +
+            '<option value="30"' + (num(mr.weightDays) === 30 ? ' selected' : '') + '>Co 30 dni</option>' +
+            '<option value="custom"' + (isCustomW ? ' selected' : '') + '>Własne dni…</option>' +
+          '</select>' +
+          (isCustomW ? '<input type="number" inputmode="numeric" id="mrWeightCustom" min="1" max="365" value="' + esc(mr.weightDays) + '" style="width:78px">' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="field"><label>Pełne pomiary obwodów (klatka, biceps, udo)</label>' +
+        '<div class="meas-rem-row">' +
+          '<select id="mrFullSel">' +
+            '<option value="0"' + (num(mr.fullDays) === 0 ? ' selected' : '') + '>Wyłączone</option>' +
+            '<option value="14"' + (num(mr.fullDays) === 14 ? ' selected' : '') + '>Co 14 dni</option>' +
+            '<option value="30"' + (num(mr.fullDays) === 30 ? ' selected' : '') + '>Co 30 dni</option>' +
+            '<option value="custom"' + (isCustomF ? ' selected' : '') + '>Własne dni…</option>' +
+          '</select>' +
+          (isCustomF ? '<input type="number" inputmode="numeric" id="mrFullCustom" min="1" max="365" value="' + esc(mr.fullDays) + '" style="width:78px">' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  } else {
+    // Rekordy życiowe (PR) w zakładce Wykresy i rekordy
+    const prs = [];
+    const seen = new Set();
+    (db.workouts || []).forEach(w => (w.exercises || []).forEach(e => { if (e.name) seen.add(e.name); }));
+    seen.forEach(n => {
+      const ss = sessionsOf(n);
+      if (!ss.length) return;
+      const best = Math.max(...ss.map(x => x.max));
+      if (best > 0) prs.push({ name: n, best, count: ss.length });
+    });
+    prs.sort((a, b) => b.best - a.best);
+    h += '<div class="card"><h3 style="margin-bottom:8px">🏆 Rekordy życiowe (maks. ciężar)</h3>' +
+      (prs.length
+        ? prs.slice(0, 8).map(p => '<button type="button" class="item" data-howto="' + esc(p.name) + '" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--txt)"><span class="small" style="font-weight:700;text-align:left">' + esc(p.name) + '</span><span class="badge">' + fmtKg(p.best) + ' kg</span></button>').join('')
+        : '<div class="mut small">Zapisz pierwszy trening z ciężarami, aby zobaczyć swoje rekordy życiowe.</div>') +
     '</div>';
   }
 
@@ -3490,6 +3835,9 @@ function openProfileModal(editExisting) {
       '<div class="field"><label>Cel</label><select id="pfGoal">' + GOALS.map(g => '<option value="' + esc(g) + '"' + (p && p.goal === g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
       '<div class="field"><label>Treningów w tygodniu</label><input type="number" inputmode="numeric" id="pfWeek" min="1" max="7" value="' + esc(p && p.weeklyGoal ? p.weeklyGoal : 3) + '"></div>' +
     '</div>' +
+    '<div class="field" style="margin-bottom:14px"><label>Typ budowy ciała</label><select id="pfSomatotype">' +
+      SOMATOTYPES.map(s => '<option value="' + s.id + '"' + ((p ? (p.somatotype || getSomatotype()) : getSomatotype()) === s.id ? ' selected' : '') + '>' + esc(s.label) + ' (' + esc(s.sub) + ')</option>').join('') +
+    '</select></div>' +
     '<button class="btn pri" id="saveProfileBtn" data-edit="' + (p ? '1' : '0') + '">' + (p ? 'Zapisz zmiany' : 'Zapisz profil') + '</button>' +
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
@@ -3500,11 +3848,14 @@ function openAddMeasModal() {
     '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">📏 Dodaj pomiar ciała</h2><button class="x" id="mclose">✕</button></div>' +
     '<div class="mut xs-txt" style="margin-bottom:10px">Wpisz tylko te wymiary, które dzisiaj mierzyłeś (np. biceps i klatkę).</div>' +
     '<div class="field" style="margin-bottom:8px"><label>Data pomiaru</label><input type="date" id="msDate" value="' + todayIso() + '"></div>' +
-    '<div class="form-grid" style="margin-bottom:14px">' +
+    '<div class="form-grid" style="margin-bottom:10px">' +
       '<div class="field"><label>Waga (kg)</label><input type="number" inputmode="decimal" step="0.1" id="ms_weight" placeholder="np. 78.5"></div>' +
-      '<div class="field"><label>Biceps (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_biceps" placeholder="np. 37.5"></div>' +
+      '<div class="field"><label>Pas / Talia (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_waist" placeholder="np. 82.0"></div>' +
+    '</div>' +
+    '<div class="xs-txt mut" style="margin-bottom:6px;font-weight:700">Opcjonalne obwody:</div>' +
+    '<div class="form-grid" style="margin-bottom:14px">' +
       '<div class="field"><label>Klatka piersiowa (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_chest" placeholder="np. 102.0"></div>' +
-      '<div class="field"><label>Talia / Pas (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_waist" placeholder="np. 82.0"></div>' +
+      '<div class="field"><label>Biceps (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_biceps" placeholder="np. 37.5"></div>' +
       '<div class="field"><label>Barki (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_shoulders" placeholder="np. 120.0"></div>' +
       '<div class="field"><label>Udo (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_thigh" placeholder="np. 58.0"></div>' +
       '<div class="field"><label>Łydka (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_calf" placeholder="np. 38.0"></div>' +
@@ -3715,9 +4066,11 @@ function closeModal() {
     if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
     return;
   }
+  if (howto3DSession && window.MT3D) { window.MT3D.unmount3D(); howto3DSession = null; }
   modalStack = [];
   $('#modal').innerHTML = '';
   if (tab === 'regeneracja') mountRecovery3DIfReady();
+  else if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar') mountAvatar3DIfReady();
   else if (tab === 'trening' && db.active) mountInline3DIfReady();
 }
 
@@ -3748,15 +4101,37 @@ function tickTimer() {
 }
 setInterval(tickTimer, 1000);
 
-function mountRecovery3DIfReady() { /* Regeneracja uses crisp 2D muscular SVG map */ }
+function mountRecovery3DIfReady() {
+  if (recViewMode !== '3d' || !window.MT3D) return;
+  const el = document.getElementById('rec3dStage');
+  if (!el) return;
+  avatar3DSession = null;
+  window.MT3D.mountAvatar3D(el, {
+    mode: 'recovery',
+    recovery: calcRecovery(),
+    selectedGroup: recSel,
+    morphs: calcAvatarMorphs()
+  }).then(s => { rec3DSession = s; }).catch(() => {});
+}
+function mountAvatar3DIfReady() {
+  if (tab !== 'konto' || kontoSub !== 'profil' || kontoProfTab !== 'avatar' || !window.MT3D) return;
+  const el = document.getElementById('avatar3dStage');
+  if (!el) return;
+  rec3DSession = null;
+  window.MT3D.mountAvatar3D(el, {
+    mode: 'avatar',
+    morphs: calcAvatarMorphs()
+  }).then(s => { avatar3DSession = s; }).catch(() => {});
+}
 function mountInline3DIfReady() {
   startInlineDemos();
 }
 function render() {
   stopInlineDemos();
-  if (rec3DSession && tab !== 'regeneracja' && window.MT3D) {
+  if ((rec3DSession || avatar3DSession) && window.MT3D) {
     window.MT3D.unmount3D();
     rec3DSession = null;
+    avatar3DSession = null;
   }
   updateHeader();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -3774,6 +4149,7 @@ function render() {
   }
   if (tab === 'trening' && db.active) { tickTimer(); mountInline3DIfReady(); }
   if (tab === 'regeneracja') { mountRecovery3DIfReady(); }
+  if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar') { mountAvatar3DIfReady(); }
 }
 
 /* ===== Delegacja zdarzeń ===== */
@@ -4048,15 +4424,17 @@ document.addEventListener('click', e => {
     const goal = $('#pfGoal').value || 'Budować mięśnie';
     const weeklyGoal = Math.max(1, Math.min(7, +$('#pfWeek').value || 3));
 
+    const somatotype = ($('#pfSomatotype') && $('#pfSomatotype').value) || getSomatotype();
+    db.somatotype = somatotype;
     if (t.dataset.edit === '1' && activeProfile()) {
       const p = activeProfile();
-      Object.assign(p, { name, pin, age, height, startWeight, goal, weeklyGoal });
+      Object.assign(p, { name, pin, age, height, startWeight, goal, weeklyGoal, somatotype });
       save(); closeModal(); render(); toast('Zaktualizowano profil');
     } else {
       if (!Array.isArray(db.profiles)) db.profiles = [];
       const adoptCurrent = db.profiles.length === 0;
       const newProf = {
-        id: uid(), name, pin, age, height, startWeight, goal, weeklyGoal, createdAt: Date.now(),
+        id: uid(), name, pin, age, height, startWeight, goal, weeklyGoal, somatotype, createdAt: Date.now(),
         data: adoptCurrent ? JSON.parse(JSON.stringify(workingSnapshot())) : {
           workouts: [], active: null, custom: [], customEq: {}, plans: [],
           settings: { rest: 60, mute: false, autoRest: true },
@@ -4092,6 +4470,7 @@ document.addEventListener('click', e => {
     });
     if (!count) { alert('Wpisz co najmniej jeden pomiar (np. wagę lub biceps).'); return; }
     measurements().push(entry);
+    measReminders().snoozedUntil = 0;
     save(); closeModal(); render(); toast('Pomiar zapisany ✓'); return;
   }
   const mm = t.closest('[data-measmetric]');
@@ -4120,10 +4499,78 @@ document.addEventListener('click', e => {
     return;
   }
 
+  // Regeneracja 2D / 3D przełącznik
+  const rMode = t.closest('[data-rec-mode]');
+  if (rMode) {
+    recViewMode = rMode.dataset.recMode === '3d' ? '3d' : '2d';
+    render();
+    return;
+  }
   // Regeneracja 3D: Przód / Tył / Reset
   const r3d = t.closest('[data-rec3d]');
   if (r3d && rec3DSession) {
-    rec3DSession.setPreset(r3d.dataset.rec3d);
+    rec3DSession.setPreset(r3d.dataset.rec3d === 'back' ? 'back' : 'front');
+    return;
+  }
+  // Sylwetka 3D: Przód / Tył / Reset
+  const av3d = t.closest('[data-av3d]');
+  if (av3d && avatar3DSession) {
+    avatar3DSession.setPreset(av3d.dataset.av3d === 'back' ? 'back' : 'front');
+    return;
+  }
+  // Exercise detail modal: 2D Instrukcja / 3D Mięśnie
+  const hm = t.closest('[data-howto-mode]');
+  if (hm && howtoExName) {
+    const nextMode = hm.dataset.howtoMode === '3d' ? '3d' : '2d';
+    if (nextMode !== howtoViewMode) {
+      stopDemo();
+      if (howto3DSession && window.MT3D) { window.MT3D.unmount3D(); howto3DSession = null; }
+      howtoViewMode = nextMode;
+      const m = $('#modal');
+      m.innerHTML = renderHowtoBody(howtoExName);
+      if (window.MT_I18N) window.MT_I18N.translateTree(m);
+      if (howtoViewMode === '3d') mountHowto3D(howtoExName);
+      else startDemo(howtoExName);
+    }
+    return;
+  }
+  const h3d = t.closest('[data-h3d]');
+  if (h3d && howto3DSession) {
+    howto3DSession.setPreset(h3d.dataset.h3d === 'back' ? 'back' : 'front');
+    return;
+  }
+  // Konto -> Profil: Sylwetka 3D i pomiary | Wykresy i rekordy
+  const kp = t.closest('[data-kptab]');
+  if (kp) {
+    kontoProfTab = kp.dataset.kptab === 'charts' ? 'charts' : 'avatar';
+    render();
+    return;
+  }
+  // Somatotyp quick selector in Sylwetka 3D card
+  const sm = t.closest('[data-soma]');
+  if (sm) {
+    setSomatotype(sm.dataset.soma);
+    document.querySelectorAll('.soma-btn').forEach(b => b.classList.toggle('on', b.dataset.soma === getSomatotype()));
+    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs());
+    toast('Typ budowy: ' + (SOMATOTYPES.find(x => x.id === getSomatotype()) || {}).label);
+    return;
+  }
+  // Reset simulation slider back to real workout form
+  if (t.id === 'simResetBtn') {
+    simProgress = null;
+    render();
+    return;
+  }
+  // Reminder banner on Trening
+  if (t.id === 'bannerAddMeas') {
+    openAddMeasModal();
+    return;
+  }
+  if (t.id === 'bannerSnoozeMeas') {
+    measReminders().snoozedUntil = Date.now() + 24 * 3600 * 1000;
+    save();
+    render();
+    toast('Przypomnimy jutro');
     return;
   }
 
@@ -4190,7 +4637,8 @@ document.addEventListener('change', e => {
 applyTheme(settings().theme, false);
 applyLang(getLang(), false);
 window.addEventListener('mt3d-ready', () => {
-  if (tab === 'regeneracja' && !rec3DSession) mountRecovery3DIfReady();
+  if (tab === 'regeneracja' && recViewMode === '3d' && !rec3DSession) mountRecovery3DIfReady();
+  if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar' && !avatar3DSession) mountAvatar3DIfReady();
   else if (tab === 'trening' && db.active) mountInline3DIfReady();
 });
 
@@ -4553,6 +5001,60 @@ document.addEventListener('click', e => {
   if (t.closest('#mclose')) cloudModalOpen = false;
 }, true);
 
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t && t.id === 'simProgressSlider') {
+    simProgress = Math.max(0, Math.min(100, Math.round(Number(t.value) || 0)));
+    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs(), true);
+    const box = t.closest('.growth-box');
+    if (box) {
+      const b = box.querySelector('b:not(.small)');
+      if (b) b.textContent = simProgress + '%';
+      box.querySelectorAll('.growth-bar-item').forEach(item => {
+        const valB = item.querySelector('b');
+        const bar = item.querySelector('.rec-bar');
+        if (valB) valB.textContent = simProgress + '%';
+        if (bar) bar.style.width = Math.max(4, simProgress) + '%';
+      });
+    }
+    const badge = document.querySelector('#avatar3dStage')?.parentElement?.querySelector('.badge');
+    if (badge) badge.textContent = 'Symulacja ' + simProgress + '%';
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'mrWeightSel') {
+    const mr = measReminders();
+    if (t.value === 'custom') {
+      if ([0, 3, 7, 14, 30].includes(num(mr.weightDays))) mr.weightDays = 5;
+    } else {
+      mr.weightDays = num(t.value);
+    }
+    mr.snoozedUntil = 0;
+    save(); render(); toast('Zapisano przypomnienie o ważeniu');
+  } else if (t.id === 'mrWeightCustom') {
+    const mr = measReminders();
+    mr.weightDays = Math.max(1, Math.min(365, Math.round(num(t.value) || 7)));
+    mr.snoozedUntil = 0;
+    save(); toast('Zapisano: co ' + mr.weightDays + ' dni');
+  } else if (t.id === 'mrFullSel') {
+    const mr = measReminders();
+    if (t.value === 'custom') {
+      if ([0, 14, 30].includes(num(mr.fullDays))) mr.fullDays = 21;
+    } else {
+      mr.fullDays = num(t.value);
+    }
+    mr.snoozedUntil = 0;
+    save(); render(); toast('Zapisano przypomnienie o pomiarach');
+  } else if (t.id === 'mrFullCustom') {
+    const mr = measReminders();
+    mr.fullDays = Math.max(1, Math.min(365, Math.round(num(t.value) || 30)));
+    mr.snoozedUntil = 0;
+    save(); toast('Zapisano: co ' + mr.fullDays + ' dni');
+  }
+});
+
 render();
 renderRestHost();
 checkRemindersOnOpen();
@@ -4593,8 +5095,11 @@ window.MT3D = MT3D;
 if (document.getElementById('rec3dStage')) {
   try { window.dispatchEvent(new CustomEvent('mt3d-ready')); } catch (e) {}
 }
-// Background preload 1.8 MB GLB so first 3D open is instant
-setTimeout(() => { if (MT3D.isWebGLAvailable()) MT3D.preloadModel().catch(() => {}); }, 600);
+// Lazy-load athlete-anatomy.glb on demand when user opens any 3D view
+window.addEventListener('mt3d-ready', () => {});
+if (document.getElementById('avatar3dStage')) {
+  try { window.dispatchEvent(new CustomEvent('mt3d-ready')); } catch (e) {}
+}
 </script>
 </body>
 </html>
