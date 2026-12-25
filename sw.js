@@ -1,5 +1,5 @@
-/* MójTrening (v21-handgrip-boxers-nav-icon) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v21';
+/* MójTrening (v22-closed-fists-boxers-crotch-fix) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v22';
 const PRECACHE = [
   './',
   './index.html',

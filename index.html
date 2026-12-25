@@ -2010,7 +2010,7 @@ function planThumbForMuscles(mSet) {
   return 'plan-fbw';
 }
 function planThumbHtml(key, label) {
-  return '<img class="plan-3d-thumb" src="./assets/3d-thumbs/' + key + '.webp" alt="' + esc(label || 'Model 3D mięśni') + '" width="440" height="520" loading="lazy" decoding="async">';
+  return '<img class="plan-3d-thumb" src="./assets/3d-thumbs/' + key + '.webp?v=22" alt="' + esc(label || 'Model 3D mięśni') + '" width="440" height="520" loading="lazy" decoding="async">';
 }
 
 function planMuscleSet(exNames) {
@@ -3198,7 +3198,7 @@ const ANIM3D_MAP = {
 function repdbUrls(name) {
   const a3d = ANIM3D_MAP[name];
   if (a3d) {
-    const u = './assets/3d-anim/' + a3d + '.webp';
+    const u = './assets/3d-anim/' + a3d + '.webp?v=22';
     return { start: u, peak: u, single: true, anim3d: true };
   }
   const m = REPDB_MAP[name];

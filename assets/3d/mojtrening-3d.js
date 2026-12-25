@@ -9,7 +9,7 @@ import {
   RoomEnvironment,
 } from "./three-bundle.js";
 
-const GLB_URL = "./assets/3d/athlete-anatomy.glb";
+const GLB_URL = "./assets/3d/athlete-anatomy.glb?v=22";
 const DRACO_PATH = "./assets/3d/draco/";
 
 // Map Polish muscle keys -> GLB material names
