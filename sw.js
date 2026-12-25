@@ -1,5 +1,5 @@
-/* MójTrening (v14-cloud-auth) — Service Worker (offline + GitHub Pages subpath + 3D cache) */
-const CACHE = 'mojtrening-v14';
+/* MójTrening (v15-ux-polish) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v15';
 const PRECACHE = [
   './',
   './index.html',

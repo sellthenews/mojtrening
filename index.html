@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F17" id="metaThemeColor">
-<meta name="description" content="MójTrening — darmowy dziennik treningowy 3D z realistycznymi animacjami 38 ćwiczeń, mapą regeneracji 360°, gotowymi planami, profilem i pomiarami ciała. Bez reklam, działa offline.">
-<meta property="og:title" content="MójTrening — Dziennik Treningowy 3D">
-<meta property="og:description" content="Darmowy dziennik treningowy 3D: animacje 38 ćwiczeń, regeneracja mięśni 360°, gotowe plany, profil i pomiary ciała (biceps, klatka, waga). Bez reklam, działa offline.">
+<meta name="description" content="MójTrening — darmowy dziennik treningowy z ilustracjami 2D 38 ćwiczeń, mapą regeneracji mięśni, własnymi rutynami, profilem, pomiarami ciała i synchronizacją w chmurze. Bez reklam, działa offline.">
+<meta property="og:title" content="MójTrening — Dziennik Treningowy">
+<meta property="og:description" content="Darmowy dziennik treningowy: 38 ćwiczeń z animacjami 2D, mapa regeneracji mięśni, własne rutyny, profil i pomiary ciała. Bez reklam, działa offline.">
 <meta property="og:url" content="https://sellthenews.github.io/mojtrening/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="MójTrening — Dziennik Treningowy 3D">
-<meta name="twitter:description" content="Darmowy dziennik treningowy 3D: 38 ćwiczeń, regeneracja 360°, plany i pomiary ciała. Bez reklam.">
+<meta name="twitter:title" content="MójTrening — Dziennik Treningowy">
+<meta name="twitter:description" content="Darmowy dziennik treningowy: 38 ćwiczeń, mapa regeneracji mięśni, plany i pomiary ciała. Bez reklam.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,6 +22,7 @@
 <title>MójTrening — Dziennik treningowy</title>
 <style>
 :root,html[data-theme="sw"]{
+  color-scheme:dark;
   --bg:#0B0F17;
   --card:#121826;
   --card2:#1A2234;
@@ -46,6 +47,7 @@
   --blue:#2DD4BF;
 }
 html[data-theme="jasny"]{
+  color-scheme:light;
   --bg:#F1F5F9;
   --card:#FFFFFF;
   --card2:#F8FAFC;
@@ -80,7 +82,7 @@ header{padding:16px 16px 10px;display:flex;align-items:center;justify-content:sp
 h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2{font-size:17px;font-weight:700;margin:0 0 10px;letter-spacing:-0.01em}
 h3{font-size:15px;font-weight:700;margin:0 0 8px}
-main{flex:1;padding:4px 14px 104px;width:100%;max-width:100%;overflow-x:hidden}
+main{flex:1;padding:4px 14px calc(110px + env(safe-area-inset-bottom));width:100%;max-width:100%;overflow-x:hidden}
 .hdr-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--txt);white-space:nowrap;flex-shrink:0}
 .hdr-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .theme-sw{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:2px;gap:2px}
@@ -91,7 +93,8 @@ main{flex:1;padding:4px 14px 104px;width:100%;max-width:100%;overflow-x:hidden}
 /* 5-Tab Bottom Navigation */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:25}
 nav .inner{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:480px}
-nav button{background:none;color:var(--mut);padding:9px 2px 10px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;position:relative;transition:color .15s}
+nav button{background:none;color:var(--mut);padding:8px 2px 10px;min-height:56px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;position:relative;transition:color .15s;white-space:nowrap}
+@media (max-width:375px){nav button{font-size:10.5px}}
 nav button .ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
 nav button .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc)}
@@ -104,8 +107,8 @@ nav button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;heig
 .btn.pri:hover{background:linear-gradient(135deg,#60A5FA,#2563EB)}
 .btn.ok{background:linear-gradient(135deg,#22C55E,#16A34A);color:#fff;border-color:transparent}
 .btn.danger{background:rgba(239,68,68,0.14);color:#FCA5A5;border-color:rgba(239,68,68,0.32)}
-.btn.sm{min-height:40px;font-size:13.5px;width:auto;padding:8px 13px;border-radius:11px}
-.btn.xs{min-height:34px;font-size:12.5px;width:auto;padding:6px 10px;border-radius:9px}
+.btn.sm{min-height:44px;font-size:14px;width:auto;padding:9px 14px;border-radius:12px}
+.btn.xs{min-height:38px;font-size:12.5px;width:auto;padding:7px 11px;border-radius:10px}
 .btn.ghost{background:transparent;border-color:var(--line2);color:var(--mut)}
 
 /* Cards & Layout */
@@ -127,14 +130,22 @@ table{width:100%;border-collapse:collapse}
 th{font-size:11.5px;color:var(--mut);font-weight:600;text-align:center;padding:4px 2px}
 td{padding:4px 3px;text-align:center;vertical-align:middle}
 td.n{width:26px;color:var(--mut);font-weight:700;font-size:13px}
-input[type=number],input[type=text],input[type=search],input[type=date],input[type=time],input[type=password],select{
-  width:100%;min-height:44px;background:var(--inp-bg);border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:15.5px;color:var(--txt)
+input[type=number],input[type=text],input[type=email],input[type=search],input[type=date],input[type=time],input[type=password],select,textarea{
+  width:100%;min-height:44px;background:var(--inp-bg);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font-size:15.5px;color:var(--txt);appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s
 }
-input[type=number]{text-align:center}
-input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.78}
+input[type=number]{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px var(--inp-bg) inset !important;
+  -webkit-text-fill-color:var(--txt) !important;
+  caret-color:var(--txt);
+  transition:background-color 9999s ease-out 0s
+}
 .x{background:none;color:var(--mut);font-size:18px;min-width:34px;min-height:38px;border-radius:10px}
 .x:hover{color:var(--red)}
-.chk{width:40px;height:40px;border-radius:11px;background:var(--card2);border:1px solid var(--line2);font-size:18px;color:var(--mut);transition:all .15s}
+.chk{width:44px;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);font-size:19px;color:var(--mut);transition:all .15s}
 .chk.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 12px rgba(34,197,94,0.35)}
 tr.done td input{opacity:.55}
 .prev{font-size:12.5px;color:var(--blue);margin:2px 0 8px}
@@ -145,9 +156,9 @@ tr.done td input{opacity:.55}
 /* Lists & Chips */
 .list button.item{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;text-align:left;gap:10px}
 .list button.item small{color:var(--mut);display:block;font-size:12.5px;margin-top:2px}
-.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .chips::-webkit-scrollbar{display:none}
-.chips button{white-space:nowrap;background:var(--card2);border:1px solid var(--line2);color:var(--mut);border-radius:999px;padding:8px 13px;min-height:38px;font-size:13px;font-weight:600}
+.chips button{white-space:nowrap;scroll-snap-align:start;background:var(--card2);border:1px solid var(--line2);color:var(--mut);border-radius:999px;padding:8px 13px;min-height:38px;font-size:13px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .eqchips button{font-size:12px;padding:6px 11px;min-height:34px}
 .subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:12px}
@@ -391,8 +402,18 @@ html[data-theme="jasny"] .btn.ok{background:#15803D;border-color:#15803D;color:#
 .cloud-msg.ok{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.45);color:#34D399}
 html[data-theme="jasny"] .cloud-msg.err{color:#B91C1C}
 html[data-theme="jasny"] .cloud-msg.ok{color:#047857}
-@media (max-width:420px){
-}
+.finish-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 12px}
+.pick-sub-btn{width:100%;margin-top:8px;background:none;border:0;color:var(--mut);font-size:13px;font-weight:600;padding:8px 6px;min-height:38px;border-radius:10px;text-align:center}
+.pick-sub-btn:hover{color:var(--txt);background:var(--card2)}
+.toast{bottom:calc(82px + env(safe-area-inset-bottom)) !important;z-index:70}
+.sets-tbl th{font-size:11px;padding:4px 2px 6px}
+.sets-tbl td{padding:4px 2px}
+.sets-tbl td.n{width:20px;font-size:12px}
+.sets-tbl td.prev-td{width:70px;white-space:nowrap}
+.sets-tbl input[type=number]{min-width:50px;padding:8px 4px;font-size:15px}
+.prev-chip{background:var(--prev-bg);border:1px solid var(--prev-bdr);color:var(--badge-txt);border-radius:9px;padding:5px 6px;font-size:11.5px;font-weight:700;min-height:36px;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center}
+.prev-chip:active{transform:scale(.96)}
+
 </style>
 </head>
 <body>
@@ -411,7 +432,7 @@ html[data-theme="jasny"] .cloud-msg.ok{color:#047857}
         <button type="button" data-theme-set="sw" class="on" title="Motyw ciemny SW">SW</button>
         <button type="button" data-theme-set="jasny" title="Motyw jasny">Jasny</button>
       </div>
-      <button type="button" class="hdr-pill" id="hdrProfile"><span>👤 Zaloguj</span></button>
+      <button type="button" class="hdr-pill" id="hdrProfile"><span>☁️ Zaloguj</span></button>
     </div>
   </header>
   <main id="main"></main>
@@ -2135,6 +2156,7 @@ function getLang() {
 function applyLang(lang, persist) {
   const l = lang === 'en' ? 'en' : 'pl';
   document.documentElement.lang = l;
+  const navEl = document.querySelector('nav'); if (navEl) navEl.setAttribute('aria-label', l === 'en' ? 'Main navigation' : 'Nawigacja główna');
   if (window.MT_I18N) window.MT_I18N.setLang(l);
   document.querySelectorAll('[data-lang-set]').forEach(btn => {
     btn.classList.toggle('on', btn.dataset.langSet === l);
@@ -2158,10 +2180,10 @@ function applyLang(lang, persist) {
 function shareApp() {
   const isEn = getLang() === 'en';
   const url = 'https://sellthenews.github.io/mojtrening/';
-  const title = isEn ? 'MójTrening — Free 3D Workout Tracker' : 'MójTrening — Darmowy dziennik treningowy 3D';
+  const title = isEn ? 'MójTrening — Free Workout Tracker' : 'MójTrening — Darmowy dziennik treningowy';
   const text = isEn
-    ? 'Check out MójTrening — free 3D workout tracker with 38 animated exercises, 360° muscle recovery, and body measurements (no ads, works offline):'
-    : 'Sprawdź MójTrening — darmowy dziennik treningowy 3D z animacjami 38 ćwiczeń, regeneracją mięśni 360° i pomiarami ciała (bez reklam, działa offline):';
+    ? 'Check out MójTrening — free workout tracker with 38 animated exercises, muscle recovery map, custom routines, and body measurements (no ads, works offline):'
+    : 'Sprawdź MójTrening — darmowy dziennik treningowy z animacjami 38 ćwiczeń, mapą regeneracji mięśni, własnymi rutynami i pomiarami ciała (bez reklam, działa offline):';
   if (navigator.share) {
     navigator.share({ title, text, url }).catch(() => {});
   } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2493,7 +2515,7 @@ function chartSvg(pts, mode) {
     s += '<text x="' + f1(x(i)) + '" y="' + f1(y(p[mode]) - 9) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--txt)">' + fmtKg(Math.round(p[mode] * 10) / 10) + '</text>';
     if (i % step === 0 || i === pts.length - 1) {
       const d = new Date(p.t);
-      s += '<text x="' + f1(x(i)) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="var(--mut)">' + d.toLocaleDateString('pl-PL', { day:'numeric', month:'short' }) + '</text>';
+      s += '<text x="' + f1(x(i)) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="var(--mut)">' + d.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'pl-PL', { day:'numeric', month:'short' }) + '</text>';
     }
   });
   return s + '</svg>';
@@ -2636,6 +2658,16 @@ function tickRest() {
   renderRestHost();
 }
 setInterval(tickRest, 300);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    if (rest) tickRest();
+    if (db && db.active) tickTimer();
+  }
+});
+window.addEventListener('focus', () => {
+  if (rest) tickRest();
+  if (db && db.active) tickTimer();
+});
 
 /* ===== Przypomnienia & Eksport .ics ===== */
 const DOW_SHORT = ['Nd','Pn','Wt','Śr','Cz','Pt','So'];
@@ -2738,7 +2770,7 @@ function startStarterDay(planId, dayIdx) {
       const l = lastOf(name);
       const sets = [];
       for (let i = 0; i < setsCount; i++) {
-        const ps = l && l.e.sets[i];
+        const ps = l && (l.e.sets[i] || l.e.sets[l.e.sets.length - 1]);
         sets.push({ kg: ps ? ps.kg : '', reps: ps ? ps.reps : '', done: false });
       }
       return { name, target: setsCount + ' × ' + repsHint, sets };
@@ -2933,8 +2965,9 @@ function renderFinishOverlay() {
         '<h2 style="font-size:22px;margin:8px 0 4px">Trening ukończony!</h2>' +
         '<div class="mut small">Świetna robota! Dane zostały zapisane w historii i zaktualizowały regenerację.</div>' +
       '</div>' +
-      '<div class="stats" style="margin-top:14px">' +
+      '<div class="finish-stats">' +
         '<div class="stat"><b>' + esc(dur(w.startedAt, w.endedAt)) + '</b><span>Czas</span></div>' +
+        '<div class="stat"><b>' + nsets(w) + '</b><span>Serie</span></div>' +
         '<div class="stat"><b>' + fmtKg(v) + ' kg</b><span>Objętość</span></div>' +
         '<div class="stat"><b>~' + kcal + ' kcal</b><span>Spalone</span></div>' +
       '</div>' +
@@ -2970,7 +3003,7 @@ function viewTreningStart() {
   const last = [...(db.workouts || [])].sort((a, b) => b.endedAt - a.endedAt)[0];
   const week = (db.workouts || []).filter(w => Date.now() - w.endedAt < 7 * 864e5).length;
 
-  return (prof ? '<div class="mut small" style="margin-bottom:8px">Cześć, <b style="color:var(--txt)">' + esc(prof.name) + '</b> 👋 · Cel: ' + esc(prof.goal || 'Budować mięśnie') + '</div>' : '') +
+  return (prof ? '<div class="mut small" style="margin-bottom:8px"><span>Cześć,</span> <b style="color:var(--txt)">' + esc(prof.name) + '</b> 👋 · <span>Cel:</span> <span>' + esc(prof.goal || 'Budować mięśnie') + '</span></div>' : '') +
     '<div class="card hero">' +
       '<div class="row between" style="margin-bottom:8px"><span class="badge">✨ Następny trening</span><span class="badge ' + recBadgeClass(avgRec) + '">Regeneracja ' + avgRec + '%</span></div>' +
       '<div class="plan-card">' +
@@ -2996,15 +3029,15 @@ function viewTreningStart() {
           '<div style="min-width:0"><b style="display:block;font-size:15px">' + esc(pl.name) + '</b>' +
           '<div class="xs-txt mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (pl.exercises || []).length + ' ćw.: ' + (pl.exercises || []).slice(0, 3).map(esc).join(', ') + ((pl.exercises || []).length > 3 ? '…' : '') + '</div></div>' +
           '<div class="row" style="gap:6px;flex-shrink:0">' +
-            '<button class="btn xs pri" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
-            '<button class="btn xs" data-editroutine="' + esc(pl.id) + '">✏️ Edytuj</button>' +
+            '<button class="btn sm pri" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+            '<button class="btn sm" data-editroutine="' + esc(pl.id) + '">✏️ Edytuj</button>' +
           '</div>' +
         '</div>' +
       '</div>';
     })() +
     '<div class="row" style="gap:8px;margin-bottom:10px">' +
-      '<button class="btn pri" id="start" style="flex:1;min-height:52px;font-size:15.5px">＋ Rozpocznij własny trening</button>' +
-      '<button class="btn" id="addRoutineBtn" style="flex:1;min-height:52px;font-size:14.5px;border-color:var(--badge-bdr)">＋ Dodaj własną rutynę</button>' +
+      '<button class="btn pri" id="start" style="flex:1;min-height:52px;font-size:14.5px;padding:10px 10px">＋ Własny trening</button>' +
+      '<button class="btn" id="addRoutineBtn" style="flex:1;min-height:52px;font-size:14.5px;padding:10px 10px;border-color:var(--badge-bdr)">＋ Własna rutyna</button>' +
     '</div>' +
     remBarHtml() +
     '<div class="stats">' +
@@ -3046,17 +3079,20 @@ function viewTreningActive() {
         '</div>'; })() : '') +
         '<div class="prev">' + (l ? 'Ostatnio (' + esc(dstr(l.w.startedAt)) + '): ' + esc(setsTxt(l.e.sets)) : 'Pierwszy raz — brak wcześniejszego wyniku') + '</div>' +
         (e.target ? '<div class="sptarget">Cel: ' + esc(e.target) + '</div>' : '') +
-        '<table><tr><th>Seria</th><th>Ciężar (kg)</th><th>Powt.</th><th>✓</th><th></th></tr>' +
+        '<table class="sets-tbl"><tr><th>#</th><th>Poprzednio</th><th>kg</th><th>Powt.</th><th>✓</th><th></th></tr>' +
         e.sets.map((st, j) => {
-          const ps = l && l.e.sets[j];
+          const ps = l && (l.e.sets[j] || l.e.sets[l.e.sets.length - 1]);
+          const prevCell = ps
+            ? '<button type="button" class="prev-chip" data-useprev="' + i + ',' + j + '" title="Wpisz wynik z ostatniego treningu">' + fmtKg(num(ps.kg)) + ' × ' + num(ps.reps) + '</button>'
+            : '<span class="mut xs-txt">—</span>';
           return '<tr class="' + (st.done ? 'done' : '') + '"><td class="n">' + (j + 1) + '</td>' +
-            '<td><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="' + (st.kg ?? '') + '" data-ex="' + i + '" data-set="' + j + '" data-f="kg"></td>' +
-            '<td><input type="number" inputmode="numeric" min="0" placeholder="0" value="' + (st.reps ?? '') + '" data-ex="' + i + '" data-set="' + j + '" data-f="reps"></td>' +
+            '<td class="prev-td">' + prevCell + '</td>' +
+            '<td><input type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + (ps ? fmtKg(num(ps.kg)) : '0') + '" value="' + (st.kg ?? '') + '" data-ex="' + i + '" data-set="' + j + '" data-f="kg"></td>' +
+            '<td><input type="number" inputmode="numeric" min="0" placeholder="' + (ps ? num(ps.reps) : '0') + '" value="' + (st.reps ?? '') + '" data-ex="' + i + '" data-set="' + j + '" data-f="reps"></td>' +
             '<td><button class="chk' + (st.done ? ' on' : '') + '" data-done="' + i + ',' + j + '">✓</button></td>' +
-            '<td><button class="x" data-rmset="' + i + ',' + j + '">✕</button></td></tr>' +
-            (ps ? '<tr class="prevr"><td></td><td colspan="4"><button class="prevbtn" data-useprev="' + i + ',' + j + '">Poprzednio: <b>' + fmtKg(num(ps.kg)) + ' kg × ' + num(ps.reps) + '</b> · dotknij, aby wpisać</button></td></tr>' : '');
+            '<td><button class="x" data-rmset="' + i + ',' + j + '" aria-label="Usuń serię">✕</button></td></tr>';
         }).join('') +
-        '</table><button class="btn xs" style="margin-top:8px;width:100%" data-addset="' + i + '">+ Dodaj serię</button>' +
+        '</table><button class="btn sm" style="margin-top:10px;width:100%" data-addset="' + i + '">+ Dodaj serię</button>' +
       '</div>';
     }).join('') +
     (a.exercises.length ? '' : '<div class="card empty">Dodaj pierwsze ćwiczenie do tego treningu.</div>') +
@@ -3231,7 +3267,7 @@ function viewRegeneracja() {
     '</div>' +
     (selObj ? '<div class="card" style="border-color:var(--acc)"><div class="row between"><b>' + esc(selObj.label) + '</b><span class="badge ' + recBadgeClass(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '% · ' + recStatusPl(rec[selObj.id].pct) + '</span></div>' +
       '<div class="xs-txt mut" style="margin:4px 0 8px">Ostatni trening: ' + esc(agoPl(rec[selObj.id].lastAt)) + '</div>' +
-      (selExercises.length ? '<div class="xs-txt mut" style="margin-bottom:5px">Ćwiczenia na tę partię (dotknij, aby zobaczyć animację):</div><div class="row wrap" style="gap:6px">' +
+      (selExercises.length ? '<div class="xs-txt mut" style="margin-bottom:6px">Ćwiczenia na tę partię (dotknij, aby zobaczyć):</div><div class="row wrap" style="gap:6px">' +
         selExercises.map(n => '<button class="btn xs" data-howto="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
     '</div>' : '') +
     REC_GROUPS.map(g => {
@@ -3263,20 +3299,22 @@ function viewKontoProfil() {
   let h = '';
   if (!prof) {
     h += '<div class="card hero">' +
-      '<h2 style="margin-bottom:4px">👤 Zaloguj się lub utwórz profil</h2>' +
-      '<div class="mut small" style="margin-bottom:12px">Zapisuj swoje imię, cel, wymiary (biceps, klatka, waga) i śledź zmiany w czasie. Wszystkie dane zostają prywatnie na Twoim urządzeniu.</div>' +
-      (db.profiles && db.profiles.length ? '<div style="margin-bottom:10px"><div class="xs-txt mut" style="margin-bottom:6px">Wybierz zapisane konto:</div>' +
-        db.profiles.map(p => '<button class="btn sm" style="width:100%;justify-content:space-between;margin-bottom:6px" data-loginprof="' + esc(p.id) + '"><span>👤 ' + esc(p.name) + (p.pin ? ' 🔒' : '') + '</span><span class="xs-txt mut">Zaloguj →</span></button>').join('') + '</div>' : '') +
-      '<button class="btn pri" id="openCreateProfile">+ Utwórz nowy profil</button>' +
+      '<h2 style="margin-bottom:4px">👤 Twój profil treningowy</h2>' +
+      '<div class="mut small" style="margin-bottom:12px">Uzupełnij imię, wiek, wzrost, wagę i cel treningowy, aby aplikacja dopasowywała cel tygodniowy i śledziła Twoje wymiary.</div>' +
+      (db.profiles && db.profiles.length ? '<div style="margin-bottom:10px"><div class="xs-txt mut" style="margin-bottom:6px">Wybierz zapisany profil:</div>' +
+        db.profiles.map(p => '<button class="btn sm" style="width:100%;justify-content:space-between;margin-bottom:6px" data-loginprof="' + esc(p.id) + '"><span>👤 ' + esc(p.name) + (p.pin ? ' 🔒' : '') + '</span><span class="xs-txt mut">Otwórz →</span></button>').join('') + '</div>' : '') +
+      '<button class="btn pri" id="openCreateProfile">+ Uzupełnij profil</button>' +
     '</div>';
   } else {
     const wg = prof.weeklyGoal || 3;
     const wpct = Math.min(100, Math.round(week / wg * 100));
+    const isEnP = getLang() === 'en';
+    const goalTxt = prof.goal ? (isEnP && window.MT_I18N ? window.MT_I18N.t(prof.goal) : prof.goal) : '';
     const parts = [
-      prof.age ? prof.age + ' lat' : '',
+      prof.age ? prof.age + (isEnP ? ' yrs' : ' lat') : '',
       prof.height ? prof.height + ' cm' : '',
       latestWeight ? fmtDec(latestWeight) + ' kg' : '',
-      prof.goal ? 'Cel: ' + prof.goal : ''
+      goalTxt ? (isEnP ? 'Goal: ' : 'Cel: ') + goalTxt : ''
     ].filter(Boolean);
     h += '<div class="card hero">' +
       '<div class="row between" style="align-items:flex-start;gap:8px">' +
@@ -3284,7 +3322,7 @@ function viewKontoProfil() {
         '<div class="mut small" style="margin-top:3px">' + esc(parts.join(' · ')) + '</div></div>' +
         '<div class="row" style="gap:5px">' +
           '<button class="btn xs" id="editProfileBtn">Edytuj</button>' +
-          '<button class="btn xs ghost" id="switchProfileBtn">Wyloguj</button>' +
+          '<button class="btn xs ghost" id="switchProfileBtn">Zmień</button>' +
         '</div>' +
       '</div>' +
       '<div style="margin-top:12px"><div class="row between xs-txt"><span>Cel tygodniowy</span><b>' + week + ' / ' + wg + ' treningów</b></div>' +
@@ -3443,16 +3481,16 @@ function openProfileModal(editExisting) {
     '<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">' + (p ? 'Edytuj profil' : 'Utwórz profil') + '</h2><button class="x" id="mclose">✕</button></div>' +
     '<div class="field" style="margin-bottom:8px"><label>Imię *</label><input type="text" id="pfName" placeholder="np. Mateusz" value="' + esc(p ? p.name : '') + '"></div>' +
     '<div class="form-grid" style="margin-bottom:8px">' +
-      '<div class="field"><label>Wiek (lata)</label><input type="number" id="pfAge" min="10" max="100" placeholder="30" value="' + esc(p && p.age ? p.age : '') + '"></div>' +
-      '<div class="field"><label>Wzrost (cm)</label><input type="number" id="pfHeight" min="100" max="240" placeholder="180" value="' + esc(p && p.height ? p.height : '') + '"></div>' +
-      '<div class="field"><label>Waga początkowa (kg)</label><input type="number" step="0.1" id="pfWeight" placeholder="78.5" value="' + esc(p && p.startWeight ? p.startWeight : '') + '"></div>' +
+      '<div class="field"><label>Wiek (lata)</label><input type="number" inputmode="numeric" id="pfAge" min="10" max="100" placeholder="30" value="' + esc(p && p.age ? p.age : '') + '"></div>' +
+      '<div class="field"><label>Wzrost (cm)</label><input type="number" inputmode="numeric" id="pfHeight" min="100" max="240" placeholder="180" value="' + esc(p && p.height ? p.height : '') + '"></div>' +
+      '<div class="field"><label>Waga początkowa (kg)</label><input type="number" inputmode="decimal" step="0.1" id="pfWeight" placeholder="78.5" value="' + esc(p && p.startWeight ? p.startWeight : '') + '"></div>' +
       '<div class="field"><label>PIN (opcjonalnie, 4 cyfry)</label><input type="password" inputmode="numeric" maxlength="4" id="pfPin" placeholder="brak" value="' + esc(p && p.pin ? p.pin : '') + '"></div>' +
     '</div>' +
     '<div class="form-grid" style="margin-bottom:14px">' +
       '<div class="field"><label>Cel</label><select id="pfGoal">' + GOALS.map(g => '<option value="' + esc(g) + '"' + (p && p.goal === g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
-      '<div class="field"><label>Treningów w tygodniu</label><input type="number" id="pfWeek" min="1" max="7" value="' + esc(p && p.weeklyGoal ? p.weeklyGoal : 3) + '"></div>' +
+      '<div class="field"><label>Treningów w tygodniu</label><input type="number" inputmode="numeric" id="pfWeek" min="1" max="7" value="' + esc(p && p.weeklyGoal ? p.weeklyGoal : 3) + '"></div>' +
     '</div>' +
-    '<button class="btn pri" id="saveProfileBtn" data-edit="' + (p ? '1' : '0') + '">' + (p ? 'Zapisz zmiany' : 'Utwórz i zaloguj') + '</button>' +
+    '<button class="btn pri" id="saveProfileBtn" data-edit="' + (p ? '1' : '0') + '">' + (p ? 'Zapisz zmiany' : 'Zapisz profil') + '</button>' +
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
@@ -3463,17 +3501,18 @@ function openAddMeasModal() {
     '<div class="mut xs-txt" style="margin-bottom:10px">Wpisz tylko te wymiary, które dzisiaj mierzyłeś (np. biceps i klatkę).</div>' +
     '<div class="field" style="margin-bottom:8px"><label>Data pomiaru</label><input type="date" id="msDate" value="' + todayIso() + '"></div>' +
     '<div class="form-grid" style="margin-bottom:14px">' +
-      '<div class="field"><label>Waga (kg)</label><input type="number" step="0.1" id="ms_weight" placeholder="np. 78.5"></div>' +
-      '<div class="field"><label>Biceps (cm)</label><input type="number" step="0.1" id="ms_biceps" placeholder="np. 37.5"></div>' +
-      '<div class="field"><label>Klatka piersiowa (cm)</label><input type="number" step="0.1" id="ms_chest" placeholder="np. 102.0"></div>' +
-      '<div class="field"><label>Talia / Pas (cm)</label><input type="number" step="0.1" id="ms_waist" placeholder="np. 82.0"></div>' +
-      '<div class="field"><label>Barki (cm)</label><input type="number" step="0.1" id="ms_shoulders" placeholder="np. 120.0"></div>' +
-      '<div class="field"><label>Udo (cm)</label><input type="number" step="0.1" id="ms_thigh" placeholder="np. 58.0"></div>' +
-      '<div class="field"><label>Łydka (cm)</label><input type="number" step="0.1" id="ms_calf" placeholder="np. 38.0"></div>' +
-      '<div class="field"><label>Tkanka tłuszczowa (%)</label><input type="number" step="0.1" id="ms_bodyFat" placeholder="np. 15.0"></div>' +
+      '<div class="field"><label>Waga (kg)</label><input type="number" inputmode="decimal" step="0.1" id="ms_weight" placeholder="np. 78.5"></div>' +
+      '<div class="field"><label>Biceps (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_biceps" placeholder="np. 37.5"></div>' +
+      '<div class="field"><label>Klatka piersiowa (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_chest" placeholder="np. 102.0"></div>' +
+      '<div class="field"><label>Talia / Pas (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_waist" placeholder="np. 82.0"></div>' +
+      '<div class="field"><label>Barki (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_shoulders" placeholder="np. 120.0"></div>' +
+      '<div class="field"><label>Udo (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_thigh" placeholder="np. 58.0"></div>' +
+      '<div class="field"><label>Łydka (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_calf" placeholder="np. 38.0"></div>' +
+      '<div class="field"><label>Tkanka tłuszczowa (%)</label><input type="number" inputmode="decimal" step="0.1" id="ms_bodyFat" placeholder="np. 15.0"></div>' +
     '</div>' +
     '<button class="btn pri" id="saveMeasBtn">Zapisz pomiar</button>' +
   '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
 
 function openPinLoginModal(profId) {
@@ -3487,8 +3526,9 @@ function openPinLoginModal(profId) {
   $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
     '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🔒 Podaj PIN dla: ' + esc(p.name) + '</h2><button class="x" id="mclose">✕</button></div>' +
     '<input type="password" inputmode="numeric" maxlength="4" id="pinCheckInp" placeholder="4 cyfry" style="margin-bottom:12px;text-align:center;font-size:22px;letter-spacing:8px">' +
-    '<button class="btn pri" id="pinCheckBtn" data-pid="' + esc(p.id) + '">Zaloguj</button>' +
+    '<button class="btn pri" id="pinCheckBtn" data-pid="' + esc(p.id) + '">Otwórz profil</button>' +
   '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
 
 let preMode = 'workout'; // 'workout' | 'routine'
@@ -3532,11 +3572,11 @@ function renderPrePicker() {
     '<div class="pickfoot">' +
       (preMode === 'routine'
         ? '<button class="btn pri" id="routineNextStepBtn" style="width:100%">Dalej: ustaw harmonogram (' + preSel.length + ' ćw.) →</button>'
-        : '<div class="row" style="gap:6px">' +
-            '<button class="btn pri" id="startPickedBtn" style="flex:1.4">▶ Start (' + preSel.length + ' ćw.)</button>' +
-            '<button class="btn" id="saveAsRoutineBtn" style="flex:1.4;border-color:var(--badge-bdr)">💾 Zapisz jako rutynę</button>' +
-            '<button class="btn" id="startEmptyBtn" style="flex:0.7">Pusty</button>' +
-          '</div>') +
+        : '<div class="row" style="gap:8px">' +
+            '<button class="btn" id="saveAsRoutineBtn" style="flex:1;min-height:46px;font-size:13.5px;padding:8px 10px;border-color:var(--badge-bdr)">💾 Zapisz jako rutynę</button>' +
+            '<button class="btn pri" id="startPickedBtn" style="flex:1;min-height:46px;font-size:14px;padding:8px 10px">▶ Start teraz (' + preSel.length + ' ćw.)</button>' +
+          '</div>' +
+          '<button type="button" class="pick-sub-btn" id="startEmptyBtn">Lub rozpocznij pusty trening →</button>') +
     '</div>' +
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
@@ -3626,6 +3666,7 @@ function renderAddExPicker() {
     '</div>' +
     '<button class="btn sm" id="addCustomExBtn" style="width:100%;margin-top:8px">+ Dodaj własne ćwiczenie</button>' +
   '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
 }
 
 function addExerciseToActive(name) {
@@ -3693,7 +3734,7 @@ function updateHeader() {
       pill.title = '';
       pill.innerHTML = prof
         ? '<span class="av">' + esc(prof.name.charAt(0).toUpperCase()) + '</span><span>' + esc(prof.name) + '</span>'
-        : '<span>👤 Zaloguj</span>';
+        : '<span>☁️ Zaloguj</span>';
     }
   }
 }
@@ -3819,7 +3860,8 @@ document.addEventListener('click', e => {
   if (up && db.active) {
     const [i, j] = up.dataset.useprev.split(',').map(Number);
     const ex = db.active.exercises[i]; const l = lastOf(ex.name);
-    if (l && l.e.sets[j]) { ex.sets[j].kg = l.e.sets[j].kg; ex.sets[j].reps = l.e.sets[j].reps; save(); render(); }
+    const ps = l && (l.e.sets[j] || l.e.sets[l.e.sets.length - 1]);
+    if (ps) { ex.sets[j].kg = ps.kg; ex.sets[j].reps = ps.reps; save(); render(); }
     return;
   }
 
@@ -4374,7 +4416,7 @@ function cloudRefreshUi() {
 }
 function cloudCardHtml() {
   let h = '<div class="card cloud-card" id="cloudCard">';
-  h += '<div class="row between" style="gap:8px"><b>☁️ Konto w chmurze</b><span class="badge">Supabase</span></div>';
+  h += '<div class="row between" style="gap:8px"><b>☁️ Konto w chmurze (synchronizacja)</b><span class="badge">Supabase</span></div>';
   if (cloudUser) {
     h += '<div class="small" style="margin-top:6px">Zalogowano jako: <b class="cloud-email">' + esc(cloudUser.email || '') + '</b></div>' +
       '<div class="cloud-status ' + cloudStatusClass() + '" id="cloudStatusTxt" style="margin-top:4px">' + cloudStatusText() + '</div>' +
@@ -4386,8 +4428,8 @@ function cloudCardHtml() {
     h += '<div class="mut xs-txt" style="margin:4px 0 10px">Zaloguj się e-mailem, aby automatycznie zapisywać profil, treningi, pomiary i rutyny w chmurze i mieć je na każdym urządzeniu. Bez konta aplikacja działa lokalnie jak dotychczas.</div>' +
       '<button type="button" class="btn sm pri" id="cloudOpenBtn" style="width:100%">☁️ Zaloguj się do chmury</button>';
   }
-  h += '<div class="xs-txt mut cloud-sep" style="margin-top:10px">👤 Profil lokalny (imię, waga, wzrost, cel) znajdziesz poniżej w zakładce Profil. ' +
-    (cloudUser ? 'Po zalogowaniu w chmurze profil lokalny zapisuje się automatycznie i przywraca na innych urządzeniach.' : 'Konto w chmurze to Twój e-mail — służy tylko do synchronizacji.') + '</div>';
+  h += '<div class="xs-txt mut cloud-sep" style="margin-top:10px">' +
+    (cloudUser ? '👤 Twój profil treningowy poniżej zapisuje się automatycznie i przywraca na innych urządzeniach.' : '👤 Konto w chmurze służy tylko do synchronizacji e-mailem. Dane treningowe (imię, waga, cel) uzupełnisz poniżej w sekcji Twój profil treningowy.') + '</div>';
   return h + '</div>';
 }
 function cloudTranslateError(err) {
