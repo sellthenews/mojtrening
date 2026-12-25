@@ -442,9 +442,73 @@ function makeCableColumn(zPos = 0.92, height = 2.12) {
 }
 
 function makeHandleBar(len = 0.54) {
+  const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 16), PROP_MATS.chrome);
   b.rotation.z = Math.PI / 2;
-  return b;
+  g.add(b);
+  for (const s of [-1, 1]) {
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, Math.min(0.16, len * 0.28), 14), PROP_MATS.grip);
+    grip.rotation.z = Math.PI / 2;
+    grip.position.x = s * (len * 0.36);
+    g.add(grip);
+  }
+  return g;
+}
+
+// Ergonomic D-handle (black rubber grip in palm + chrome D-ring frame pointing to cable)
+function makeDHandle() {
+  const g = new THREE.Group();
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.13, 14), PROP_MATS.grip);
+  grip.rotation.x = Math.PI / 2;
+  g.add(grip);
+  // Two chrome side straps meeting at apex (0, 0.095, 0)
+  for (const s of [-0.055, 0.055]) {
+    const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.11, 10), PROP_MATS.chrome);
+    strap.position.set(0, 0.048, s * 0.55);
+    strap.rotation.x = s > 0 ? 0.46 : -0.46;
+    g.add(strap);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0045, 8, 16), PROP_MATS.chrome);
+  ring.position.set(0, 0.102, 0);
+  g.add(ring);
+  return g;
+}
+
+// Realistic black V-shaped cable rope (center knot + 2 braided arms + 2 rubber end stoppers in palms)
+function makeVRope() {
+  const g = new THREE.Group();
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 12), PROP_MATS.chrome);
+  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 12), PROP_MATS.grip);
+  const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 12), PROP_MATS.grip);
+  const stopL = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.042, 14), PROP_MATS.plate);
+  const stopR = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.042, 14), PROP_MATS.plate);
+  g.add(knot, armL, armR, stopL, stopR);
+  return { group: g, knot, armL, armR, stopL, stopR };
+}
+
+const _segMid = new THREE.Vector3();
+const _segDir = new THREE.Vector3();
+const _upY = new THREE.Vector3(0, 1, 0);
+function positionCylinderBetween(mesh, a, b) {
+  _segMid.copy(a).add(b).multiplyScalar(0.5);
+  _segDir.copy(b).sub(a);
+  const len = Math.max(0.01, _segDir.length());
+  mesh.position.copy(_segMid);
+  mesh.scale.set(1, len, 1);
+  _segDir.divideScalar(len);
+  mesh.quaternion.setFromUnitVectors(_upY, _segDir);
+}
+
+// Exact center of the palm in world space (measured from LeftHand/RightHand mesh vertices:
+// hand extends 0.01..0.21 m along bone local +Y; palm grip center is at local (±0.022, +0.108, +0.016))
+const _palmQ = new THREE.Quaternion();
+const _palmOff = new THREE.Vector3();
+function getPalmPos(handBone, isLeft, target) {
+  handBone.getWorldPosition(target);
+  handBone.getWorldQuaternion(_palmQ);
+  _palmOff.set(isLeft ? 0.022 : -0.022, 0.108, 0.016).applyQuaternion(_palmQ);
+  target.add(_palmOff);
+  return target;
 }
 
 function makeSeat(withBack = false, yTop = 0.48, zCenter = 0) {
@@ -666,26 +730,26 @@ function applyInterpolatedPose(bones, bindSnap, pA, pB, t, modelRoot, anchor = "
     modelRoot.position.y += (0.57 - _aV2.y);
     modelRoot.position.z += (0.0 - _aV2.z);
   } else if (anchor === "dip_bars") {
-    // Hands locked directly onto dip bar rails at y=1.18, z=0
-    bones.LeftHand.getWorldPosition(_aV1);
-    bones.RightHand.getWorldPosition(_aV2);
+    // Palms locked directly onto dip bar rails at y=1.18, z=0
+    getPalmPos(bones.LeftHand, true, _aV1);
+    getPalmPos(bones.RightHand, false, _aV2);
     _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
     modelRoot.position.y += (1.18 - _aV3.y);
     modelRoot.position.z += (0.0 - _aV3.z);
   } else if (anchor === "pullup_bar") {
-    // Hands locked directly onto pullup bar at y=2.20, z=0
-    bones.LeftHand.getWorldPosition(_aV1);
-    bones.RightHand.getWorldPosition(_aV2);
+    // Palms locked directly onto pullup bar at y=2.20, z=0
+    getPalmPos(bones.LeftHand, true, _aV1);
+    getPalmPos(bones.RightHand, false, _aV2);
     _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
     modelRoot.position.y += (2.20 - _aV3.y);
     modelRoot.position.z += (0.0 - _aV3.z);
   } else if (anchor === "bench_triceps") {
-    // Hands locked directly onto front edge of bench behind character (y=0.48, z=-0.18)
-    bones.LeftHand.getWorldPosition(_aV1);
-    bones.RightHand.getWorldPosition(_aV2);
+    // Palms resting cleanly ON TOP of bench pad (y=0.495, z=-0.20) while heels touch floor (y=0)
+    getPalmPos(bones.LeftHand, true, _aV1);
+    getPalmPos(bones.RightHand, false, _aV2);
     _aV3.copy(_aV1).add(_aV2).multiplyScalar(0.5);
-    modelRoot.position.y += (0.48 - _aV3.y);
-    modelRoot.position.z += (-0.18 - _aV3.z);
+    modelRoot.position.y += (0.495 - _aV3.y);
+    modelRoot.position.z += (-0.20 - _aV3.z);
   } else if (anchor === "hip_thrust") {
     // Upper back (Spine) pivots on bench front edge (y=0.52, z=-0.24)
     bones.Spine.getWorldPosition(_aV1);
@@ -762,7 +826,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { rootRotX: -(Math.PI / 2 - INCLINE_ANGLE), armZ:  0.46, armX: -1.88, foreX: -0.08, legX: -0.22, legZ: 0.14, kneeX: 1.15 },
   },
   "Rozpiętki z hantlami": {
-    prop: "bench_flat_db", anchor: "bench_flat", view: VIEW_BENCH,
+    prop: "bench_flat_db", dbGrip: "neutral", anchor: "bench_flat", view: VIEW_BENCH,
     poseA: { rootRotX: -Math.PI / 2, armZ: -0.82, armX: -0.28, foreX: -0.32, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
     poseB: { rootRotX: -Math.PI / 2, armZ:  0.54, armX: -1.52, foreX: -0.22, legX: 0.26, legZ: 0.14, kneeX: 1.32 },
   },
@@ -773,8 +837,8 @@ export const EXERCISE_3D_CONFIG = {
   },
   "Krzyżowanie linek wyciągu": {
     prop: "cable_crossover", anchor: "feet", view: VIEW_FRONT_34,
-    poseA: { hipRotX: 0.12, armZ: -0.68, armX: -0.18, foreX: -0.28, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.15, rKneeX: 0.12 },
-    poseB: { hipRotX: 0.16, armZ:  0.48, armX: -0.98, foreX: -0.34, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.15, rKneeX: 0.12 },
+    poseA: { hipRotX: 0.18, spineX: 0.05, armZ: -0.78, armX: -0.30, foreX: -0.40, foreZ: 0.14, lLegX: -0.28, rLegX: 0.24, lKneeX: 0.22, rKneeX: 0.14 },
+    poseB: { hipRotX: 0.22, spineX: 0.06, armZ:  0.48, armX: -0.94, foreX: -0.46, foreZ: 0.34, lLegX: -0.28, rLegX: 0.24, lKneeX: 0.22, rKneeX: 0.14 },
   },
 
   // === PLECY (7) ===
@@ -794,7 +858,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { hipRotX: 0.66, spineX: 0.05, headX: -0.38, armZ: 0.46, armX:  0.34, foreX: -1.45, legX: -0.68, kneeX: 0.42 },
   },
   "Wiosłowanie hantlem": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_SIDE_34,
     poseA: { hipRotX: 0.68, spineX: 0.08, headX: -0.38, lArmZ: -0.52, lArmX: -0.68, rArmZ: 0.52, rArmX: -0.68, lForeX: -0.06, rForeX: -0.06, lLegX: -0.76, rLegX: -0.42, lKneeX: 0.45, rKneeX: 0.24 },
     poseB: { hipRotX: 0.68, spineX: 0.05, headX: -0.38, lArmZ: -0.52, lArmX: -0.68, rArmZ: 0.48, rArmX:  0.42, lForeX: -0.06, rForeX: -1.48, lLegX: -0.76, rLegX: -0.42, lKneeX: 0.45, rKneeX: 0.24 },
   },
@@ -809,7 +873,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { hipRotX: -0.06, armZ: 0.50, armX:  0.34, foreX: -1.46, legX: -1.36, kneeX: 0.36 },
   },
   "Szrugsy": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_FRONT_34,
     poseA: { shrugY: 0.0,   armZ: 0.50, armX: -0.02, foreX: -0.05 },
     poseB: { shrugY: 0.058, armZ: 0.52, armX: -0.02, foreX: -0.05 },
   },
@@ -817,8 +881,8 @@ export const EXERCISE_3D_CONFIG = {
   // === NOGI (9) ===
   "Przysiad ze sztangą": {
     prop: "barbell_back", anchor: "feet", view: VIEW_SIDE_34,
-    poseA: { hipRotX: 0.04, armZ: -0.62, armX: 0.28, foreZ:  1.58, foreX: -0.15, legX:  0.0,  kneeX: 0.04, legZ: 0.08 },
-    poseB: { hipRotX: 0.28, spineX: 0.12, headX: -0.26, armZ: -0.62, armX: 0.28, foreZ:  1.58, foreX: -0.15, legX: -1.42, kneeX: 1.48, footX: -0.24, legZ: 0.12 },
+    poseA: { hipRotX: 0.04, armZ: -0.48, armX: 0.26, foreZ:  1.86, foreX: -0.12, legX:  0.0,  kneeX: 0.04, legZ: 0.08 },
+    poseB: { hipRotX: 0.28, spineX: 0.12, headX: -0.26, armZ: -0.48, armX: 0.26, foreZ:  1.86, foreX: -0.12, legX: -1.42, kneeX: 1.48, footX: -0.24, legZ: 0.12 },
   },
   "Przysiad przedni": {
     prop: "barbell_front", anchor: "feet", view: VIEW_SIDE_34,
@@ -826,7 +890,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { hipRotX: 0.14, spineX: 0.06, headX: -0.14, armZ: 0.42, armX: -1.42, foreX: -2.02, legX: -1.44, kneeX: 1.50, footX: -0.24, legZ: 0.12 },
   },
   "Wykroki": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_SIDE_34,
     poseA: { armZ: 0.50, foreX: -0.06, lLegX: -0.26, rLegX: 0.24, lKneeX: 0.16, rKneeX: 0.12 },
     poseB: { armZ: 0.50, foreX: -0.06, lLegX: -1.32, rLegX: 0.44, lKneeX: 1.32, rKneeX: 1.22 },
   },
@@ -851,7 +915,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { rootRotX: Math.PI / 2, armZ: 0.36, armX: -0.45, foreX: -0.55, legX: 0.06, kneeX: 1.66 },
   },
   "Wspięcia na palce": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_SIDE_34,
     poseA: { armZ: 0.50, foreX: -0.05, footX: 0.0,  extraY: 0.0 },
     poseB: { armZ: 0.50, foreX: -0.05, footX: 0.46, extraY: 0.07 },
   },
@@ -873,19 +937,19 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { armZ: -2.42, armX: -0.15, foreZ:  0.10, foreX: -0.06, legX: -1.48, kneeX: 1.48 },
   },
   "Unoszenie hantli bokiem": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_FRONT_34,
     poseA: { armZ:  0.48, armX: -0.04, foreX: -0.14 },
     poseB: { armZ: -0.82, armX: -0.08, foreX: -0.20 },
   },
   "Unoszenie hantli w opadzie": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_SIDE_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_SIDE_34,
     poseA: { hipRotX: 0.84, headX: -0.42, armZ:  0.48, armX: -0.82, foreX: -0.15, legX: -0.84, kneeX: 0.34 },
     poseB: { hipRotX: 0.84, headX: -0.42, armZ: -0.84, armX: -0.46, foreX: -0.24, legX: -0.84, kneeX: 0.34 },
   },
   "Face pull": {
     prop: "cable_facepull", anchor: "feet", view: VIEW_SIDE_34,
-    poseA: { hipRotX: -0.06, armZ:  0.30, armX: -1.42, foreX: -0.12, lLegX: -0.18, rLegX: 0.18, lKneeX: 0.12, rKneeX: 0.10 },
-    poseB: { hipRotX: -0.12, armZ: -0.66, armX: -0.58, foreX: -1.62, lLegX: -0.18, rLegX: 0.18, lKneeX: 0.12, rKneeX: 0.10 },
+    poseA: { hipRotX: -0.04, armZ:  0.36, armX: -1.52, foreX: -0.08, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.18, rKneeX: 0.14 },
+    poseB: { hipRotX: -0.10, armZ: -1.12, armX: -0.14, foreZ:  1.45, foreX: -0.35, lLegX: -0.22, rLegX: 0.22, lKneeX: 0.18, rKneeX: 0.14 },
   },
 
   // === BICEPS & TRICEPS (6) ===
@@ -900,7 +964,7 @@ export const EXERCISE_3D_CONFIG = {
     poseB: { armZ: 0.56, armX: -0.12, foreX: -1.66, foreZ: 0.16 },
   },
   "Uginanie młotkowe": {
-    prop: "dumbbells", anchor: "feet", view: VIEW_FRONT_34,
+    prop: "dumbbells", dbGrip: "neutral", anchor: "feet", view: VIEW_FRONT_34,
     poseA: { armZ: 0.52, armX: -0.04, foreX: -0.15, foreZ: 0.04 },
     poseB: { armZ: 0.56, armX: -0.12, foreX: -1.62, foreZ: 0.08 },
   },
@@ -916,8 +980,8 @@ export const EXERCISE_3D_CONFIG = {
   },
   "Pompki na ławce (triceps)": {
     prop: "bench_triceps", anchor: "bench_triceps", view: VIEW_LOW_SIDE,
-    poseA: { armZ: 0.42, armX: 0.56, foreX: -0.16, legX: -1.24, kneeX: 0.16 },
-    poseB: { armZ: 0.36, armX: 1.12, foreX: -1.42, legX: -1.42, kneeX: 0.28 },
+    poseA: { armZ: 0.42, armX: 0.44, foreX: -0.10, legX: -0.96, kneeX: 0.12, footX: -0.35 },
+    poseB: { armZ: 0.36, armX: 1.08, foreX: -1.36, legX: -1.42, kneeX: 0.22, footX: -0.35 },
   },
 
   // === BRZUCH (4) ===
@@ -1006,20 +1070,20 @@ function attachProps(scene, propType) {
     add(lp.group);
     refs.sled = lp.sled;
   } else if (propType === "cable_crossover") {
-    const c1 = makeCableColumn(0, 2.08); c1.position.x = -0.98;
-    const c2 = makeCableColumn(0, 2.08); c2.position.x =  0.98;
+    const c1 = makeCableColumn(0, 2.08); c1.position.x = -1.04;
+    const c2 = makeCableColumn(0, 2.08); c2.position.x =  1.04;
     const matL = new THREE.LineBasicMaterial({ color: "#475569" });
-    const lGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.98, 1.85, 0), new THREE.Vector3(0.5, 1.2, 0)]);
-    const rGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.98, 1.85, 0), new THREE.Vector3(-0.5, 1.2, 0)]);
+    const lGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.98, 1.82, 0), new THREE.Vector3(0.5, 1.2, 0)]);
+    const rGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.98, 1.82, 0), new THREE.Vector3(-0.5, 1.2, 0)]);
     const lineL = new THREE.Line(lGeo, matL);
     const lineR = new THREE.Line(rGeo, matL);
-    const hL = makeHandleBar(0.14);
-    const hR = makeHandleBar(0.14);
+    const hL = makeDHandle();
+    const hR = makeDHandle();
     add(c1, c2, lineL, lineR, hL, hR);
-    refs.crossL = { line: lineL, anchor: new THREE.Vector3( 0.98, 1.85, 0), handle: hL };
-    refs.crossR = { line: lineR, anchor: new THREE.Vector3(-0.98, 1.85, 0), handle: hR };
+    refs.crossL = { line: lineL, anchor: new THREE.Vector3( 0.98, 1.82, 0), handle: hL };
+    refs.crossR = { line: lineR, anchor: new THREE.Vector3(-0.98, 1.82, 0), handle: hR };
   } else if (propType === "lat_pulldown" || propType === "cable_row" || propType === "cable_pushdown" || propType === "cable_facepull" || propType === "cable_crunch") {
-    const colZ = propType === "cable_facepull" ? 1.18 : (propType === "cable_row" ? 1.08 : (propType === "cable_crunch" ? 0.96 : 0.92));
+    const colZ = propType === "cable_facepull" ? 1.26 : (propType === "cable_row" ? 1.08 : (propType === "cable_crunch" ? 0.96 : 0.92));
     const colH = 2.15;
     add(makeCableColumn(colZ, colH));
     if (propType === "lat_pulldown") {
@@ -1029,18 +1093,25 @@ function attachProps(scene, propType) {
     } else if (propType === "cable_crunch") {
       add(makeFloorMat());
     }
-    const handle = makeHandleBar(propType === "lat_pulldown" ? 0.92 : 0.44);
-    const anchorY = propType === "cable_row" ? 0.48 : (propType === "cable_facepull" ? 1.52 : 2.08);
+    const anchorY = propType === "cable_row" ? 0.48 : (propType === "cable_facepull" ? 1.48 : 2.08);
     const anchorZ = colZ - 0.06;
     const lineGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, anchorY, anchorZ),
       new THREE.Vector3(0, 1.3, 0.2),
     ]);
     const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: "#475569" }));
-    add(handle, line);
-    refs.handle = handle;
     refs.cableLine = line;
     refs.cableAnchor = new THREE.Vector3(0, anchorY, anchorZ);
+
+    if (propType === "cable_facepull" || propType === "cable_pushdown" || propType === "cable_crunch") {
+      const rope = makeVRope();
+      add(rope.group, line);
+      refs.rope = rope;
+    } else {
+      const handle = makeHandleBar(propType === "lat_pulldown" ? 0.94 : 0.42);
+      add(handle, line);
+      refs.handle = handle;
+    }
   }
   return refs;
 }
@@ -1052,20 +1123,25 @@ const _vDir = new THREE.Vector3();
 const _vForeL = new THREE.Vector3();
 const _vForeR = new THREE.Vector3();
 
-function updateProps(refs, bones) {
+const _vKnot = new THREE.Vector3();
+const _vApex = new THREE.Vector3();
+const _qNeutral = new THREE.Quaternion().setFromAxisAngle(AX_Y, Math.PI / 2);
+
+function updateProps(refs, bones, cfg) {
   if (!refs || !bones.LeftHand || !bones.RightHand) return;
-  bones.LeftHand.getWorldPosition(_vL);
-  bones.RightHand.getWorldPosition(_vR);
+  // Exact palm grip centers (NOT wrist joints!)
+  getPalmPos(bones.LeftHand, true, _vL);
+  getPalmPos(bones.RightHand, false, _vR);
   _vMid.copy(_vL).add(_vR).multiplyScalar(0.5);
 
   if (refs.barbell) {
     if (refs.type === "barbell_back") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.04, _vMid.z - 0.075);
+      refs.barbell.position.set(0, _vMid.y - 0.03, _vMid.z - 0.085);
       refs.barbell.quaternion.identity();
     } else if (refs.type === "barbell_front") {
       bones.neck.getWorldPosition(_vMid);
-      refs.barbell.position.set(0, _vMid.y - 0.05, _vMid.z + 0.105);
+      refs.barbell.position.set(0, _vMid.y - 0.04, _vMid.z + 0.11);
       refs.barbell.quaternion.identity();
     } else {
       refs.barbell.position.copy(_vMid);
@@ -1083,34 +1159,60 @@ function updateProps(refs, bones) {
     refs.hipBar.position.set(0, _vMid.y + 0.095, _vMid.z + 0.03);
   }
   if (refs.dbL && refs.dbR) {
-    if (bones.LeftForeArm && bones.RightForeArm) {
-      bones.LeftForeArm.getWorldPosition(_vForeL);
-      bones.RightForeArm.getWorldPosition(_vForeR);
-      _vDir.copy(_vL).sub(_vForeL).normalize();
-      refs.dbL.position.copy(_vL).addScaledVector(_vDir, 0.035);
-      _vDir.copy(_vR).sub(_vForeR).normalize();
-      refs.dbR.position.copy(_vR).addScaledVector(_vDir, 0.035);
+    refs.dbL.position.copy(_vL);
+    refs.dbR.position.copy(_vR);
+    if (cfg && cfg.dbGrip === "neutral") {
+      refs.dbL.quaternion.copy(_qNeutral);
+      refs.dbR.quaternion.copy(_qNeutral);
     } else {
-      refs.dbL.position.copy(_vL);
-      refs.dbR.position.copy(_vR);
+      // Bar/pronated/supinated grip: dumbbell handle aligned horizontally along X
+      refs.dbL.quaternion.identity();
+      refs.dbR.quaternion.identity();
     }
   }
   if (refs.dipLeft && refs.dipRight) {
-    const spread = Math.max(0.24, Math.min(0.38, Math.abs(_vL.x - _vR.x) * 0.5));
+    const spread = Math.max(0.24, Math.min(0.40, Math.abs(_vL.x - _vR.x) * 0.5));
     refs.dipLeft.position.x = spread;
     refs.dipRight.position.x = -spread;
   }
   if (refs.crossL && refs.crossR) {
+    // Orient each D-handle so its grip is in the palm and its D-ring points directly toward its pulley!
     refs.crossL.handle.position.copy(_vL);
-    refs.crossR.handle.position.copy(_vR);
+    _vDir.copy(refs.crossL.anchor).sub(_vL).normalize();
+    refs.crossL.handle.quaternion.setFromUnitVectors(_upY, _vDir);
+    _vApex.copy(_vL).addScaledVector(_vDir, 0.105);
     const pL = refs.crossL.line.geometry.attributes.position;
     pL.setXYZ(0, refs.crossL.anchor.x, refs.crossL.anchor.y, refs.crossL.anchor.z);
-    pL.setXYZ(1, _vL.x, _vL.y, _vL.z);
+    pL.setXYZ(1, _vApex.x, _vApex.y, _vApex.z);
     pL.needsUpdate = true;
+
+    refs.crossR.handle.position.copy(_vR);
+    _vDir.copy(refs.crossR.anchor).sub(_vR).normalize();
+    refs.crossR.handle.quaternion.setFromUnitVectors(_upY, _vDir);
+    _vApex.copy(_vR).addScaledVector(_vDir, 0.105);
     const pR = refs.crossR.line.geometry.attributes.position;
     pR.setXYZ(0, refs.crossR.anchor.x, refs.crossR.anchor.y, refs.crossR.anchor.z);
-    pR.setXYZ(1, _vR.x, _vR.y, _vR.z);
+    pR.setXYZ(1, _vApex.x, _vApex.y, _vApex.z);
     pR.needsUpdate = true;
+  }
+  if (refs.rope && refs.cableAnchor) {
+    // Place V-rope center knot slightly toward the cable pulley from the midpoint of both palms
+    _vDir.copy(refs.cableAnchor).sub(_vMid).normalize();
+    _vKnot.copy(_vMid).addScaledVector(_vDir, refs.type === "cable_facepull" ? 0.28 : 0.16);
+    refs.rope.knot.position.copy(_vKnot);
+    positionCylinderBetween(refs.rope.armL, _vKnot, _vL);
+    positionCylinderBetween(refs.rope.armR, _vKnot, _vR);
+    // Rubber end stoppers sit right at the palm grip
+    refs.rope.stopL.position.copy(_vL);
+    refs.rope.stopL.quaternion.copy(refs.rope.armL.quaternion);
+    refs.rope.stopR.position.copy(_vR);
+    refs.rope.stopR.quaternion.copy(refs.rope.armR.quaternion);
+    if (refs.cableLine) {
+      const pos = refs.cableLine.geometry.attributes.position;
+      pos.setXYZ(0, refs.cableAnchor.x, refs.cableAnchor.y, refs.cableAnchor.z);
+      pos.setXYZ(1, _vKnot.x, _vKnot.y, _vKnot.z);
+      pos.needsUpdate = true;
+    }
   }
   if (refs.handle) {
     refs.handle.position.copy(_vMid);
@@ -1143,7 +1245,7 @@ function computeExerciseBounds(bones, bindSnap, cfg, model, propRefs) {
 
   for (const sampleT of [0, 0.5, 1]) {
     applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, sampleT, model, cfg.anchor || "feet");
-    updateProps(propRefs, bones);
+    updateProps(propRefs, bones, cfg);
     for (const [bName, b] of Object.entries(bones)) {
       b.getWorldPosition(v);
       const bPad = bName === "head_end" ? 0.10 : 0.13;
@@ -1464,8 +1566,20 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
     setPoseT(tVal) {
       playing = false;
       applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, tVal, model, cfg.anchor || "feet");
-      updateProps(propRefs, bones);
+      updateProps(propRefs, bones, cfg);
       uniforms.uPulse.value = 0.82 + 0.42 * tVal;
+      controls.update();
+      renderer.render(scene, camera);
+    },
+    zoomToHands(dist = 1.15) {
+      const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+      getPalmPos(bones.LeftHand, true, pL);
+      getPalmPos(bones.RightHand, false, pR);
+      const mid = pL.add(pR).multiplyScalar(0.5);
+      const dir = fitted.pos.clone().sub(target).normalize();
+      camera.position.copy(mid).addScaledVector(dir, dist);
+      controls.target.copy(mid);
+      camera.lookAt(mid);
       controls.update();
       renderer.render(scene, camera);
     },
@@ -1485,7 +1599,7 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
       elapsed += dt * speed;
       const ph = calcPhase(elapsed);
       applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, ph.t, model, cfg.anchor || "feet");
-      updateProps(propRefs, bones);
+      updateProps(propRefs, bones, cfg);
       uniforms.uPulse.value = 0.82 + 0.42 * ph.t;
       if (opts.onPhase && ph.phaseKey !== lastPhaseKey) {
         lastPhaseKey = ph.phaseKey;
@@ -1499,7 +1613,7 @@ export async function mountExercise3D(container, exerciseName, musclesList = [],
 
   // Render frame 0 immediately so canvas is never blank
   applyInterpolatedPose(bones, bindSnap, cfg.poseA, cfg.poseB, 0.5, model, cfg.anchor || "feet");
-  updateProps(propRefs, bones);
+  updateProps(propRefs, bones, cfg);
   renderer.render(scene, camera);
 
   session.rafId = requestAnimationFrame(tick);
