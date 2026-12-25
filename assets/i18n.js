@@ -211,6 +211,8 @@
     'Czworoboczny (kaptury)': 'Trapezius (Traps)',
     'Sztanga': 'Barbell',
     'Hantle': 'Dumbbells',
+    'Sztanga i ławka': 'Barbell & bench',
+    'Ławka (płaska / regulowana)': 'Bench (flat / adjustable)',
     'Wyciąg / Maszyny': 'Cable / Machines',
     'Drążek / Poręcze': 'Pull-up / Dip Bars',
     'Masa ciała': 'Bodyweight',

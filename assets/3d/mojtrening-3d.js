@@ -173,9 +173,10 @@ function applyMorphsToMeshes(morphMeshes, weights, lerpFactor = 1) {
 }
 
 function colorForRecoveryPct(pct) {
-  if (pct >= 90) return { color: 0x22c55e, emissive: 0x14532d, intensity: 0.28 };
-  if (pct >= 50) return { color: 0xf59e0b, emissive: 0x78350f, intensity: 0.26 };
-  return { color: 0xef4444, emissive: 0x7f1d1d, intensity: 0.36 };
+  // v18: rested muscles keep the natural écorché look (white tint = untouched fibers & tendons)
+  if (pct >= 90) return { color: 0xffffff, emissive: 0x000000, intensity: 0.0 };
+  if (pct >= 50) return { color: 0xf87171, emissive: 0x7f1d1d, intensity: 0.14 };
+  return { color: 0xdc2626, emissive: 0x991b1b, intensity: 0.40 };
 }
 
 function cloneSceneWithUniqueMaterials(srcScene) {

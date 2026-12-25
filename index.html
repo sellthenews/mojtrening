@@ -223,8 +223,10 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 
 /* Plans & Mini Anatomical Body Preview */
 .plan-card{display:flex;gap:12px;align-items:stretch}
-.plan-mini{width:84px;min-width:84px;border-radius:14px;background:linear-gradient(180deg,#F8FAFC 0%,#E2E8F0 100%);border:1px solid #CBD5E1;display:flex;align-items:center;justify-content:center;padding:4px}
+.plan-mini{width:92px;min-width:92px;border-radius:14px;background:rgba(15,23,42,0.55);border:1px solid rgba(20,184,166,0.18);display:flex;align-items:center;justify-content:center;padding:7px 5px;overflow:hidden}
 .plan-mini svg{width:100%;height:auto;display:block}
+.plan-mini img.plan-3d-thumb{width:100%;height:100%;max-height:150px;object-fit:contain;object-position:center;display:block;background:transparent}
+html[data-theme="jasny"] .plan-mini{background:#F1F5F9;border-color:rgba(13,148,136,0.22)}
 .plan-body{flex:1;min-width:0}
 
 /* Recovery Tab (2D Muscular Atlas — SW & Jasny) */
@@ -1753,13 +1755,13 @@ function renderBodyMapSvg(mode, dataMap, selectedId) {
       '<stop offset="0%" stop-color="#334155"/><stop offset="65%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>' +
     '</linearGradient>' +
     '<linearGradient id="pRecHi' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
-      '<stop offset="0%" stop-color="#34D399"/><stop offset="42%" stop-color="#10B981"/><stop offset="86%" stop-color="#059669"/><stop offset="100%" stop-color="#047857"/>' +
+      '<stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/>' +
     '</linearGradient>' +
     '<linearGradient id="pRecMid' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
-      '<stop offset="0%" stop-color="#FCD34D"/><stop offset="42%" stop-color="#F59E0B"/><stop offset="86%" stop-color="#D97706"/><stop offset="100%" stop-color="#B45309"/>' +
+      '<stop offset="0%" stop-color="#FDBA74"/><stop offset="42%" stop-color="#FB923C"/><stop offset="86%" stop-color="#F87171"/><stop offset="100%" stop-color="#EF4444"/>' +
     '</linearGradient>' +
     '<linearGradient id="pRecLow' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
-      '<stop offset="0%" stop-color="#FB7185"/><stop offset="38%" stop-color="#EF4444"/><stop offset="84%" stop-color="#DC2626"/><stop offset="100%" stop-color="#B91C1C"/>' +
+      '<stop offset="0%" stop-color="#EF4444"/><stop offset="45%" stop-color="#DC2626"/><stop offset="100%" stop-color="#B91C1C"/>' +
     '</linearGradient>' +
     '<linearGradient id="pRecBase' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95">' +
       '<stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/>' +
@@ -1973,6 +1975,31 @@ function renderBodyMapSvg(mode, dataMap, selectedId) {
   '</svg>';
 }
 
+
+/* v18: miniatury 3D naszego avatara écorché na kartach planów */
+const PLAN_THUMB_BY_ID = { fbw: 'plan-fbw', ul: 'plan-upper-lower', ppl: 'plan-ppl', home: 'plan-home' };
+function planThumbForDayName(name) {
+  const n = String(name || '').toLowerCase();
+  if (n.startsWith('góra') || n.startsWith('gora')) return 'plan-upper';
+  if (n.startsWith('dół') || n.startsWith('dol')) return 'plan-lower';
+  if (n.startsWith('push')) return 'plan-push';
+  if (n.startsWith('pull')) return 'plan-pull';
+  if (n.startsWith('legs')) return 'plan-legs';
+  if (n.startsWith('dom')) return 'plan-home';
+  return 'plan-fbw';
+}
+function planThumbForMuscles(mSet) {
+  const has = g => !!(mSet && mSet.has && mSet.has(g));
+  const upper = ['klatka', 'plecy', 'barki', 'biceps', 'triceps'].some(has);
+  const lower = ['czworoglowe', 'dwuglowe', 'lydki'].some(has);
+  if (upper && !lower) return 'plan-upper';
+  if (lower && !upper) return 'plan-lower';
+  return 'plan-fbw';
+}
+function planThumbHtml(key, label) {
+  return '<img class="plan-3d-thumb" src="./assets/3d-thumbs/' + key + '.webp" alt="' + esc(label || 'Model 3D mięśni') + '" width="440" height="520" loading="lazy" decoding="async">';
+}
+
 function planMuscleSet(exNames) {
   const s = new Set();
   (exNames || []).forEach(n => {
@@ -2085,13 +2112,14 @@ const GOALS = ['Budować mięśnie', 'Redukcja', 'Siła', 'Kondycja'];
 const USER_EQUIPMENT_OPTS = [
   { id: 'full_gym', icon: '🏋️', label: 'Pełna siłownia', preset: true },
   { id: 'hantle', icon: '💪', label: 'Hantle' },
-  { id: 'sztanga', icon: '🔩', label: 'Sztanga i ławka' },
+  { id: 'sztanga', icon: '🔩', label: 'Sztanga' },
+  { id: 'lawka', icon: '🛋️', label: 'Ławka (płaska / regulowana)' },
   { id: 'maszyny', icon: '⚙️', label: 'Maszyny i wyciągi' },
   { id: 'drazek', icon: '🤸', label: 'Drążek i poręcze' },
   { id: 'gumy', icon: '🪢', label: 'Gumy oporowe' },
   { id: 'masa_ciala', icon: '🧍', label: 'Masa ciała (bez sprzętu)' }
 ];
-const ALL_EQ_IDS = ['hantle', 'sztanga', 'maszyny', 'drazek', 'gumy', 'masa_ciala'];
+const ALL_EQ_IDS = ['hantle', 'sztanga', 'lawka', 'maszyny', 'drazek', 'gumy', 'masa_ciala'];
 
 const GOAL_OPTS = [
   { id: 'masa', label: 'Masa mięśniowa', profileVal: 'Budować mięśnie', minR: 8, maxR: 12, sets: 3, repTxt: '8–12' },
@@ -2102,18 +2130,18 @@ const GOAL_OPTS = [
 
 const EX_EQ_TAGS = {
   // Klatka
-  'Wyciskanie sztangi na ławce płaskiej': ['sztanga'],
-  'Wyciskanie sztangi na ławce skośnej': ['sztanga'],
-  'Wyciskanie hantli na ławce płaskiej': ['hantle'],
-  'Wyciskanie hantli na ławce skośnej': ['hantle'],
-  'Rozpiętki z hantlami': ['hantle'],
+  'Wyciskanie sztangi na ławce płaskiej': ['sztanga+lawka'],
+  'Wyciskanie sztangi na ławce skośnej': ['sztanga+lawka'],
+  'Wyciskanie hantli na ławce płaskiej': ['hantle+lawka'],
+  'Wyciskanie hantli na ławce skośnej': ['hantle+lawka'],
+  'Rozpiętki z hantlami': ['hantle+lawka'],
   'Pompki na poręczach': ['drazek'],
   'Krzyżowanie linek wyciągu': ['maszyny', 'gumy'],
   // Plecy
   'Martwy ciąg': ['sztanga'],
   'Podciąganie na drążku': ['drazek'],
   'Wiosłowanie sztangą': ['sztanga'],
-  'Wiosłowanie hantlem': ['hantle'],
+  'Wiosłowanie hantlem': ['hantle+lawka'],
   'Ściąganie drążka wyciągu górnego': ['maszyny', 'gumy'],
   'Przyciąganie linki wyciągu dolnego': ['maszyny', 'gumy'],
   'Szrugsy': ['sztanga', 'hantle'],
@@ -2129,7 +2157,7 @@ const EX_EQ_TAGS = {
   'Hip thrust': ['sztanga'],
   // Barki
   'Wyciskanie żołnierskie': ['sztanga'],
-  'Wyciskanie hantli siedząc': ['hantle'],
+  'Wyciskanie hantli siedząc': ['hantle+lawka'],
   'Unoszenie hantli bokiem': ['hantle', 'gumy'],
   'Unoszenie hantli w opadzie': ['hantle', 'gumy'],
   'Face pull': ['maszyny', 'gumy'],
@@ -2139,7 +2167,7 @@ const EX_EQ_TAGS = {
   'Uginanie młotkowe': ['hantle'],
   'Prostowanie ramion na wyciągu': ['maszyny', 'gumy'],
   'Wyciskanie francuskie': ['sztanga'],
-  'Pompki na ławce (triceps)': ['masa_ciala'],
+  'Pompki na ławce (triceps)': ['masa_ciala+lawka'],
   // Brzuch
   'Plank': ['masa_ciala'],
   'Brzuszki': ['masa_ciala'],
@@ -2162,9 +2190,29 @@ const BW_EX = new Set([
   'Podciąganie na drążku', 'Pompki na poręczach', 'Unoszenie nóg w zwisie'
 ]);
 
+/* v18: dawna opcja „Sztanga i ławka” (id „sztanga”) obejmowała też ławkę — jednorazowa migracja zapisanych ustawień */
+const EQ_ID_ALIASES = { barbell: 'sztanga', bench: 'lawka', dumbbells: 'hantle' };
+function migrateEquipmentBenchSplit(obj) {
+  if (!obj || typeof obj !== 'object' || obj.eqBenchSplitV18) return false;
+  if (Array.isArray(obj.equipment)) {
+    const eq = [];
+    obj.equipment.forEach(id => { const n = EQ_ID_ALIASES[id] || id; if (!eq.includes(n)) eq.push(n); });
+    if (eq.includes('sztanga') && !eq.includes('lawka')) eq.push('lawka');
+    obj.equipment = eq;
+  }
+  obj.eqBenchSplitV18 = true;
+  return true;
+}
+function migrateAllEquipmentBenchSplit() {
+  let changed = migrateEquipmentBenchSplit(db);
+  (Array.isArray(db.profiles) ? db.profiles : []).forEach(p => { if (p && p.data && migrateEquipmentBenchSplit(p.data)) changed = true; });
+  return changed;
+}
 function getUserEquipment() {
+  if (!db.eqBenchSplitV18) migrateEquipmentBenchSplit(db);
   if (Array.isArray(db.equipment) && db.equipment.length) {
-    return db.equipment.filter(id => ALL_EQ_IDS.includes(id));
+    const eq = db.equipment.map(id => EQ_ID_ALIASES[id] || id).filter(id => ALL_EQ_IDS.includes(id));
+    if (eq.length) return eq;
   }
   return [...ALL_EQ_IDS];
 }
@@ -2198,7 +2246,8 @@ function matchesUserEquipment(name, eqArr) {
   const userEq = eqArr || getUserEquipment();
   const tags = eqTagsOf(name);
   if (!tags.length) return true;
-  return tags.some(t => userEq.includes(t));
+  // Każdy tag to alternatywa; tag „a+b” wymaga obu elementów (np. sztanga + ławka)
+  return tags.some(t => String(t).split('+').every(x => userEq.includes(x)));
 }
 function getGoalObj() {
   const prof = activeProfile();
@@ -2595,6 +2644,7 @@ function workingSnapshot() {
     equipment: Array.isArray(db.equipment) ? db.equipment : null,
     trainingGoal: db.trainingGoal || 'Masa mięśniowa',
     setupDone: !!db.setupDone,
+    eqBenchSplitV18: !!db.eqBenchSplitV18,
     deloadSnoozedUntil: db.deloadSnoozedUntil || 0
   };
 }
@@ -2613,7 +2663,12 @@ function applySnapshot(snap) {
   if (s.measReminders && typeof s.measReminders === 'object') {
     db.measReminders = Object.assign({ weightDays: 7, fullDays: 30, snoozedUntil: 0 }, s.measReminders);
   }
-  if (Array.isArray(s.equipment)) db.equipment = s.equipment.filter(id => ALL_EQ_IDS.includes(id));
+  if (Array.isArray(s.equipment)) {
+    db.equipment = s.equipment.slice();
+    db.eqBenchSplitV18 = !!s.eqBenchSplitV18;
+    migrateEquipmentBenchSplit(db);
+    db.equipment = db.equipment.map(id => EQ_ID_ALIASES[id] || id).filter(id => ALL_EQ_IDS.includes(id));
+  }
   if (typeof s.trainingGoal === 'string' && s.trainingGoal) db.trainingGoal = s.trainingGoal;
   if (typeof s.setupDone === 'boolean') db.setupDone = s.setupDone;
   if (typeof s.deloadSnoozedUntil === 'number') db.deloadSnoozedUntil = s.deloadSnoozedUntil;
@@ -2685,6 +2740,7 @@ function save() {
   });
 })();
 
+if (migrateAllEquipmentBenchSplit()) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 if (isLimitedEquipment()) exOnlyMyEq = true;
 const THEME_KEY = 'mojtrening_theme';
 const LANG_KEY = 'mojtrening_lang';
@@ -3746,7 +3802,7 @@ function viewTreningStart() {
     '<div class="card hero">' +
       '<div class="row between" style="margin-bottom:8px"><span class="badge">✨ Następny trening</span><span class="badge ' + recBadgeClass(avgRec) + '">Regeneracja ' + avgRec + '%</span></div>' +
       '<div class="plan-card">' +
-        '<div class="plan-mini">' + renderBodyMapSvg('plan', nextMuscles) + '</div>' +
+        '<div class="plan-mini">' + planThumbHtml(planThumbForDayName(next.day.name), next.day.name) + '</div>' +
         '<div class="plan-body">' +
           '<b style="font-size:16px;display:block">' + esc(next.day.name) + '</b>' +
           '<div class="mut xs-txt" style="margin:2px 0 6px">' + esc(next.plan.title) + ' · ' + next.day.ex.length + ' ćw. · ' + esc(next.plan.time) + '</div>' +
@@ -3923,7 +3979,7 @@ function viewZestawy() {
       '<span class="badge green">' + esc(gen.goal.label) + ' · ' + esc(gen.goal.repTxt) + ' powt.</span>' +
     '</div>' +
     '<div class="plan-card" style="margin-bottom:10px">' +
-      '<div class="plan-mini">' + renderBodyMapSvg('plan', genMSet) + '</div>' +
+      '<div class="plan-mini">' + planThumbHtml(gen.splitName === 'Góra / Dół' ? 'plan-upper-lower' : 'plan-fbw', gen.splitName) + '</div>' +
       '<div class="plan-body">' +
         '<b style="font-size:15.5px;display:block">' + esc(gen.splitName) + ' · ' + esc(gen.freq) + '</b>' +
         '<div class="xs-txt mut" style="margin-top:3px">100% ćwiczeń dopasowanych do: ' + esc(gen.eqSummary) + ' · ' + esc(gen.time) + '</div>' +
@@ -3954,7 +4010,7 @@ function viewZestawy() {
       : '<span class="badge orange">Wymaga innego sprzętu</span>';
     h += '<div class="card">' +
       '<div class="plan-card" style="margin-bottom:10px">' +
-        '<div class="plan-mini">' + renderBodyMapSvg('plan', mSet) + '</div>' +
+        '<div class="plan-mini">' + planThumbHtml(PLAN_THUMB_BY_ID[p.id] || planThumbForMuscles(mSet), p.title) + '</div>' +
         '<div class="plan-body">' +
           '<div class="row wrap" style="gap:5px;margin-bottom:4px"><span class="badge">' + esc(p.level) + '</span>' + eqBadge + '</div>' +
           '<div class="xs-txt mut" style="margin-bottom:2px">' + esc(p.freq) + ' · ' + esc(p.time) + '</div>' +
@@ -3981,7 +4037,7 @@ function viewZestawy() {
       const mSet = planMuscleSet(pl.exercises || []);
       const schTxt = pl.schedule ? formatRoutineSchedule(pl.schedule) : '';
       h += '<div class="card"><div class="plan-card">' +
-        '<div class="plan-mini">' + renderBodyMapSvg('plan', mSet) + '</div>' +
+        '<div class="plan-mini">' + planThumbHtml(planThumbForMuscles(mSet), pl.name) + '</div>' +
         '<div class="plan-body">' +
           '<div class="row between" style="gap:6px"><b>' + esc(pl.name) + '</b></div>' +
           (schTxt ? '<div style="margin:4px 0 3px"><span class="rt-sched-tag">📅 ' + esc(schTxt) + '</span></div>' : '') +
@@ -4054,9 +4110,9 @@ function viewRegeneracja() {
         ? '<div class="rec-sel-pill"><i class="rec-dot" style="margin:0;background:' + recColor(rec[selObj.id].pct) + '"></i><span>' + esc(selObj.label) + '</span><span style="color:' + recColor(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '%</span><button type="button" class="rec-sel-clear" data-rec-clear="1" aria-label="Wyczyść">✕</button></div>'
         : '<div class="rec-sel-pill hint">Dotknij partię mięśniową, aby sprawdzić szczegóły</div>') +
       '<div class="rec-legend">' +
-        '<span><i class="rec-dot" style="background:#EF4444"></i>&lt;50% Zmęczone</span>' +
-        '<span><i class="rec-dot" style="background:#F59E0B"></i>50–89% Regeneracja</span>' +
-        '<span><i class="rec-dot" style="background:#10B981"></i>90–100% Gotowe</span>' +
+        '<span><i class="rec-dot" style="background:#DC2626"></i>&lt;50% Zmęczone</span>' +
+        '<span><i class="rec-dot" style="background:#FB923C"></i>50–89% Regeneracja</span>' +
+        '<span><i class="rec-dot" style="background:#94A3B8;box-shadow:0 0 0 1px rgba(148,163,184,0.55)"></i>90–100% Gotowe</span>' +
       '</div>' +
     '</div>' +
     (selObj ? '<div class="card" style="border-color:var(--acc)"><div class="row between"><b>' + esc(selObj.label) + '</b><span class="badge ' + recBadgeClass(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '% · ' + recStatusPl(rec[selObj.id].pct) + '</span></div>' +
