@@ -1,5 +1,5 @@
-/* MójTrening (v13-routines-idb) — Service Worker (offline + GitHub Pages subpath + 3D cache) */
-const CACHE = 'mojtrening-v13';
+/* MójTrening (v14-cloud-auth) — Service Worker (offline + GitHub Pages subpath + 3D cache) */
+const CACHE = 'mojtrening-v14';
 const PRECACHE = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './assets/i18n.js',
+  './assets/supabase.min.js',
   './assets/3d/mojtrening-3d.js',
   './assets/3d/three-bundle.js',
   './assets/3d/man-base-character-web.glb',

@@ -367,6 +367,32 @@ html[data-theme="sw"] .muscles{background:#111827;border-top-color:#263244;color
 }
 
 html[data-theme="jasny"] .btn.ok{background:#15803D;border-color:#15803D;color:#FFFFFF}
+
+/* Konto w chmurze (Supabase) */
+.hdr-pill .cl-em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64px;display:inline-block}
+.cl-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;background:#10B981}
+.cl-dot.ing{background:#F59E0B}
+.cl-dot.err{background:#EF4444}
+.cloud-card{border-color:var(--acc)}
+.cloud-email{word-break:break-all}
+.cloud-status{font-size:12.5px;font-weight:700}
+.cloud-status.ok{color:#10B981}
+.cloud-status.ing{color:#F59E0B}
+.cloud-status.err{color:#EF4444}
+.cloud-sep{border-top:1px dashed var(--line2);padding-top:8px;line-height:1.45}
+.cloud-modes{display:flex;gap:3px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:3px;margin-bottom:12px}
+.cloud-modes button{flex:1;background:none;border:0;color:var(--mut);font-size:12.5px;font-weight:800;padding:8px 4px;border-radius:9px;min-height:36px;white-space:nowrap}
+.cloud-modes button.on{background:var(--acc);color:#fff}
+.cloud-pass{position:relative}
+.cloud-pass input{width:100%;padding-right:44px}
+.cloud-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:17px;padding:4px 6px;cursor:pointer;line-height:1}
+.cloud-msg{margin-top:10px;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.45;font-weight:600}
+.cloud-msg.err{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.45);color:#F87171}
+.cloud-msg.ok{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.45);color:#34D399}
+html[data-theme="jasny"] .cloud-msg.err{color:#B91C1C}
+html[data-theme="jasny"] .cloud-msg.ok{color:#047857}
+@media (max-width:420px){
+}
 </style>
 </head>
 <body>
@@ -418,6 +444,7 @@ html[data-theme="jasny"] .btn.ok{background:#15803D;border-color:#15803D;color:#
 <div id="restHost"></div>
 <div id="finishHost"></div>
 <script src="./assets/i18n.js"></script>
+<script src="./assets/supabase.min.js"></script>
 <script>
 const DEMO_W=360, DEMO_H=250, FLOOR_Y=220;
 const d2r=d=>d*Math.PI/180;
@@ -2071,6 +2098,7 @@ function save() {
   if (p) p.data = JSON.parse(JSON.stringify(workingSnapshot()));
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
   idbSaveDb(db);
+  if (typeof cloudTouch === 'function') cloudTouch();
 }
 // Auto-restore from IndexedDB if localStorage was wiped
 (function tryRestoreIdb() {
@@ -2967,7 +2995,10 @@ function viewTreningStart() {
         '<div class="row between" style="gap:10px;align-items:center">' +
           '<div style="min-width:0"><b style="display:block;font-size:15px">' + esc(pl.name) + '</b>' +
           '<div class="xs-txt mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (pl.exercises || []).length + ' ćw.: ' + (pl.exercises || []).slice(0, 3).map(esc).join(', ') + ((pl.exercises || []).length > 3 ? '…' : '') + '</div></div>' +
-          '<button class="btn xs pri" style="flex-shrink:0" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+          '<div class="row" style="gap:6px;flex-shrink:0">' +
+            '<button class="btn xs pri" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+            '<button class="btn xs" data-editroutine="' + esc(pl.id) + '">✏️ Edytuj</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     })() +
@@ -3394,7 +3425,7 @@ function viewKontoWesprzyj() {
 }
 
 function viewKonto() {
-  return '<div class="subtabs">' +
+  return cloudCardHtml() + '<div class="subtabs">' +
       '<button data-ksub="profil" class="' + (kontoSub === 'profil' ? 'on' : '') + '">Profil</button>' +
       '<button data-ksub="historia" class="' + (kontoSub === 'historia' ? 'on' : '') + '">Historia</button>' +
       '<button data-ksub="ustawienia" class="' + (kontoSub === 'ustawienia' ? 'on' : '') + '">Ustawienia</button>' +
@@ -3654,9 +3685,16 @@ function updateHeader() {
   const prof = activeProfile();
   const pill = document.getElementById('hdrProfile');
   if (pill) {
-    pill.innerHTML = prof
-      ? '<span class="av">' + esc(prof.name.charAt(0).toUpperCase()) + '</span><span>' + esc(prof.name) + '</span>'
-      : '<span>👤 Zaloguj</span>';
+    if (typeof cloudUser !== 'undefined' && cloudUser) {
+      const em = cloudUser.email || '';
+      pill.innerHTML = '<span class="cl-dot ' + cloudStatusClass() + '"></span><span class="cl-em">☁️ ' + esc(em.split('@')[0] || em) + '</span>';
+      pill.title = 'Konto w chmurze: ' + em + ' · ' + cloudStatusText();
+    } else {
+      pill.title = '';
+      pill.innerHTML = prof
+        ? '<span class="av">' + esc(prof.name.charAt(0).toUpperCase()) + '</span><span>' + esc(prof.name) + '</span>'
+        : '<span>👤 Zaloguj</span>';
+    }
   }
 }
 
@@ -3704,7 +3742,10 @@ document.addEventListener('click', e => {
   const nb = t.closest('nav button[data-tab]');
   if (nb) { tab = nb.dataset.tab; render(); window.scrollTo(0, 0); return; }
   // Klik w header profil
-  if (t.closest('#hdrProfile')) { tab = 'konto'; kontoSub = 'profil'; render(); window.scrollTo(0, 0); return; }
+  if (t.closest('#hdrProfile')) {
+    if (cloudUser || !activeProfile()) { openCloudModal('signin'); return; }
+    tab = 'konto'; kontoSub = 'profil'; render(); window.scrollTo(0, 0); return;
+  }
   // Subtabs w Konto
   const ks = t.closest('[data-ksub]');
   if (ks) { kontoSub = ks.dataset.ksub; render(); return; }
@@ -4110,9 +4151,371 @@ window.addEventListener('mt3d-ready', () => {
   if (tab === 'regeneracja' && !rec3DSession) mountRecovery3DIfReady();
   else if (tab === 'trening' && db.active) mountInline3DIfReady();
 });
+
+/* ===== Konto w chmurze (Supabase) + automatyczna synchronizacja ===== */
+const CLOUD_URL = 'https://rsqypbqjvhdxljoqvpqa.supabase.co';
+const CLOUD_KEY = 'sb_publishable_BZ0M_jvniZLoHGrug4mFGw_6hKS8lxK';
+const CLOUD_REDIRECT = 'https://sellthenews.github.io/mojtrening/';
+const CLOUD_TS_KEY = 'mojtrening_cloud_ts';
+const CLOUD_DIRTY_KEY = 'mojtrening_cloud_dirty';
+const CLOUD_OWNER_KEY = 'mojtrening_cloud_owner';
+let sbClient = null;
+let cloudUser = null;
+let cloudStatus = 'idle'; // idle | syncing | ok | error
+let cloudSyncedAt = 0;
+let cloudTimer = null;
+let cloudBusy = false;
+let cloudApplying = false;
+let cloudMode = 'signin';
+let cloudMsg = null; // { text, kind }
+let cloudModalOpen = false;
+
+function cloudInit() {
+  try {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      sbClient = window.supabase.createClient(CLOUD_URL, CLOUD_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      window.MT_CLOUD = { client: sbClient, syncNow: () => cloudSyncNow(true), state: () => ({ user: cloudUser && cloudUser.email, status: cloudStatus }) };
+    }
+  } catch (e) { sbClient = null; }
+  if (!sbClient) return;
+  sbClient.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => cloudHandleSession(session, event), 0);
+  });
+  sbClient.auth.getSession().then(r => cloudHandleSession(r && r.data ? r.data.session : null, 'INITIAL')).catch(() => {});
+  window.addEventListener('online', () => { if (cloudUser) cloudSyncNow(false); });
+}
+function cloudHandleSession(session, event) {
+  const u = session && session.user ? session.user : null;
+  if (event === 'TOKEN_REFRESHED' && u && cloudUser && u.id === cloudUser.id) return;
+  if (!u) {
+    if (cloudUser || event === 'SIGNED_OUT') { cloudUser = null; cloudStatus = 'idle'; cloudRefreshUi(); }
+    return;
+  }
+  const same = cloudUser && cloudUser.id === u.id;
+  cloudUser = u;
+  if (cloudModalOpen && (event === 'SIGNED_IN' || event === 'INITIAL')) { cloudModalOpen = false; closeModal(); }
+  cloudRefreshUi();
+  if (!same) cloudPull();
+}
+function cloudLocalTs() { try { return +localStorage.getItem(CLOUD_TS_KEY) || 0; } catch (e) { return 0; } }
+function cloudIsDirty() { try { return localStorage.getItem(CLOUD_DIRTY_KEY) === '1'; } catch (e) { return false; } }
+function cloudSetDirty(v) { try { localStorage.setItem(CLOUD_DIRTY_KEY, v ? '1' : '0'); } catch (e) {} }
+function cloudTouch() {
+  if (cloudApplying) return;
+  try { localStorage.setItem(CLOUD_TS_KEY, String(Date.now())); } catch (e) {}
+  cloudSetDirty(true);
+  cloudScheduleSync();
+}
+function cloudScheduleSync() {
+  if (!cloudUser || !sbClient || cloudApplying) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => cloudPush(), 700);
+}
+function cloudPayloadFromDb(d) {
+  const copy = JSON.parse(JSON.stringify(d || {}));
+  delete copy.version; delete copy.exportedAt;
+  return copy;
+}
+function cloudBuildPayload() {
+  const p = activeProfile();
+  if (p) p.data = JSON.parse(JSON.stringify(workingSnapshot()));
+  return {
+    app: 'mojtrening', v: 14,
+    db: cloudPayloadFromDb(db),
+    theme: settings().theme === 'jasny' ? 'jasny' : 'sw',
+    lang: getLang(),
+    clientUpdatedAt: new Date(cloudLocalTs() || Date.now()).toISOString()
+  };
+}
+function cloudScoreDb(d) {
+  if (!d || typeof d !== 'object') return 0;
+  let n = 0;
+  const add = s => { if (!s || typeof s !== 'object') return; n += (s.workouts || []).length + (s.plans || []).length + (s.measurements || []).length + (s.custom || []).length; };
+  n += (d.profiles || []).length * 2;
+  (d.profiles || []).forEach(p => add(p.data));
+  add(d);
+  return n;
+}
+function cloudPayloadDb(pl) {
+  if (!pl || typeof pl !== 'object') return null;
+  if (pl.db && typeof pl.db === 'object') return pl.db;
+  if (Array.isArray(pl.workouts) || Array.isArray(pl.profiles)) return pl;
+  return null;
+}
+function cloudApplyPayload(pl) {
+  const d = cloudPayloadDb(pl);
+  if (!d) return;
+  cloudApplying = true;
+  try {
+    db = Object.assign({
+      workouts: [], active: null, custom: [], customEq: {}, plans: [],
+      settings: { rest: 60, mute: false, autoRest: true },
+      reminders: { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
+      starterProg: {}, measurements: [], profiles: [], activeProfileId: null, loggedOut: false
+    }, JSON.parse(JSON.stringify(d)));
+    if (!Array.isArray(db.profiles)) db.profiles = [];
+    if (!db.loggedOut && (!db.activeProfileId || !db.profiles.find(p => p.id === db.activeProfileId)) && db.profiles.length > 0) db.activeProfileId = db.profiles[0].id;
+    const ap = activeProfile();
+    if (ap && ap.data) applySnapshot(ap.data);
+    if (pl.theme === 'jasny' || pl.theme === 'sw') settings().theme = pl.theme;
+    if (pl.lang === 'pl' || pl.lang === 'en') settings().lang = pl.lang;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+    idbSaveDb(db);
+    const ts = Date.parse(pl.clientUpdatedAt || '') || Date.now();
+    try { localStorage.setItem(CLOUD_TS_KEY, String(ts)); localStorage.setItem(THEME_KEY, settings().theme); localStorage.setItem(LANG_KEY, getLang()); } catch (e) {}
+    applyTheme(settings().theme, false);
+    applyLang(getLang(), false);
+  } finally { cloudApplying = false; }
+  render();
+}
+async function cloudLocalReady() {
+  // Poczekaj na ewentualne odtworzenie z IndexedDB (gdy localStorage pusty)
+  const has = cloudScoreDb(db) > 0;
+  if (has) return;
+  try {
+    const saved = await idbLoadDb();
+    if (saved && cloudScoreDb(saved) > 0 && cloudScoreDb(db) === 0) {
+      db = Object.assign(db, saved);
+      if (!db.loggedOut && !db.activeProfileId && db.profiles.length > 0) db.activeProfileId = db.profiles[0].id;
+      const ap = activeProfile();
+      if (ap && ap.data) applySnapshot(ap.data);
+    }
+  } catch (e) {}
+}
+async function cloudPull() {
+  if (!cloudUser || !sbClient || cloudBusy) return;
+  cloudBusy = true;
+  cloudStatus = 'syncing'; cloudRefreshUi();
+  try {
+    await cloudLocalReady();
+    const uid_ = cloudUser.id;
+    const { data, error } = await sbClient.from('user_app_data').select('payload, updated_at').eq('user_id', uid_).maybeSingle();
+    if (error) throw error;
+    let owner = ''; try { owner = localStorage.getItem(CLOUD_OWNER_KEY) || ''; } catch (e) {}
+    const cloudDb = data ? cloudPayloadDb(data.payload) : null;
+    const cloudScore = cloudScoreDb(cloudDb);
+    const localScore = cloudScoreDb(db);
+    const cloudTs = data && data.payload ? (Date.parse(data.payload.clientUpdatedAt || '') || Date.parse(data.updated_at || '') || 0) : 0;
+    const localTs = cloudLocalTs();
+    let action = 'none';
+    if (cloudScore > 0) {
+      if (localScore === 0) action = 'download';
+      else if (owner && owner !== uid_) action = cloudScore >= localScore ? 'download' : 'upload';
+      else if (cloudIsDirty() && localTs > cloudTs) action = 'upload';
+      else if (cloudTs > localTs) action = 'download';
+      else if (cloudScore > localScore && !cloudIsDirty()) action = 'download';
+      else action = cloudIsDirty() ? 'upload' : 'none';
+    } else if (localScore > 0) {
+      action = 'upload';
+    }
+    if (action === 'download') {
+      cloudApplyPayload(data.payload);
+      cloudSetDirty(false);
+    }
+    try { localStorage.setItem(CLOUD_OWNER_KEY, uid_); } catch (e) {}
+    cloudBusy = false;
+    if (action === 'upload') { await cloudPush(); return; }
+    cloudStatus = 'ok'; cloudSyncedAt = Date.now();
+  } catch (e) {
+    cloudBusy = false;
+    cloudStatus = 'error';
+  }
+  cloudRefreshUi();
+}
+async function cloudPush() {
+  if (!cloudUser || !sbClient) return;
+  if (cloudBusy) { cloudScheduleSync(); return; }
+  clearTimeout(cloudTimer);
+  cloudBusy = true;
+  cloudStatus = 'syncing'; cloudRefreshUi();
+  try {
+    const payload = cloudBuildPayload();
+    const { error } = await sbClient.from('user_app_data').upsert(
+      { user_id: cloudUser.id, payload, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' }
+    );
+    if (error) throw error;
+    cloudSetDirty(false);
+    try { localStorage.setItem(CLOUD_OWNER_KEY, cloudUser.id); } catch (e) {}
+    cloudStatus = 'ok'; cloudSyncedAt = Date.now();
+  } catch (e) {
+    cloudStatus = 'error';
+  }
+  cloudBusy = false;
+  cloudRefreshUi();
+}
+async function cloudSyncNow(manual) {
+  if (!cloudUser) return;
+  if (cloudIsDirty()) await cloudPush();
+  else await cloudPull();
+  if (manual) {
+    toast(cloudStatus === 'ok' ? '☁️ Zsynchronizowano z chmurą' : '⚠️ Błąd synchronizacji — sprawdź internet');
+  }
+}
+function cloudStatusText() {
+  if (cloudStatus === 'syncing') return '☁️ Synchronizacja...';
+  if (cloudStatus === 'error') return '⚠️ Błąd synchronizacji';
+  return '☁️ Zsynchronizowano';
+}
+function cloudStatusClass() { return cloudStatus === 'error' ? 'err' : (cloudStatus === 'syncing' ? 'ing' : 'ok'); }
+function cloudRefreshUi() {
+  if (typeof updateHeader === 'function') updateHeader();
+  const hp = document.getElementById('hdrProfile');
+  if (hp && window.MT_I18N) window.MT_I18N.translateTree(hp);
+  const card = document.getElementById('cloudCard');
+  if (card) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = cloudCardHtml();
+    const fresh = tmp.firstElementChild;
+    if (fresh) { card.replaceWith(fresh); if (window.MT_I18N) window.MT_I18N.translateTree(fresh); }
+  }
+}
+function cloudCardHtml() {
+  let h = '<div class="card cloud-card" id="cloudCard">';
+  h += '<div class="row between" style="gap:8px"><b>☁️ Konto w chmurze</b><span class="badge">Supabase</span></div>';
+  if (cloudUser) {
+    h += '<div class="small" style="margin-top:6px">Zalogowano jako: <b class="cloud-email">' + esc(cloudUser.email || '') + '</b></div>' +
+      '<div class="cloud-status ' + cloudStatusClass() + '" id="cloudStatusTxt" style="margin-top:4px">' + cloudStatusText() + '</div>' +
+      '<div class="row wrap" style="gap:8px;margin-top:10px">' +
+        '<button type="button" class="btn xs pri" id="cloudSyncNowBtn">🔄 Synchronizuj teraz</button>' +
+        '<button type="button" class="btn xs" id="cloudLogoutBtn">Wyloguj z chmury</button>' +
+      '</div>';
+  } else {
+    h += '<div class="mut xs-txt" style="margin:4px 0 10px">Zaloguj się e-mailem, aby automatycznie zapisywać profil, treningi, pomiary i rutyny w chmurze i mieć je na każdym urządzeniu. Bez konta aplikacja działa lokalnie jak dotychczas.</div>' +
+      '<button type="button" class="btn sm pri" id="cloudOpenBtn" style="width:100%">☁️ Zaloguj się do chmury</button>';
+  }
+  h += '<div class="xs-txt mut cloud-sep" style="margin-top:10px">👤 Profil lokalny (imię, waga, wzrost, cel) znajdziesz poniżej w zakładce Profil. ' +
+    (cloudUser ? 'Po zalogowaniu w chmurze profil lokalny zapisuje się automatycznie i przywraca na innych urządzeniach.' : 'Konto w chmurze to Twój e-mail — służy tylko do synchronizacji.') + '</div>';
+  return h + '</div>';
+}
+function cloudTranslateError(err) {
+  const m = String((err && (err.message || err.msg)) || '').toLowerCase();
+  if (m.includes('invalid login credentials') || m.includes('invalid credentials')) return 'Nieprawidłowy e-mail lub hasło.';
+  if (m.includes('email not confirmed')) return 'E-mail nie został jeszcze potwierdzony. Sprawdź skrzynkę i kliknij link potwierdzający.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'Konto z tym adresem e-mail już istnieje. Przejdź do „Zaloguj się”.';
+  if (m.includes('password') && (m.includes('6') || m.includes('short') || m.includes('least'))) return 'Hasło musi mieć co najmniej 6 znaków.';
+  if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.';
+  if (m.includes('invalid') && m.includes('email')) return 'Podaj poprawny adres e-mail.';
+  if (m.includes('fetch') || m.includes('network')) return 'Brak połączenia z chmurą. Sprawdź internet.';
+  if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Rejestracja jest obecnie wyłączona.';
+  return 'Nie udało się. Spróbuj ponownie.';
+}
+function openCloudModal(mode) {
+  if (mode) cloudMode = mode;
+  cloudMsg = null;
+  cloudModalOpen = true;
+  renderCloudModal();
+}
+function renderCloudModal(keepEmail) {
+  const email = keepEmail !== undefined ? keepEmail : ((document.getElementById('cloudEmail') || {}).value || '');
+  const isMagic = cloudMode === 'magic';
+  const title = cloudMode === 'signup' ? 'Załóż konto' : (isMagic ? 'Link na e-mail' : 'Zaloguj się');
+  let h = '<div class="overlay center" id="mbg" data-cloudmodal="1"><div class="sheet cloud-sheet">' +
+    '<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">☁️ Konto w chmurze (Supabase)</h2><button class="x" id="mclose">✕</button></div>';
+  if (cloudUser) {
+    h += '<div class="small">Zalogowano jako: <b>' + esc(cloudUser.email || '') + '</b></div>' +
+      '<div class="cloud-status ' + cloudStatusClass() + '" style="margin-top:4px">' + cloudStatusText() + '</div>' +
+      '<div class="row wrap" style="gap:8px;margin-top:12px"><button type="button" class="btn sm pri" id="cloudSyncNowBtn" style="flex:1">🔄 Synchronizuj teraz</button>' +
+      '<button type="button" class="btn sm" id="cloudLogoutBtn" style="flex:1">Wyloguj z chmury</button></div>';
+  } else {
+    h += '<div class="cloud-modes" role="tablist">' +
+        '<button type="button" data-cloudmode="signin" class="' + (cloudMode === 'signin' ? 'on' : '') + '">Zaloguj się</button>' +
+        '<button type="button" data-cloudmode="signup" class="' + (cloudMode === 'signup' ? 'on' : '') + '">Załóż konto</button>' +
+        '<button type="button" data-cloudmode="magic" class="' + (isMagic ? 'on' : '') + '">Link na e-mail</button>' +
+      '</div>' +
+      '<form id="cloudForm" autocomplete="on" novalidate>' +
+      '<div class="field" style="margin-bottom:8px"><label for="cloudEmail">E-mail</label><input type="email" id="cloudEmail" name="email" autocomplete="email" inputmode="email" placeholder="np. jan@example.com" value="' + esc(email) + '"></div>' +
+      (isMagic ? '' : '<div class="field" style="margin-bottom:8px"><label for="cloudPass">Hasło</label><div class="cloud-pass"><input type="password" id="cloudPass" name="password" autocomplete="' + (cloudMode === 'signup' ? 'new-password' : 'current-password') + '" minlength="6" placeholder="min. 6 znaków"><button type="button" class="cloud-eye" id="cloudEyeBtn" aria-label="Pokaż hasło">👁</button></div></div>') +
+      '<button type="submit" class="btn pri" id="cloudSubmitBtn" style="width:100%;margin-top:4px">' + (isMagic ? '✉️ Wyślij link do logowania' : title) + '</button>' +
+      '</form>';
+    if (cloudMsg) h += '<div class="cloud-msg ' + esc(cloudMsg.kind) + '" id="cloudMsg">' + esc(cloudMsg.text) + '</div>';
+    h += '<div class="xs-txt mut" style="margin-top:10px">🔒 Połączenie szyfrowane. Hasło nie jest nigdzie zapisywane w aplikacji. Możesz też korzystać bez konta — dane zostają wtedy tylko na tym urządzeniu.</div>';
+  }
+  h += '</div></div>';
+  $('#modal').innerHTML = h;
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+}
+function cloudShowMsg(text, kind) {
+  cloudMsg = { text, kind: kind || 'err' };
+  const em = (document.getElementById('cloudEmail') || {}).value || '';
+  renderCloudModal(em);
+}
+async function cloudSubmit() {
+  if (!sbClient) { cloudShowMsg('Brak połączenia z chmurą. Sprawdź internet.', 'err'); return; }
+  const email = ((document.getElementById('cloudEmail') || {}).value || '').trim();
+  const passEl = document.getElementById('cloudPass');
+  const pass = passEl ? passEl.value : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cloudShowMsg('Podaj poprawny adres e-mail.', 'err'); return; }
+  if (cloudMode !== 'magic' && pass.length < 6) { cloudShowMsg('Hasło musi mieć co najmniej 6 znaków.', 'err'); return; }
+  const btn = document.getElementById('cloudSubmitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ …'; }
+  try {
+    if (cloudMode === 'signin') {
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+      if (error) { cloudShowMsg(cloudTranslateError(error), 'err'); return; }
+      if (data && data.session) { cloudModalOpen = false; closeModal(); toast('☁️ Zalogowano do chmury'); }
+    } else if (cloudMode === 'signup') {
+      const { data, error } = await sbClient.auth.signUp({ email, password: pass, options: { emailRedirectTo: CLOUD_REDIRECT } });
+      if (error) { cloudShowMsg(cloudTranslateError(error), 'err'); return; }
+      if (!data || !data.session) {
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          cloudShowMsg('Konto z tym adresem e-mail już istnieje. Przejdź do „Zaloguj się”.', 'err'); return;
+        }
+        cloudMode = 'signin';
+        cloudShowMsg('Konto utworzone! Sprawdź skrzynkę e-mail i kliknij link potwierdzający, a potem zaloguj się tutaj.', 'ok');
+        return;
+      }
+      cloudModalOpen = false; closeModal(); toast('☁️ Konto utworzone i zalogowane');
+    } else {
+      const { error } = await sbClient.auth.signInWithOtp({ email, options: { emailRedirectTo: CLOUD_REDIRECT } });
+      if (error) { cloudShowMsg(cloudTranslateError(error), 'err'); return; }
+      cloudShowMsg('Wysłaliśmy link do logowania na Twój e-mail.', 'ok');
+    }
+  } catch (e) {
+    cloudShowMsg(cloudTranslateError(e), 'err');
+  } finally {
+    const b2 = document.getElementById('cloudSubmitBtn');
+    if (b2) b2.disabled = false;
+  }
+}
+async function cloudLogout() {
+  try { if (cloudUser && cloudIsDirty()) await cloudPush(); } catch (e) {}
+  try { if (sbClient) await sbClient.auth.signOut(); } catch (e) {}
+  cloudUser = null; cloudStatus = 'idle';
+  cloudModalOpen = false; closeModal();
+  cloudRefreshUi();
+  toast('Wylogowano z chmury. Dane lokalne zostają na tym urządzeniu.');
+}
+document.addEventListener('submit', e => {
+  if (e.target && e.target.id === 'cloudForm') { e.preventDefault(); cloudSubmit(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('#cloudOpenBtn')) { e.stopPropagation(); openCloudModal(cloudUser ? cloudMode : 'signin'); return; }
+  const cm = t.closest('[data-cloudmode]');
+  if (cm) {
+    const em = (document.getElementById('cloudEmail') || {}).value || '';
+    cloudMode = cm.dataset.cloudmode; cloudMsg = null; renderCloudModal(em); return;
+  }
+  if (t.closest('#cloudEyeBtn')) {
+    const inp = document.getElementById('cloudPass');
+    if (inp) { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; t.closest('#cloudEyeBtn').textContent = show ? '🙈' : '👁'; }
+    return;
+  }
+  if (t.closest('#cloudSyncNowBtn')) { cloudSyncNow(true); return; }
+  if (t.closest('#cloudLogoutBtn')) { cloudLogout(); return; }
+  if (t.id === 'mbg' && t.dataset && t.dataset.cloudmodal) cloudModalOpen = false;
+  if (t.closest('#mclose')) cloudModalOpen = false;
+}, true);
+
 render();
 renderRestHost();
 checkRemindersOnOpen();
+cloudInit();
+
 
 </script>
 <script>
