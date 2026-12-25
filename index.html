@@ -361,6 +361,16 @@ html[data-theme="sw"] .studio-tips{background:#111827}
 html[data-theme="sw"] .demo-bar{background:#161F2E;border-top-color:#263244;color:#F1F5F9}
 html[data-theme="sw"] .muscles{background:#111827;border-top-color:#263244;color:#CBD5E1}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;background:#DDF2FC}
+.repdb-stage.is-anim3d{background:radial-gradient(circle at 50% 45%,#F8FAFC 0%,#F1F5F9 68%,#E2E8F0 100%);border-bottom:1px solid #E2E8F0}
+.repdb-stage.repdb-inline.is-anim3d{border:1px solid #CBD5E1}
+.repdb-stage.is-anim3d img{padding:4px}
+html[data-theme="sw"] .repdb-stage.is-anim3d{background:radial-gradient(circle at 50% 45%,#172436 0%,#0E1726 70%,#0A101B 100%);border-bottom:1px solid #263244}
+html[data-theme="sw"] .repdb-stage.repdb-inline.is-anim3d{border:1px solid #263244}
+.anim3d-badge{position:absolute;top:9px;right:9px;z-index:3;background:rgba(15,23,42,.72);color:#2DD4BF;border:1px solid rgba(45,212,191,.35);font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none}
+html[data-theme="jasny"] .anim3d-badge{background:rgba(255,255,255,.88);color:#0F766E;border-color:rgba(15,118,110,.25)}
+.thumb.is-anim3d{background:#F1F5F9;border-color:#CBD5E1}
+.thumb.is-anim3d img{object-fit:contain;background:transparent;padding:2px}
+html[data-theme="sw"] .thumb.is-anim3d{background:#0F172A;border-color:#263244}
 .repdb-credit{text-align:center;font-size:11.5px;color:var(--mut);margin:14px 0 6px;opacity:.85}
 .repdb-credit a{color:var(--acc);text-decoration:none;font-weight:600}
 
@@ -3074,7 +3084,21 @@ const REPDB_MAP = {
   'Allahy na wyciągu': { slug: 'cable-crunch' },
 };
 
+const ANIM3D_MAP = {
+  'Przysiad ze sztangą': 'barbell-squat',
+  'Wyciskanie hantli na ławce płaskiej': 'dumbbell-bench-press',
+  'Martwy ciąg': 'barbell-deadlift',
+  'Wiosłowanie hantlem': 'dumbbell-row',
+  'Uginanie ramion z hantlami': 'dumbbell-curl',
+  'Pompki na ławce (triceps)': 'bench-dips',
+};
+
 function repdbUrls(name) {
+  const a3d = ANIM3D_MAP[name];
+  if (a3d) {
+    const u = './assets/3d-anim/' + a3d + '.webp';
+    return { start: u, peak: u, single: true, anim3d: true };
+  }
   const m = REPDB_MAP[name];
   if (!m) return null;
   if (m.single) {
@@ -3111,7 +3135,8 @@ function updateRepdbUI(st) {
   if (p0) p0.classList.toggle('on', st.frame === 0);
   if (p1) p1.classList.toggle('on', st.frame === 1);
   if (pl) {
-    if (st.single) pl.textContent = isEn ? 'Isometric hold' : 'Pozycja izometryczna';
+    if (st.anim3d) pl.textContent = isEn ? '3D Animation · smooth loop' : 'Animacja 3D · płynny ruch';
+    else if (st.single) pl.textContent = isEn ? 'Isometric hold' : 'Pozycja izometryczna';
     else pl.textContent = st.frame === 0 ? (isEn ? 'Start position' : 'Pozycja startowa') : (isEn ? 'Peak contraction' : 'Szczyt ruchu');
   }
 }
@@ -3132,7 +3157,7 @@ function startDemo(name) {
   stopDemo();
   const urls = repdbUrls(name);
   if (!urls) return;
-  const st = { name, playing: !urls.single, frame: 0, speed: 1, single: urls.single };
+  const st = { name, playing: !urls.single, frame: 0, speed: 1, single: urls.single, anim3d: !!urls.anim3d };
   demoState = st;
   updateRepdbUI(st);
   scheduleRepdbLoop(st);
@@ -3163,7 +3188,7 @@ function startInlineDemos() {
 function thumbSvg(name) {
   const urls = repdbUrls(name);
   if (urls) {
-    return '<span class="thumb"><img src="' + urls.peak + '" alt="' + esc(name) + '" loading="lazy" decoding="async"></span>';
+    return '<span class="thumb' + (urls.anim3d ? ' is-anim3d' : '') + '"><img src="' + urls.peak + '" alt="' + esc(name) + '" loading="lazy" decoding="async"></span>';
   }
   const ex = DEMOS[name];
   if (!ex) return '<span class="thumb" style="font-size:18px;color:#475569">🏋️</span>';
@@ -3189,10 +3214,11 @@ function demoBlock(name) {
   const urls = repdbUrls(name);
   if (!ex || !urls) return '<div class="card small mut">To jest Twoje własne ćwiczenie — brak wbudowanej ilustracji.</div>';
   const isEn = getLang() === 'en';
-  const initPhase = urls.single ? (isEn ? 'Isometric hold' : 'Pozycja izometryczna') : (isEn ? 'Start position' : 'Pozycja startowa');
+  const initPhase = urls.anim3d ? (isEn ? '3D Animation · smooth loop' : 'Animacja 3D · płynny ruch') : (urls.single ? (isEn ? 'Isometric hold' : 'Pozycja izometryczna') : (isEn ? 'Start position' : 'Pozycja startowa'));
   return '<div class="studio-card">' +
     '<div class="studio-top"><span class="studio-phase" id="demoPh">' + initPhase + '</span></div>' +
-    '<div class="repdb-stage" id="repdbStage">' +
+    '<div class="repdb-stage' + (urls.anim3d ? ' is-anim3d' : '') + '" id="repdbStage">' +
+      (urls.anim3d ? '<span class="anim3d-badge">3D</span>' : '') +
       '<img class="repdb-a" src="' + urls.start + '" alt="' + esc(name) + ' — Start" decoding="async">' +
       (!urls.single ? '<img class="repdb-b" src="' + urls.peak + '" alt="' + esc(name) + ' — Szczyt" decoding="async">' : '') +
       (!urls.single ? '<div class="repdb-pills">' +
@@ -3203,7 +3229,7 @@ function demoBlock(name) {
     formTipsHtml(name) +
     '<div class="demo-bar"><span style="font-weight:700">Podgląd techniki</span><div class="demo-ctrl">' +
       (!urls.single ? '<button type="button" data-demo="toggle" id="demoPlay">' + (isEn ? '❚❚ Pause' : '❚❚ Pauza') + '</button>' +
-      '<button type="button" data-demo="speed" id="demoSpd">1×</button>' : '<span class="xs-txt mut">' + (isEn ? 'Static hold' : 'Pozycja statyczna') + '</span>') +
+      '<button type="button" data-demo="speed" id="demoSpd">1×</button>' : '<span class="xs-txt mut">' + (urls.anim3d ? (isEn ? 'Continuous 3D loop' : 'Animacja 3D w pętli') : (isEn ? 'Static hold' : 'Pozycja statyczna')) + '</span>') +
     '</div></div>' +
     muscleLegendHtml(name) +
   '</div>' +
@@ -3866,7 +3892,8 @@ function viewTreningActive() {
           '</span>' +
         '</div>' +
         (isOpen && hasDemo ? (() => { const u = repdbUrls(e.name); return '<div class="inline-studio">' +
-          (u ? '<div class="repdb-stage repdb-inline" data-repdb-inline="' + esc(e.name) + '" data-repdb-single="' + (u.single ? '1' : '0') + '">' +
+          (u ? '<div class="repdb-stage repdb-inline' + (u.anim3d ? ' is-anim3d' : '') + '" data-repdb-inline="' + esc(e.name) + '" data-repdb-single="' + (u.single ? '1' : '0') + '">' +
+            (u.anim3d ? '<span class="anim3d-badge">3D</span>' : '') +
             '<img class="repdb-a" src="' + u.start + '" alt="' + esc(e.name) + '">' +
             (!u.single ? '<img class="repdb-b" src="' + u.peak + '" alt="' + esc(e.name) + '">' : '') +
           '</div>' : '') +
