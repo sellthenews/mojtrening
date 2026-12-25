@@ -216,13 +216,21 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 .plan-mini svg{width:100%;height:auto;display:block}
 .plan-body{flex:1;min-width:0}
 
-/* Recovery Tab */
-.rec-studio{background:linear-gradient(180deg,#F8FAFC 0%,#E2E8F0 100%);border:1px solid #CBD5E1;border-radius:18px;padding:10px 8px 8px;margin-bottom:12px}
-.rec-studio svg{width:100%;height:auto;display:block}
-.rec-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding-top:6px;font-size:11.5px;color:#334155;font-weight:700}
+/* Recovery Tab (2D Muscular Atlas — SW & Jasny) */
+:root,html[data-theme="sw"]{--rec-lbl:#CBD5E1;--rec-sel:#F8FAFC;--rec-outline:#334155;--rec-card-bg:linear-gradient(180deg,#131C30 0%,#0D1424 100%);--rec-card-bdr:#24334C;--rec-card-shd:0 8px 26px rgba(0,0,0,0.28);--rec-pill-bg:rgba(255,255,255,0.06);--rec-pill-bdr:rgba(148,163,184,0.24)}
+html[data-theme="jasny"]{--rec-lbl:#334155;--rec-sel:#0F172A;--rec-outline:#475569;--rec-card-bg:linear-gradient(180deg,#FFFFFF 0%,#F1F5F9 100%);--rec-card-bdr:#D5DFEC;--rec-card-shd:0 4px 18px rgba(15,23,42,0.06);--rec-pill-bg:rgba(15,23,42,0.04);--rec-pill-bdr:#CBD5E1}
+.rec-studio{background:var(--rec-card-bg);border:1px solid var(--rec-card-bdr);box-shadow:var(--rec-card-shd);border-radius:18px;padding:10px 10px 12px;margin-bottom:12px}
+.rec-map-2d{width:100%;max-width:410px;margin:0 auto}
+.rec-studio svg{width:100%;height:auto;display:block;user-select:none}
+.rec-studio svg [data-muscle]{cursor:pointer;transition:opacity .15s,filter .15s}
+.rec-studio svg [data-muscle]:hover{filter:brightness(1.08)}
+.rec-sel-pill{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 6px;padding:6px 12px;border-radius:999px;background:var(--rec-pill-bg);border:1px solid var(--rec-pill-bdr);font-size:12px;font-weight:700;color:var(--txt);width:fit-content;max-width:100%}
+.rec-sel-pill.hint{color:var(--mut);font-weight:600;font-size:11.5px;border-style:dashed}
+.rec-sel-clear{background:none;color:var(--mut);font-size:13px;font-weight:800;padding:0 2px;line-height:1}
+.rec-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding-top:6px;font-size:11.5px;color:var(--mut);font-weight:700}
 .rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.rec-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;text-align:left;transition:border-color .15s}
-.rec-item.sel{border-color:var(--acc);background:#172542}
+.rec-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;text-align:left;transition:border-color .15s,background .15s}
+.rec-item.sel{border-color:var(--acc);background:var(--acc2)}
 .rec-bar-wrap{width:100%;height:6px;background:var(--inp-bg);border-radius:99px;overflow:hidden;margin-top:5px}
 .rec-bar{height:100%;border-radius:99px}
 
@@ -1555,8 +1563,8 @@ function calcRecovery() {
 
 function recColor(pct) {
   if (pct < 50) return '#EF4444';
-  if (pct < 90) return '#F97316';
-  return '#22C55E';
+  if (pct < 90) return '#F59E0B';
+  return '#10B981';
 }
 function recBadgeClass(pct) {
   if (pct < 50) return 'red';
@@ -1581,179 +1589,258 @@ function agoPl(ts) {
 function renderBodyMapSvg(mode, dataMap, selectedId) {
   const id = ++RID;
   const isRec = mode === 'recovery';
+  const isEn = !!(window.MT_I18N && window.MT_I18N.getLang && window.MT_I18N.getLang() === 'en');
 
+  function getPct(gid) {
+    if (!dataMap) return 100;
+    const v = dataMap[gid];
+    if (typeof v === 'number') return v;
+    if (v && typeof v.pct === 'number') return v.pct;
+    return 100;
+  }
   function fillFor(gid) {
     if (isRec) {
-      const pct = (dataMap && typeof dataMap[gid] === 'number') ? dataMap[gid] : 100;
-      if (pct >= 85) return 'url(#pRecHi' + id + ')';
+      const pct = getPct(gid);
+      if (pct >= 90) return 'url(#pRecHi' + id + ')';
       if (pct >= 50) return 'url(#pRecMid' + id + ')';
       return 'url(#pRecLow' + id + ')';
     }
     const active = dataMap && dataMap.has && dataMap.has(gid);
     return active ? 'url(#pRecLow' + id + ')' : 'url(#pRecBase' + id + ')';
   }
-  function glowFor(gid) {
-    if (isRec) {
-      const pct = (dataMap && typeof dataMap[gid] === 'number') ? dataMap[gid] : 100;
-      return pct < 50 ? ' filter="url(#pGlow' + id + ')"' : '';
-    }
-    return (dataMap && dataMap.has && dataMap.has(gid)) ? ' filter="url(#pGlow' + id + ')"' : '';
-  }
   function groupAttr(gid) {
     const sel = isRec && selectedId === gid;
-    const stroke = sel ? ' stroke="#0F172A" stroke-width="1.45"' : ' stroke="rgba(30,41,59,0.34)" stroke-width="0.65"';
-    return (isRec ? ' data-muscle="' + gid + '" style="cursor:pointer"' : '') + stroke + glowFor(gid);
+    const stroke = sel
+      ? ' stroke="var(--rec-sel,#0F172A)" stroke-width="1.85" stroke-linejoin="round"'
+      : ' stroke="rgba(15,23,42,0.34)" stroke-width="0.7" stroke-linejoin="round"';
+    const filt = sel ? ' filter="url(#pSelGlow' + id + ')"' : '';
+    return (isRec ? ' data-muscle="' + gid + '"' : '') + stroke + filt;
   }
 
   const defs = '<defs>' +
-    '<linearGradient id="pBody' + id + '" x1="0.14" y1="0.02" x2="0.86" y2="0.98"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="22%" stop-color="#D1DBE6"/><stop offset="54%" stop-color="#94A3B8"/><stop offset="84%" stop-color="#64748B"/><stop offset="100%" stop-color="#475569"/></linearGradient>' +
-    '<linearGradient id="pHair' + id + '" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="45%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>' +
-    '<linearGradient id="pShorts' + id + '" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="35%" stop-color="#334155"/><stop offset="78%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>' +
-    '<linearGradient id="pShoe' + id + '" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="68%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>' +
-    '<linearGradient id="pRecHi' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="40%" stop-color="#10B981"/><stop offset="82%" stop-color="#059669"/><stop offset="100%" stop-color="#065F46"/></linearGradient>' +
-    '<linearGradient id="pRecMid' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0%" stop-color="#FDE68A"/><stop offset="40%" stop-color="#F59E0B"/><stop offset="82%" stop-color="#D97706"/><stop offset="100%" stop-color="#92400E"/></linearGradient>' +
-    '<linearGradient id="pRecLow' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0%" stop-color="#FF7F6E"/><stop offset="36%" stop-color="#EF4444"/><stop offset="78%" stop-color="#DC2626"/><stop offset="100%" stop-color="#991B1B"/></linearGradient>' +
-    '<linearGradient id="pRecBase' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/></linearGradient>' +
-    '<radialGradient id="pShd' + id + '" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0F172A" stop-opacity="0.26"/><stop offset="68%" stop-color="#0F172A" stop-opacity="0.09"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0"/></radialGradient>' +
-    '<filter id="pGlow' + id + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-    '<filter id="pDrop' + id + '" x="-15%" y="-10%" width="130%" height="125%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.14"/></filter>' +
+    '<linearGradient id="pBody' + id + '" x1="0.16" y1="0.02" x2="0.86" y2="0.98">' +
+      '<stop offset="0%" stop-color="#E8EEF5"/><stop offset="28%" stop-color="#CBD5E1"/><stop offset="65%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pHair' + id + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+      '<stop offset="0%" stop-color="#334155"/><stop offset="55%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pShorts' + id + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+      '<stop offset="0%" stop-color="#334155"/><stop offset="40%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pShoe' + id + '" x1="0.1" y1="0" x2="0.9" y2="1">' +
+      '<stop offset="0%" stop-color="#334155"/><stop offset="65%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pRecHi' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
+      '<stop offset="0%" stop-color="#34D399"/><stop offset="42%" stop-color="#10B981"/><stop offset="86%" stop-color="#059669"/><stop offset="100%" stop-color="#047857"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pRecMid' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
+      '<stop offset="0%" stop-color="#FCD34D"/><stop offset="42%" stop-color="#F59E0B"/><stop offset="86%" stop-color="#D97706"/><stop offset="100%" stop-color="#B45309"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pRecLow' + id + '" x1="0.14" y1="0.04" x2="0.86" y2="0.96">' +
+      '<stop offset="0%" stop-color="#FB7185"/><stop offset="38%" stop-color="#EF4444"/><stop offset="84%" stop-color="#DC2626"/><stop offset="100%" stop-color="#B91C1C"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pRecBase' + id + '" x1="0.15" y1="0.05" x2="0.85" y2="0.95">' +
+      '<stop offset="0%" stop-color="#E2E8F0"/><stop offset="50%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#64748B"/>' +
+    '</linearGradient>' +
+    '<radialGradient id="pShd' + id + '" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="#0F172A" stop-opacity="0.28"/><stop offset="68%" stop-color="#0F172A" stop-opacity="0.08"/><stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '<filter id="pDrop' + id + '" x="-12%" y="-8%" width="124%" height="118%">' +
+      '<feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.16"/>' +
+    '</filter>' +
+    '<filter id="pSelGlow' + id + '" x="-15%" y="-15%" width="130%" height="130%">' +
+      '<feDropShadow dx="0" dy="0" stdDeviation="1.6" flood-color="#14B8A6" flood-opacity="0.55"/>' +
+    '</filter>' +
   '</defs>';
 
-  const fCx = 95, bCx = 285;
+  const fCx = 96, bCx = 284;
   const fx = dx => f1(fCx + dx);
   const bx = dx => f1(bCx + dx);
 
   function frontBase(cx) {
     const x = dx => f1(cx + dx);
     return '<g filter="url(#pDrop' + id + ')" pointer-events="none">' +
-      '<ellipse cx="' + cx + '" cy="272" rx="50" ry="6.5" fill="url(#pShd' + id + ')"/>' +
-      '<ellipse cx="' + x(-12.5) + '" cy="31" rx="2.4" ry="4.4" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.6"/>' +
-      '<ellipse cx="' + x(12.5) + '" cy="31" rx="2.4" ry="4.4" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.6"/>' +
-      '<path d="M' + x(-9.5) + ',42 L' + x(-12) + ',54 L' + x(-29) + ',61 L' + x(29) + ',61 L' + x(12) + ',54 L' + x(9.5) + ',42 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(-12) + ',27 C' + x(-12.5) + ',16 ' + x(-7.5) + ',12 ' + x(0) + ',12 C' + x(7.5) + ',12 ' + x(12.5) + ',16 ' + x(12) + ',27 C' + x(11.8) + ',34 ' + x(9.5) + ',40 ' + x(5.5) + ',43.5 C' + x(2.8) + ',45.5 ' + x(-2.8) + ',45.5 ' + x(-5.5) + ',43.5 C' + x(-9.5) + ',40 ' + x(-11.8) + ',34 ' + x(-12) + ',27 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-12.2) + ',25 C' + x(-13) + ',17 ' + x(-8.5) + ',10.5 ' + x(0) + ',10.5 C' + x(8.5) + ',10.5 ' + x(13) + ',17 ' + x(12.2) + ',25 C' + x(10.8) + ',20.5 ' + x(7.5) + ',18.5 ' + x(0) + ',18.2 C' + x(-7.5) + ',18.5 ' + x(-10.8) + ',20.5 ' + x(-12.2) + ',25 Z" fill="url(#pHair' + id + ')"/>' +
-      '<path d="M' + x(-8) + ',26 Q' + x(0) + ',27.8 ' + x(8) + ',26" fill="none" stroke="rgba(51,65,85,0.28)" stroke-width="0.9"/>' +
-      '<path d="M' + x(-7) + ',44 Q' + x(-5.5) + ',52 ' + x(-1.5) + ',58 M' + x(7) + ',44 Q' + x(5.5) + ',52 ' + x(1.5) + ',58" fill="none" stroke="rgba(51,65,85,0.32)" stroke-width="0.85"/>' +
-      '<path d="M' + x(-34) + ',61 C' + x(-38) + ',76 ' + x(-35) + ',94 ' + x(-28) + ',108 C' + x(-24) + ',117 ' + x(-23) + ',125 ' + x(-25) + ',134 L' + x(25) + ',134 C' + x(23) + ',125 ' + x(24) + ',117 ' + x(28) + ',108 C' + x(35) + ',94 ' + x(38) + ',76 ' + x(34) + ',61 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-33) + ',60 C' + x(-45) + ',61 ' + x(-51) + ',70 ' + x(-49) + ',82 C' + x(-52.5) + ',92 ' + x(-52) + ',103 ' + x(-48) + ',112 C' + x(-53) + ',122 ' + x(-54) + ',135 ' + x(-50) + ',146 L' + x(-44) + ',148 C' + x(-42) + ',136 ' + x(-39) + ',124 ' + x(-38) + ',113 C' + x(-34) + ',103 ' + x(-33) + ',92 ' + x(-33) + ',80 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(33) + ',60 C' + x(45) + ',61 ' + x(51) + ',70 ' + x(49) + ',82 C' + x(52.5) + ',92 ' + x(52) + ',103 ' + x(48) + ',112 C' + x(53) + ',122 ' + x(54) + ',135 ' + x(50) + ',146 L' + x(44) + ',148 C' + x(42) + ',136 ' + x(39) + ',124 ' + x(38) + ',113 C' + x(34) + ',103 ' + x(33) + ',92 ' + x(33) + ',80 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-50.5) + ',145 C' + x(-52.5) + ',150 ' + x(-51) + ',157 ' + x(-46.5) + ',158 C' + x(-43) + ',158.5 ' + x(-41.5) + ',153 ' + x(-43) + ',147 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(50.5) + ',145 C' + x(52.5) + ',150 ' + x(51) + ',157 ' + x(46.5) + ',158 C' + x(43) + ',158.5 ' + x(41.5) + ',153 ' + x(43) + ',147 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(-25) + ',134 C' + x(-32) + ',152 ' + x(-33) + ',174 ' + x(-26.5) + ',194 C' + x(-24.5) + ',202 ' + x(-30) + ',216 ' + x(-28.5) + ',232 C' + x(-27) + ',244 ' + x(-24.5) + ',252 ' + x(-23.5) + ',259 L' + x(-13) + ',259 C' + x(-12) + ',250 ' + x(-10) + ',240 ' + x(-10) + ',228 C' + x(-10) + ',214 ' + x(-12) + ',203 ' + x(-12) + ',194 C' + x(-7) + ',176 ' + x(-4) + ',156 ' + x(-3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(25) + ',134 C' + x(32) + ',152 ' + x(33) + ',174 ' + x(26.5) + ',194 C' + x(24.5) + ',202 ' + x(30) + ',216 ' + x(28.5) + ',232 C' + x(27) + ',244 ' + x(24.5) + ',252 ' + x(23.5) + ',259 L' + x(13) + ',259 C' + x(12) + ',250 ' + x(10) + ',240 ' + x(10) + ',228 C' + x(10) + ',214 ' + x(12) + ',203 ' + x(12) + ',194 C' + x(7) + ',176 ' + x(4) + ',156 ' + x(3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-24) + ',257 C' + x(-27) + ',261 ' + x(-30.5) + ',266 ' + x(-29.5) + ',270 L' + x(-11) + ',270 C' + x(-10) + ',266 ' + x(-11) + ',261 ' + x(-13) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
-      '<path d="M' + x(-29.5) + ',268.2 L' + x(-11) + ',268.2 L' + x(-11) + ',270.6 L' + x(-29.5) + ',270.6 Z" fill="#F1F5F9"/>' +
-      '<path d="M' + x(24) + ',257 C' + x(27) + ',261 ' + x(30.5) + ',266 ' + x(29.5) + ',270 L' + x(11) + ',270 C' + x(10) + ',266 ' + x(11) + ',261 ' + x(13) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
-      '<path d="M' + x(29.5) + ',268.2 L' + x(11) + ',268.2 L' + x(11) + ',270.6 L' + x(29.5) + ',270.6 Z" fill="#F1F5F9"/>' +
+      '<ellipse cx="' + cx + '" cy="273" rx="52" ry="6.2" fill="url(#pShd' + id + ')"/>' +
+      // Ears
+      '<ellipse cx="' + x(-12.2) + '" cy="30" rx="2.1" ry="4.2" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.6"/>' +
+      '<ellipse cx="' + x(12.2) + '" cy="30" rx="2.1" ry="4.2" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.6"/>' +
+      // Muscular Neck & Trap base
+      '<path d="M' + x(-9.5) + ',41 L' + x(-12.5) + ',53 L' + x(-31) + ',61 L' + x(31) + ',61 L' + x(12.5) + ',53 L' + x(9.5) + ',41 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      // Sculpted Masculine Head (chiseled jaw)
+      '<path d="M' + x(-11.8) + ',26 C' + x(-12.2) + ',15.5 ' + x(-7.5) + ',11.5 ' + x(0) + ',11.5 C' + x(7.5) + ',11.5 ' + x(12.2) + ',15.5 ' + x(11.8) + ',26 C' + x(11.6) + ',32.5 ' + x(10.2) + ',38.5 ' + x(6.8) + ',42.2 L' + x(3.4) + ',44.5 L' + x(-3.4) + ',44.5 L' + x(-6.8) + ',42.2 C' + x(-10.2) + ',38.5 ' + x(-11.6) + ',32.5 ' + x(-11.8) + ',26 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Short Athletic Hair
+      '<path d="M' + x(-12) + ',24.5 C' + x(-12.8) + ',16 ' + x(-8.5) + ',10 ' + x(0) + ',10 C' + x(8.5) + ',10 ' + x(12.8) + ',16 ' + x(12) + ',24.5 C' + x(10.5) + ',19.5 ' + x(7.2) + ',17.5 ' + x(0) + ',17.2 C' + x(-7.2) + ',17.5 ' + x(-10.5) + ',19.5 ' + x(-12) + ',24.5 Z" fill="url(#pHair' + id + ')"/>' +
+      // Subtle brow & neck tendons
+      '<path d="M' + x(-7.5) + ',25.5 Q' + x(0) + ',27.2 ' + x(7.5) + ',25.5" fill="none" stroke="rgba(51,65,85,0.28)" stroke-width="0.85"/>' +
+      '<path d="M' + x(-6.8) + ',43.5 Q' + x(-5.2) + ',51.5 ' + x(-1.5) + ',57.5 M' + x(6.8) + ',43.5 Q' + x(5.2) + ',51.5 ' + x(1.5) + ',57.5" fill="none" stroke="rgba(51,65,85,0.3)" stroke-width="0.8"/>' +
+      // Wide V-Taper Torso
+      '<path d="M' + x(-35) + ',61 C' + x(-39.5) + ',76 ' + x(-36) + ',94 ' + x(-28.5) + ',108 C' + x(-24) + ',117 ' + x(-23) + ',125 ' + x(-25.5) + ',134 L' + x(25.5) + ',134 C' + x(23) + ',125 ' + x(24) + ',117 ' + x(28.5) + ',108 C' + x(36) + ',94 ' + x(39.5) + ',76 ' + x(35) + ',61 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Muscular Arms (bigger delts, biceps, forearms)
+      '<path d="M' + x(-34) + ',60 C' + x(-47) + ',60.5 ' + x(-53.5) + ',70 ' + x(-51.5) + ',82 C' + x(-55.5) + ',92 ' + x(-55) + ',103 ' + x(-50.5) + ',112 C' + x(-56) + ',122 ' + x(-56.5) + ',134 ' + x(-51.5) + ',146 L' + x(-45) + ',148 C' + x(-42.5) + ',136 ' + x(-39.5) + ',124 ' + x(-38.5) + ',113 C' + x(-35) + ',103 ' + x(-34) + ',92 ' + x(-34) + ',80 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      '<path d="M' + x(34) + ',60 C' + x(47) + ',60.5 ' + x(53.5) + ',70 ' + x(51.5) + ',82 C' + x(55.5) + ',92 ' + x(55) + ',103 ' + x(50.5) + ',112 C' + x(56) + ',122 ' + x(56.5) + ',134 ' + x(51.5) + ',146 L' + x(45) + ',148 C' + x(42.5) + ',136 ' + x(39.5) + ',124 ' + x(38.5) + ',113 C' + x(35) + ',103 ' + x(34) + ',92 ' + x(34) + ',80 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Sculpted Athletic Hands (thumb + fingers contour)
+      '<path d="M' + x(-51.5) + ',145.5 C' + x(-53.5) + ',150.5 ' + x(-53) + ',156.5 ' + x(-49) + ',159.5 C' + x(-46.8) + ',160.2 ' + x(-45.2) + ',157.5 ' + x(-45.2) + ',154.5 C' + x(-43.2) + ',154.5 ' + x(-42.2) + ',151.8 ' + x(-44.5) + ',147.2 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      '<path d="M' + x(51.5) + ',145.5 C' + x(53.5) + ',150.5 ' + x(53) + ',156.5 ' + x(49) + ',159.5 C' + x(46.8) + ',160.2 ' + x(45.2) + ',157.5 ' + x(45.2) + ',154.5 C' + x(43.2) + ',154.5 ' + x(42.2) + ',151.8 ' + x(44.5) + ',147.2 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      // Muscular Legs
+      '<path d="M' + x(-25.5) + ',134 C' + x(-33) + ',152 ' + x(-34) + ',174 ' + x(-27) + ',194 C' + x(-25) + ',202 ' + x(-30.5) + ',216 ' + x(-29) + ',232 C' + x(-27.5) + ',244 ' + x(-24.8) + ',252 ' + x(-23.8) + ',259 L' + x(-13) + ',259 C' + x(-12) + ',250 ' + x(-10) + ',240 ' + x(-10) + ',228 C' + x(-10) + ',214 ' + x(-12) + ',203 ' + x(-12) + ',194 C' + x(-7) + ',176 ' + x(-4) + ',156 ' + x(-3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      '<path d="M' + x(25.5) + ',134 C' + x(33) + ',152 ' + x(34) + ',174 ' + x(27) + ',194 C' + x(25) + ',202 ' + x(30.5) + ',216 ' + x(29) + ',232 C' + x(27.5) + ',244 ' + x(24.8) + ',252 ' + x(23.8) + ',259 L' + x(13) + ',259 C' + x(12) + ',250 ' + x(10) + ',240 ' + x(10) + ',228 C' + x(10) + ',214 ' + x(12) + ',203 ' + x(12) + ',194 C' + x(7) + ',176 ' + x(4) + ',156 ' + x(3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Kneecap subtle shading
+      '<path d="M' + x(-22.5) + ',201 Q' + x(-18) + ',204 ' + x(-14) + ',201 M' + x(22.5) + ',201 Q' + x(18) + ',204 ' + x(14) + ',201" fill="none" stroke="rgba(51,65,85,0.32)" stroke-width="0.85" stroke-linecap="round"/>' +
+      // Sleek Athletic Gym Shoes
+      '<path d="M' + x(-24.2) + ',257 C' + x(-27.2) + ',261 ' + x(-30.5) + ',266 ' + x(-29.5) + ',270 L' + x(-11) + ',270 C' + x(-10) + ',266 ' + x(-11) + ',261 ' + x(-13) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
+      '<path d="M' + x(-29.5) + ',268.2 L' + x(-11) + ',268.2 L' + x(-11) + ',270.5 L' + x(-29.5) + ',270.5 Z" fill="#E2E8F0"/>' +
+      '<path d="M' + x(24.2) + ',257 C' + x(27.2) + ',261 ' + x(30.5) + ',266 ' + x(29.5) + ',270 L' + x(11) + ',270 C' + x(10) + ',266 ' + x(11) + ',261 ' + x(13) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
+      '<path d="M' + x(29.5) + ',268.2 L' + x(11) + ',268.2 L' + x(11) + ',270.5 L' + x(29.5) + ',270.5 Z" fill="#E2E8F0"/>' +
     '</g>';
   }
 
   const frontMuscles =
+    // Front Traps + Lats Flare (plecy)
     '<g fill="' + fillFor('plecy') + '"' + groupAttr('plecy') + '>' +
-      '<path d="M' + fx(-10) + ',52 C' + fx(-15) + ',55 ' + fx(-23) + ',57 ' + fx(-30) + ',61 L' + fx(-12) + ',61 Z"/>' +
-      '<path d="M' + fx(10) + ',52 C' + fx(15) + ',55 ' + fx(23) + ',57 ' + fx(30) + ',61 L' + fx(12) + ',61 Z"/>' +
-      '<path d="M' + fx(-31) + ',85 C' + fx(-35.5) + ',94 ' + fx(-31) + ',105 ' + fx(-25) + ',112 L' + fx(-22) + ',92 Z"/>' +
-      '<path d="M' + fx(31) + ',85 C' + fx(35.5) + ',94 ' + fx(31) + ',105 ' + fx(25) + ',112 L' + fx(22) + ',92 Z"/>' +
+      '<path d="M' + fx(-10.5) + ',51 C' + fx(-16) + ',54.5 ' + fx(-24) + ',57 ' + fx(-31.5) + ',61 L' + fx(-12) + ',61.5 Z"/>' +
+      '<path d="M' + fx(10.5) + ',51 C' + fx(16) + ',54.5 ' + fx(24) + ',57 ' + fx(31.5) + ',61 L' + fx(12) + ',61.5 Z"/>' +
+      '<path d="M' + fx(-32) + ',85 C' + fx(-37) + ',94 ' + fx(-32) + ',105 ' + fx(-25.5) + ',112 L' + fx(-22.5) + ',91 Z"/>' +
+      '<path d="M' + fx(32) + ',85 C' + fx(37) + ',94 ' + fx(32) + ',105 ' + fx(25.5) + ',112 L' + fx(22.5) + ',91 Z"/>' +
     '</g>' +
+    // Full Squared Bodybuilding Pecs (klatka)
     '<g fill="' + fillFor('klatka') + '"' + groupAttr('klatka') + '>' +
-      '<path d="M' + fx(-1.8) + ',64 C' + fx(-12) + ',62 ' + fx(-25) + ',64 ' + fx(-30.5) + ',71 C' + fx(-32) + ',78 ' + fx(-29) + ',88 ' + fx(-20) + ',91 C' + fx(-11) + ',93 ' + fx(-3.5) + ',89 ' + fx(-1.8) + ',85 Z"/>' +
-      '<path d="M' + fx(1.8) + ',64 C' + fx(12) + ',62 ' + fx(25) + ',64 ' + fx(30.5) + ',71 C' + fx(32) + ',78 ' + fx(29) + ',88 ' + fx(20) + ',91 C' + fx(11) + ',93 ' + fx(3.5) + ',89 ' + fx(1.8) + ',85 Z"/>' +
-      '<path d="M' + fx(-26) + ',69 Q' + fx(-15) + ',65.5 ' + fx(-5) + ',69 M' + fx(26) + ',69 Q' + fx(15) + ',65.5 ' + fx(5) + ',69" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M' + fx(-1.6) + ',63.5 C' + fx(-12.5) + ',61.5 ' + fx(-26) + ',63.5 ' + fx(-31.8) + ',70.5 C' + fx(-33.5) + ',78 ' + fx(-30) + ',88.5 ' + fx(-20.5) + ',91.8 C' + fx(-11) + ',93.8 ' + fx(-3.2) + ',89.5 ' + fx(-1.6) + ',85 Z"/>' +
+      '<path d="M' + fx(1.6) + ',63.5 C' + fx(12.5) + ',61.5 ' + fx(26) + ',63.5 ' + fx(31.8) + ',70.5 C' + fx(33.5) + ',78 ' + fx(30) + ',88.5 ' + fx(20.5) + ',91.8 C' + fx(11) + ',93.8 ' + fx(3.2) + ',89.5 ' + fx(1.6) + ',85 Z"/>' +
+      '<path d="M' + fx(-27) + ',69 Q' + fx(-15.5) + ',65.2 ' + fx(-4.8) + ',68.8 M' + fx(27) + ',69 Q' + fx(15.5) + ',65.2 ' + fx(4.8) + ',68.8" fill="none" stroke="rgba(255,255,255,0.44)" stroke-width="1.35" stroke-linecap="round"/>' +
     '</g>' +
+    // Broad Capped Deltoids (barki)
     '<g fill="' + fillFor('barki') + '"' + groupAttr('barki') + '>' +
-      '<path d="M' + fx(-30) + ',61 C' + fx(-41) + ',59 ' + fx(-50) + ',66 ' + fx(-50.5) + ',77 C' + fx(-50.5) + ',85 ' + fx(-44) + ',90 ' + fx(-38) + ',87 C' + fx(-33) + ',83 ' + fx(-30) + ',73 ' + fx(-30) + ',61 Z"/>' +
-      '<path d="M' + fx(30) + ',61 C' + fx(41) + ',59 ' + fx(50) + ',66 ' + fx(50.5) + ',77 C' + fx(50.5) + ',85 ' + fx(44) + ',90 ' + fx(38) + ',87 C' + fx(33) + ',83 ' + fx(30) + ',73 ' + fx(30) + ',61 Z"/>' +
-      '<path d="M' + fx(-46) + ',69 Q' + fx(-42) + ',63 ' + fx(-34) + ',64 M' + fx(46) + ',69 Q' + fx(42) + ',63 ' + fx(34) + ',64" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M' + fx(-31) + ',60.5 C' + fx(-43) + ',58.5 ' + fx(-52.5) + ',65.5 ' + fx(-53) + ',77 C' + fx(-53) + ',85.5 ' + fx(-46) + ',90.5 ' + fx(-39.5) + ',87 C' + fx(-34) + ',83 ' + fx(-31) + ',73 ' + fx(-31) + ',60.5 Z"/>' +
+      '<path d="M' + fx(31) + ',60.5 C' + fx(43) + ',58.5 ' + fx(52.5) + ',65.5 ' + fx(53) + ',77 C' + fx(53) + ',85.5 ' + fx(46) + ',90.5 ' + fx(39.5) + ',87 C' + fx(34) + ',83 ' + fx(31) + ',73 ' + fx(31) + ',60.5 Z"/>' +
+      '<path d="M' + fx(-48) + ',68.5 Q' + fx(-43.5) + ',62.5 ' + fx(-35.5) + ',63.8 M' + fx(48) + ',68.5 Q' + fx(43.5) + ',62.5 ' + fx(35.5) + ',63.8" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.4" stroke-linecap="round"/>' +
     '</g>' +
+    // Thick Biceps + Sculpted Forearms (biceps)
     '<g fill="' + fillFor('biceps') + '"' + groupAttr('biceps') + '>' +
-      '<path d="M' + fx(-48) + ',86 C' + fx(-52) + ',94 ' + fx(-51.5) + ',106 ' + fx(-46) + ',114 C' + fx(-41) + ',115 ' + fx(-37) + ',107 ' + fx(-36.5) + ',96 C' + fx(-37) + ',89 ' + fx(-42) + ',85 ' + fx(-48) + ',86 Z"/>' +
-      '<path d="M' + fx(48) + ',86 C' + fx(52) + ',94 ' + fx(51.5) + ',106 ' + fx(46) + ',114 C' + fx(41) + ',115 ' + fx(37) + ',107 ' + fx(36.5) + ',96 C' + fx(37) + ',89 ' + fx(42) + ',85 ' + fx(48) + ',86 Z"/>' +
-      '<path d="M' + fx(-47) + ',92 Q' + fx(-46.5) + ',101 ' + fx(-43) + ',108 M' + fx(47) + ',92 Q' + fx(46.5) + ',101 ' + fx(43) + ',108" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M' + fx(-50.5) + ',85.5 C' + fx(-54.8) + ',94 ' + fx(-54.2) + ',106.5 ' + fx(-48.2) + ',114.5 C' + fx(-42.5) + ',115.5 ' + fx(-38.2) + ',107.5 ' + fx(-37.8) + ',96 C' + fx(-38.5) + ',88.5 ' + fx(-44) + ',84.5 ' + fx(-50.5) + ',85.5 Z"/>' +
+      '<path d="M' + fx(50.5) + ',85.5 C' + fx(54.8) + ',94 ' + fx(54.2) + ',106.5 ' + fx(48.2) + ',114.5 C' + fx(42.5) + ',115.5 ' + fx(38.2) + ',107.5 ' + fx(37.8) + ',96 C' + fx(38.5) + ',88.5 ' + fx(44) + ',84.5 ' + fx(50.5) + ',85.5 Z"/>' +
+      // Forearms (brachioradialis + flexors)
+      '<path d="M' + fx(-49.5) + ',115.5 C' + fx(-54.8) + ',122 ' + fx(-55.2) + ',133 ' + fx(-50.8) + ',143.5 L' + fx(-45.5) + ',144.5 C' + fx(-43.5) + ',135 ' + fx(-41.2) + ',125 ' + fx(-41.5) + ',116.5 Z"/>' +
+      '<path d="M' + fx(49.5) + ',115.5 C' + fx(54.8) + ',122 ' + fx(55.2) + ',133 ' + fx(50.8) + ',143.5 L' + fx(45.5) + ',144.5 C' + fx(43.5) + ',135 ' + fx(41.2) + ',125 ' + fx(41.5) + ',116.5 Z"/>' +
+      '<path d="M' + fx(-49) + ',92 Q' + fx(-48.5) + ',101 ' + fx(-45) + ',108.5 M' + fx(49) + ',92 Q' + fx(48.5) + ',101 ' + fx(45) + ',108.5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.25" stroke-linecap="round"/>' +
     '</g>' +
+    // Sculpted 6-Pack Abs + Obliques (brzuch)
     '<g fill="' + fillFor('brzuch') + '"' + groupAttr('brzuch') + '>' +
-      '<path d="M' + fx(-23) + ',95 C' + fx(-25) + ',105 ' + fx(-24) + ',118 ' + fx(-20) + ',128 L' + fx(-13) + ',126 C' + fx(-14) + ',116 ' + fx(-15) + ',105 ' + fx(-15) + ',95 Z" opacity="0.82"/>' +
-      '<path d="M' + fx(23) + ',95 C' + fx(25) + ',105 ' + fx(24) + ',118 ' + fx(20) + ',128 L' + fx(13) + ',126 C' + fx(14) + ',116 ' + fx(15) + ',105 ' + fx(15) + ',95 Z" opacity="0.82"/>' +
-      '<rect x="' + fx(-11.5) + '" y="94.5" width="10.2" height="9.5" rx="3.4"/>' +
-      '<rect x="' + fx(1.3) + '" y="94.5" width="10.2" height="9.5" rx="3.4"/>' +
-      '<rect x="' + fx(-11) + '" y="106" width="9.7" height="9.5" rx="3.4"/>' +
-      '<rect x="' + fx(1.3) + '" y="106" width="9.7" height="9.5" rx="3.4"/>' +
-      '<rect x="' + fx(-10) + '" y="117.5" width="8.7" height="10.5" rx="3.4"/>' +
-      '<rect x="' + fx(1.3) + '" y="117.5" width="8.7" height="10.5" rx="3.4"/>' +
+      '<path d="M' + fx(-23.5) + ',95 C' + fx(-25.5) + ',105 ' + fx(-24.2) + ',118 ' + fx(-20.2) + ',128 L' + fx(-13.2) + ',126 C' + fx(-14.2) + ',116 ' + fx(-15.2) + ',105 ' + fx(-15.2) + ',95 Z" opacity="0.86"/>' +
+      '<path d="M' + fx(23.5) + ',95 C' + fx(25.5) + ',105 ' + fx(24.2) + ',118 ' + fx(20.2) + ',128 L' + fx(13.2) + ',126 C' + fx(14.2) + ',116 ' + fx(15.2) + ',105 ' + fx(15.2) + ',95 Z" opacity="0.86"/>' +
+      '<rect x="' + fx(-11.8) + '" y="94.5" width="10.5" height="9.4" rx="3.2"/>' +
+      '<rect x="' + fx(1.3) + '" y="94.5" width="10.5" height="9.4" rx="3.2"/>' +
+      '<rect x="' + fx(-11.2) + '" y="105.8" width="9.9" height="9.4" rx="3.2"/>' +
+      '<rect x="' + fx(1.3) + '" y="105.8" width="9.9" height="9.4" rx="3.2"/>' +
+      '<path d="M' + fx(-10.2) + ',117 L' + fx(-1.4) + ',117 L' + fx(-1.4) + ',127.5 C' + fx(-4.8) + ',128.5 ' + fx(-8.8) + ',127 ' + fx(-9.8) + ',123 Z"/>' +
+      '<path d="M' + fx(10.2) + ',117 L' + fx(1.4) + ',117 L' + fx(1.4) + ',127.5 C' + fx(4.8) + ',128.5 ' + fx(8.8) + ',127 ' + fx(9.8) + ',123 Z"/>' +
     '</g>' +
-    '<g>' +
-      '<path d="M' + fx(-25.5) + ',130 L' + fx(25.5) + ',130 C' + fx(28.5) + ',143 ' + fx(30) + ',156 ' + fx(30.5) + ',163 L' + fx(6) + ',164 L' + fx(0) + ',150 L' + fx(-6) + ',164 L' + fx(-30.5) + ',163 C' + fx(-30) + ',156 ' + fx(-28.5) + ',143 ' + fx(-25.5) + ',130 Z" fill="url(#pShorts' + id + ')" stroke="#0F172A" stroke-width="0.9"/>' +
-      '<rect x="' + fx(-25.5) + '" y="129.5" width="51" height="5.5" rx="1.8" fill="#0F172A" opacity="0.88"/>' +
+    // Tight Dark Athletic Compression Shorts (Front)
+    '<g pointer-events="none">' +
+      '<path d="M' + fx(-25.8) + ',130 L' + fx(25.8) + ',130 C' + fx(29) + ',143 ' + fx(30.8) + ',156 ' + fx(31.2) + ',163 L' + fx(6) + ',164 L' + fx(0) + ',150.5 L' + fx(-6) + ',164 L' + fx(-31.2) + ',163 C' + fx(-30.8) + ',156 ' + fx(-29) + ',143 ' + fx(-25.8) + ',130 Z" fill="url(#pShorts' + id + ')" stroke="#0F172A" stroke-width="0.9"/>' +
+      '<rect x="' + fx(-25.8) + '" y="129.5" width="51.6" height="5.5" rx="1.6" fill="#0F172A" opacity="0.92"/>' +
+      '<line x1="' + fx(-25.2) + '" y1="133.5" x2="' + fx(25.2) + '" y2="133.5" stroke="rgba(20,184,166,0.55)" stroke-width="1"/>' +
     '</g>' +
+    // Massive Teardrop Quads (czworoglowe)
     '<g fill="' + fillFor('czworoglowe') + '"' + groupAttr('czworoglowe') + '>' +
-      '<path d="M' + fx(-29.5) + ',163 C' + fx(-32.5) + ',175 ' + fx(-30.5) + ',189 ' + fx(-24) + ',197 C' + fx(-18) + ',200 ' + fx(-12) + ',196 ' + fx(-10) + ',189 C' + fx(-7) + ',181 ' + fx(-7) + ',171 ' + fx(-7.5) + ',163 Z"/>' +
-      '<path d="M' + fx(29.5) + ',163 C' + fx(32.5) + ',175 ' + fx(30.5) + ',189 ' + fx(24) + ',197 C' + fx(18) + ',200 ' + fx(12) + ',196 ' + fx(10) + ',189 C' + fx(7) + ',181 ' + fx(7) + ',171 ' + fx(7.5) + ',163 Z"/>' +
-      '<path d="M' + fx(-21) + ',166 Q' + fx(-20) + ',180 ' + fx(-16) + ',193 M' + fx(21) + ',166 Q' + fx(20) + ',180 ' + fx(16) + ',193" fill="none" stroke="rgba(15,23,42,0.28)" stroke-width="0.9"/>' +
+      '<path d="M' + fx(-30.2) + ',163 C' + fx(-33.5) + ',175 ' + fx(-31.2) + ',189 ' + fx(-24.2) + ',197.5 C' + fx(-18) + ',200.5 ' + fx(-11.8) + ',196.5 ' + fx(-9.8) + ',189 C' + fx(-6.8) + ',181 ' + fx(-6.8) + ',171 ' + fx(-7.2) + ',163 Z"/>' +
+      '<path d="M' + fx(30.2) + ',163 C' + fx(33.5) + ',175 ' + fx(31.2) + ',189 ' + fx(24.2) + ',197.5 C' + fx(18) + ',200.5 ' + fx(11.8) + ',196.5 ' + fx(9.8) + ',189 C' + fx(6.8) + ',181 ' + fx(6.8) + ',171 ' + fx(7.2) + ',163 Z"/>' +
+      '<path d="M' + fx(-21.5) + ',166 Q' + fx(-20.2) + ',180 ' + fx(-16.2) + ',193.5 M' + fx(-14) + ',166 Q' + fx(-13) + ',178 ' + fx(-11.5) + ',189 M' + fx(21.5) + ',166 Q' + fx(20.2) + ',180 ' + fx(16.2) + ',193.5 M' + fx(14) + ',166 Q' + fx(13) + ',178 ' + fx(11.5) + ',189" fill="none" stroke="rgba(15,23,42,0.28)" stroke-width="0.85"/>' +
     '</g>' +
+    // Anatomical Front Calves — sculpted inner/outer gastrocnemius + tibialis contour (lydki)
     '<g fill="' + fillFor('lydki') + '"' + groupAttr('lydki') + '>' +
-      '<path d="M' + fx(-25) + ',210 C' + fx(-29.5) + ',219 ' + fx(-29.5) + ',232 ' + fx(-24) + ',244 C' + fx(-19) + ',246 ' + fx(-13) + ',242 ' + fx(-11.5) + ',232 C' + fx(-10.5) + ',221 ' + fx(-13) + ',213 ' + fx(-15.5) + ',210 Z"/>' +
-      '<path d="M' + fx(25) + ',210 C' + fx(29.5) + ',219 ' + fx(29.5) + ',232 ' + fx(24) + ',244 C' + fx(19) + ',246 ' + fx(13) + ',242 ' + fx(11.5) + ',232 C' + fx(10.5) + ',221 ' + fx(13) + ',213 ' + fx(15.5) + ',210 Z"/>' +
+      '<path d="M' + fx(-25.2) + ',209 C' + fx(-29.8) + ',218 ' + fx(-29.5) + ',231 ' + fx(-24.8) + ',245 C' + fx(-22) + ',244 ' + fx(-20.5) + ',234 ' + fx(-20.8) + ',220 C' + fx(-21) + ',214 ' + fx(-23) + ',210 ' + fx(-25.2) + ',209 Z"/>' +
+      '<path d="M' + fx(-15.5) + ',210 C' + fx(-12.5) + ',214 ' + fx(-10.5) + ',223 ' + fx(-11.5) + ',234 C' + fx(-12.5) + ',241 ' + fx(-15) + ',244 ' + fx(-17.2) + ',243 C' + fx(-16.8) + ',233 ' + fx(-16.8) + ',220 ' + fx(-15.5) + ',210 Z"/>' +
+      '<path d="M' + fx(25.2) + ',209 C' + fx(29.8) + ',218 ' + fx(29.5) + ',231 ' + fx(24.8) + ',245 C' + fx(22) + ',244 ' + fx(20.5) + ',234 ' + fx(20.8) + ',220 C' + fx(21) + ',214 ' + fx(23) + ',210 ' + fx(25.2) + ',209 Z"/>' +
+      '<path d="M' + fx(15.5) + ',210 C' + fx(12.5) + ',214 ' + fx(10.5) + ',223 ' + fx(11.5) + ',234 C' + fx(12.5) + ',241 ' + fx(15) + ',244 ' + fx(17.2) + ',243 C' + fx(16.8) + ',233 ' + fx(16.8) + ',220 ' + fx(15.5) + ',210 Z"/>' +
     '</g>';
 
   function backBase(cx) {
     const x = dx => f1(cx + dx);
     return '<g filter="url(#pDrop' + id + ')" pointer-events="none">' +
-      '<ellipse cx="' + cx + '" cy="272" rx="50" ry="6.5" fill="url(#pShd' + id + ')"/>' +
-      '<ellipse cx="' + x(-12.5) + '" cy="31" rx="2.4" ry="4.4" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.6"/>' +
-      '<ellipse cx="' + x(12.5) + '" cy="31" rx="2.4" ry="4.4" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.6"/>' +
-      '<path d="M' + x(-10) + ',40 L' + x(-13) + ',53 L' + x(-31) + ',61 L' + x(31) + ',61 L' + x(13) + ',53 L' + x(10) + ',40 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(-12) + ',27 C' + x(-12.5) + ',16 ' + x(-7.5) + ',12 ' + x(0) + ',12 C' + x(7.5) + ',12 ' + x(12.5) + ',16 ' + x(12) + ',27 C' + x(11.6) + ',35 ' + x(9) + ',42 ' + x(0) + ',43 C' + x(-9) + ',42 ' + x(-11.6) + ',35 ' + x(-12) + ',27 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-12) + ',28 C' + x(-12.8) + ',17 ' + x(-8) + ',11 ' + x(0) + ',11 C' + x(8) + ',11 ' + x(12.8) + ',17 ' + x(12) + ',28 C' + x(10.5) + ',34 ' + x(7.5) + ',37 ' + x(0) + ',37.5 C' + x(-7.5) + ',37 ' + x(-10.5) + ',34 ' + x(-12) + ',28 Z" fill="url(#pHair' + id + ')"/>' +
-      '<path d="M' + x(-34) + ',61 C' + x(-39) + ',76 ' + x(-36) + ',95 ' + x(-28) + ',109 C' + x(-24) + ',118 ' + x(-23) + ',126 ' + x(-25) + ',134 L' + x(25) + ',134 C' + x(23) + ',126 ' + x(24) + ',118 ' + x(28) + ',109 C' + x(36) + ',95 ' + x(39) + ',76 ' + x(34) + ',61 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-33) + ',60 C' + x(-45) + ',61 ' + x(-51) + ',70 ' + x(-49) + ',82 C' + x(-52.5) + ',92 ' + x(-52) + ',103 ' + x(-48) + ',112 C' + x(-53) + ',122 ' + x(-54) + ',135 ' + x(-50) + ',146 L' + x(-44) + ',148 C' + x(-42) + ',136 ' + x(-39) + ',124 ' + x(-38) + ',113 C' + x(-34) + ',103 ' + x(-33) + ',92 ' + x(-33) + ',80 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(33) + ',60 C' + x(45) + ',61 ' + x(51) + ',70 ' + x(49) + ',82 C' + x(52.5) + ',92 ' + x(52) + ',103 ' + x(48) + ',112 C' + x(53) + ',122 ' + x(54) + ',135 ' + x(50) + ',146 L' + x(44) + ',148 C' + x(42) + ',136 ' + x(39) + ',124 ' + x(38) + ',113 C' + x(34) + ',103 ' + x(33) + ',92 ' + x(33) + ',80 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-50.5) + ',145 C' + x(-52.5) + ',150 ' + x(-51) + ',157 ' + x(-46.5) + ',158 C' + x(-43) + ',158.5 ' + x(-41.5) + ',153 ' + x(-43) + ',147 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(50.5) + ',145 C' + x(52.5) + ',150 ' + x(51) + ',157 ' + x(46.5) + ',158 C' + x(43) + ',158.5 ' + x(41.5) + ',153 ' + x(43) + ',147 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.7"/>' +
-      '<path d="M' + x(-25) + ',134 C' + x(-32) + ',152 ' + x(-32) + ',174 ' + x(-26) + ',194 C' + x(-24.5) + ',202 ' + x(-30) + ',216 ' + x(-28.5) + ',232 C' + x(-27) + ',244 ' + x(-24.5) + ',252 ' + x(-23.5) + ',259 L' + x(-13) + ',259 C' + x(-12) + ',250 ' + x(-10) + ',240 ' + x(-10) + ',228 C' + x(-10) + ',214 ' + x(-12) + ',203 ' + x(-12) + ',194 C' + x(-7) + ',176 ' + x(-4) + ',156 ' + x(-3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(25) + ',134 C' + x(32) + ',152 ' + x(32) + ',174 ' + x(26) + ',194 C' + x(24.5) + ',202 ' + x(30) + ',216 ' + x(28.5) + ',232 C' + x(27) + ',244 ' + x(24.5) + ',252 ' + x(23.5) + ',259 L' + x(13) + ',259 C' + x(12) + ',250 ' + x(10) + ',240 ' + x(10) + ',228 C' + x(10) + ',214 ' + x(12) + ',203 ' + x(12) + ',194 C' + x(7) + ',176 ' + x(4) + ',156 ' + x(3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="#475569" stroke-width="0.75"/>' +
-      '<path d="M' + x(-23.5) + ',257 L' + x(-12.5) + ',257 C' + x(-11) + ',262 ' + x(-10.5) + ',267 ' + x(-11.5) + ',270 L' + x(-24.5) + ',270 C' + x(-25.5) + ',267 ' + x(-25) + ',262 ' + x(-23.5) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
-      '<rect x="' + x(-24.8) + '" y="268" width="13.5" height="2.6" rx="0.8" fill="#F1F5F9"/>' +
-      '<path d="M' + x(23.5) + ',257 L' + x(12.5) + ',257 C' + x(11) + ',262 ' + x(10.5) + ',267 ' + x(11.5) + ',270 L' + x(24.5) + ',270 C' + x(25.5) + ',267 ' + x(25) + ',262 ' + x(23.5) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
-      '<rect x="' + x(11.3) + '" y="268" width="13.5" height="2.6" rx="0.8" fill="#F1F5F9"/>' +
+      '<ellipse cx="' + cx + '" cy="273" rx="52" ry="6.2" fill="url(#pShd' + id + ')"/>' +
+      '<ellipse cx="' + x(-12.2) + '" cy="30" rx="2.1" ry="4.2" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.6"/>' +
+      '<ellipse cx="' + x(12.2) + '" cy="30" rx="2.1" ry="4.2" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.6"/>' +
+      '<path d="M' + x(-10) + ',40 L' + x(-13.5) + ',52.5 L' + x(-32) + ',61 L' + x(32) + ',61 L' + x(13.5) + ',52.5 L' + x(10) + ',40 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      '<path d="M' + x(-11.8) + ',26 C' + x(-12.2) + ',15.5 ' + x(-7.5) + ',11.5 ' + x(0) + ',11.5 C' + x(7.5) + ',11.5 ' + x(12.2) + ',15.5 ' + x(11.8) + ',26 C' + x(11.4) + ',34 ' + x(9) + ',41.5 ' + x(0) + ',42.5 C' + x(-9) + ',41.5 ' + x(-11.4) + ',34 ' + x(-11.8) + ',26 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      '<path d="M' + x(-11.8) + ',27.5 C' + x(-12.6) + ',16.5 ' + x(-8) + ',10.5 ' + x(0) + ',10.5 C' + x(8) + ',10.5 ' + x(12.6) + ',16.5 ' + x(11.8) + ',27.5 C' + x(10.2) + ',33.5 ' + x(7.2) + ',36.5 ' + x(0) + ',37 C' + x(-7.2) + ',36.5 ' + x(-10.2) + ',33.5 ' + x(-11.8) + ',27.5 Z" fill="url(#pHair' + id + ')"/>' +
+      // Wide Back V-Taper Torso
+      '<path d="M' + x(-35.5) + ',61 C' + x(-40.5) + ',76 ' + x(-37) + ',95 ' + x(-28.5) + ',109 C' + x(-24) + ',118 ' + x(-23) + ',126 ' + x(-25.5) + ',134 L' + x(25.5) + ',134 C' + x(23) + ',126 ' + x(24) + ',118 ' + x(28.5) + ',109 C' + x(37) + ',95 ' + x(40.5) + ',76 ' + x(35.5) + ',61 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Muscular Back Arms
+      '<path d="M' + x(-34) + ',60 C' + x(-47) + ',60.5 ' + x(-53.5) + ',70 ' + x(-51.5) + ',82 C' + x(-55.5) + ',92 ' + x(-55) + ',103 ' + x(-50.5) + ',112 C' + x(-56) + ',122 ' + x(-56.5) + ',134 ' + x(-51.5) + ',146 L' + x(-45) + ',148 C' + x(-42.5) + ',136 ' + x(-39.5) + ',124 ' + x(-38.5) + ',113 C' + x(-35) + ',103 ' + x(-34) + ',92 ' + x(-34) + ',80 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      '<path d="M' + x(34) + ',60 C' + x(47) + ',60.5 ' + x(53.5) + ',70 ' + x(51.5) + ',82 C' + x(55.5) + ',92 ' + x(55) + ',103 ' + x(50.5) + ',112 C' + x(56) + ',122 ' + x(56.5) + ',134 ' + x(51.5) + ',146 L' + x(45) + ',148 C' + x(42.5) + ',136 ' + x(39.5) + ',124 ' + x(38.5) + ',113 C' + x(35) + ',103 ' + x(34) + ',92 ' + x(34) + ',80 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Sculpted Hands (Back)
+      '<path d="M' + x(-51.5) + ',145.5 C' + x(-53.5) + ',150.5 ' + x(-53) + ',156.5 ' + x(-49) + ',159.5 C' + x(-46.8) + ',160.2 ' + x(-45.2) + ',157.5 ' + x(-45.2) + ',154.5 C' + x(-43.2) + ',154.5 ' + x(-42.2) + ',151.8 ' + x(-44.5) + ',147.2 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      '<path d="M' + x(51.5) + ',145.5 C' + x(53.5) + ',150.5 ' + x(53) + ',156.5 ' + x(49) + ',159.5 C' + x(46.8) + ',160.2 ' + x(45.2) + ',157.5 ' + x(45.2) + ',154.5 C' + x(43.2) + ',154.5 ' + x(42.2) + ',151.8 ' + x(44.5) + ',147.2 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.7"/>' +
+      // Back Legs
+      '<path d="M' + x(-25.5) + ',134 C' + x(-33) + ',152 ' + x(-33) + ',174 ' + x(-26.5) + ',194 C' + x(-25) + ',202 ' + x(-30.5) + ',216 ' + x(-29) + ',232 C' + x(-27.5) + ',244 ' + x(-24.8) + ',252 ' + x(-23.8) + ',259 L' + x(-13) + ',259 C' + x(-12) + ',250 ' + x(-10) + ',240 ' + x(-10) + ',228 C' + x(-10) + ',214 ' + x(-12) + ',203 ' + x(-12) + ',194 C' + x(-7) + ',176 ' + x(-4) + ',156 ' + x(-3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      '<path d="M' + x(25.5) + ',134 C' + x(33) + ',152 ' + x(33) + ',174 ' + x(26.5) + ',194 C' + x(25) + ',202 ' + x(30.5) + ',216 ' + x(29) + ',232 C' + x(27.5) + ',244 ' + x(24.8) + ',252 ' + x(23.8) + ',259 L' + x(13) + ',259 C' + x(12) + ',250 ' + x(10) + ',240 ' + x(10) + ',228 C' + x(10) + ',214 ' + x(12) + ',203 ' + x(12) + ',194 C' + x(7) + ',176 ' + x(4) + ',156 ' + x(3) + ',142 Z" fill="url(#pBody' + id + ')" stroke="var(--rec-outline,#475569)" stroke-width="0.75"/>' +
+      // Back Shoes
+      '<path d="M' + x(-23.8) + ',257 L' + x(-12.5) + ',257 C' + x(-11) + ',262 ' + x(-10.5) + ',267 ' + x(-11.5) + ',270 L' + x(-24.8) + ',270 C' + x(-25.8) + ',267 ' + x(-25.2) + ',262 ' + x(-23.8) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
+      '<rect x="' + x(-25) + '" y="268" width="13.8" height="2.5" rx="0.8" fill="#E2E8F0"/>' +
+      '<path d="M' + x(23.8) + ',257 L' + x(12.5) + ',257 C' + x(11) + ',262 ' + x(10.5) + ',267 ' + x(11.5) + ',270 L' + x(24.8) + ',270 C' + x(25.8) + ',267 ' + x(25.2) + ',262 ' + x(23.8) + ',257 Z" fill="url(#pShoe' + id + ')" stroke="#0F172A" stroke-width="0.7"/>' +
+      '<rect x="' + x(11.2) + '" y="268" width="13.8" height="2.5" rx="0.8" fill="#E2E8F0"/>' +
     '</g>';
   }
 
   const backMuscles =
+    // Full Cohesive V-Taper Back: Traps + Infraspinatus/Teres + Wide Lats + Erectors (plecy)
     '<g fill="' + fillFor('plecy') + '"' + groupAttr('plecy') + '>' +
-      '<path d="M' + bx(0) + ',47 C' + bx(-8) + ',52 ' + bx(-20) + ',57 ' + bx(-29) + ',62 C' + bx(-22) + ',72 ' + bx(-12) + ',82 ' + bx(0) + ',95 C' + bx(12) + ',82 ' + bx(22) + ',72 ' + bx(29) + ',62 C' + bx(20) + ',57 ' + bx(8) + ',52 ' + bx(0) + ',47 Z"/>' +
-      '<path d="M' + bx(-32) + ',72 C' + bx(-37) + ',84 ' + bx(-34) + ',100 ' + bx(-24) + ',116 L' + bx(-10) + ',124 C' + bx(-8) + ',110 ' + bx(-8) + ',95 ' + bx(-13) + ',84 Z"/>' +
-      '<path d="M' + bx(32) + ',72 C' + bx(37) + ',84 ' + bx(34) + ',100 ' + bx(24) + ',116 L' + bx(10) + ',124 C' + bx(8) + ',110 ' + bx(8) + ',95 ' + bx(13) + ',84 Z"/>' +
-      '<path d="M' + bx(-9) + ',102 C' + bx(-11) + ',112 ' + bx(-11) + ',123 ' + bx(-9) + ',130 L' + bx(-1.8) + ',130 L' + bx(-1.8) + ',102 Z" opacity="0.88"/>' +
-      '<path d="M' + bx(9) + ',102 C' + bx(11) + ',112 ' + bx(11) + ',123 ' + bx(9) + ',130 L' + bx(1.8) + ',130 L' + bx(1.8) + ',102 Z" opacity="0.88"/>' +
-      '<line x1="' + bx(0) + '" y1="56" x2="' + bx(0) + '" y2="128" stroke="rgba(15,23,42,0.35)" stroke-width="1.2"/>' +
+      // Upper back scapular layer (fills gap between traps and lats)
+      '<path d="M' + bx(-32.5) + ',63 L' + bx(-14) + ',63 L' + bx(-11) + ',88 L' + bx(-34) + ',78 Z" opacity="0.92"/>' +
+      '<path d="M' + bx(32.5) + ',63 L' + bx(14) + ',63 L' + bx(11) + ',88 L' + bx(34) + ',78 Z" opacity="0.92"/>' +
+      // Massive Diamond Trapezius
+      '<path d="M' + bx(0) + ',46.5 C' + bx(-8.5) + ',51.5 ' + bx(-21) + ',56.5 ' + bx(-31) + ',61.5 C' + bx(-23) + ',72 ' + bx(-12.5) + ',82 ' + bx(0) + ',96 C' + bx(12.5) + ',82 ' + bx(23) + ',72 ' + bx(31) + ',61.5 C' + bx(21) + ',56.5 ' + bx(8.5) + ',51.5 ' + bx(0) + ',46.5 Z"/>' +
+      // Wide Lat Wings
+      '<path d="M' + bx(-34) + ',73 C' + bx(-39) + ',85 ' + bx(-35.5) + ',101 ' + bx(-24.8) + ',117 L' + bx(-10.2) + ',125 C' + bx(-8) + ',111 ' + bx(-8) + ',95 ' + bx(-13.5) + ',84 Z"/>' +
+      '<path d="M' + bx(34) + ',73 C' + bx(39) + ',85 ' + bx(35.5) + ',101 ' + bx(24.8) + ',117 L' + bx(10.2) + ',125 C' + bx(8) + ',111 ' + bx(8) + ',95 ' + bx(13.5) + ',84 Z"/>' +
+      // Spinal Erectors
+      '<path d="M' + bx(-9.5) + ',101 C' + bx(-11.2) + ',112 ' + bx(-11.2) + ',123 ' + bx(-9.2) + ',130 L' + bx(-1.6) + ',130 L' + bx(-1.6) + ',101 Z" opacity="0.92"/>' +
+      '<path d="M' + bx(9.5) + ',101 C' + bx(11.2) + ',112 ' + bx(11.2) + ',123 ' + bx(9.2) + ',130 L' + bx(1.6) + ',130 L' + bx(1.6) + ',101 Z" opacity="0.92"/>' +
+      // Crisp Spine Groove
+      '<line x1="' + bx(0) + '" y1="55" x2="' + bx(0) + '" y2="128" stroke="rgba(15,23,42,0.36)" stroke-width="1.2"/>' +
     '</g>' +
+    // Rear & Lateral Delts (barki)
     '<g fill="' + fillFor('barki') + '"' + groupAttr('barki') + '>' +
-      '<path d="M' + bx(-30) + ',61 C' + bx(-41) + ',59 ' + bx(-50) + ',66 ' + bx(-50.5) + ',77 C' + bx(-50.5) + ',85 ' + bx(-44) + ',89 ' + bx(-37) + ',86 C' + bx(-32) + ',82 ' + bx(-30) + ',73 ' + bx(-30) + ',61 Z"/>' +
-      '<path d="M' + bx(30) + ',61 C' + bx(41) + ',59 ' + bx(50) + ',66 ' + bx(50.5) + ',77 C' + bx(50.5) + ',85 ' + bx(44) + ',89 ' + bx(37) + ',86 C' + bx(32) + ',82 ' + bx(30) + ',73 ' + bx(30) + ',61 Z"/>' +
+      '<path d="M' + bx(-31) + ',60.5 C' + bx(-43) + ',58.5 ' + bx(-52.5) + ',65.5 ' + bx(-53) + ',77 C' + bx(-53) + ',85 ' + bx(-46) + ',89.5 ' + bx(-38.5) + ',86.5 C' + bx(-33) + ',82 ' + bx(-31) + ',73 ' + bx(-31) + ',60.5 Z"/>' +
+      '<path d="M' + bx(31) + ',60.5 C' + bx(43) + ',58.5 ' + bx(52.5) + ',65.5 ' + bx(53) + ',77 C' + bx(53) + ',85 ' + bx(46) + ',89.5 ' + bx(38.5) + ',86.5 C' + bx(33) + ',82 ' + bx(31) + ',73 ' + bx(31) + ',60.5 Z"/>' +
     '</g>' +
+    // Horseshoe Triceps (triceps)
     '<g fill="' + fillFor('triceps') + '"' + groupAttr('triceps') + '>' +
-      '<path d="M' + bx(-48) + ',85 C' + bx(-52.5) + ',94 ' + bx(-51.5) + ',106 ' + bx(-46) + ',115 C' + bx(-40.5) + ',115 ' + bx(-36) + ',106 ' + bx(-35.5) + ',94 C' + bx(-36.5) + ',87 ' + bx(-42) + ',84 ' + bx(-48) + ',85 Z"/>' +
-      '<path d="M' + bx(48) + ',85 C' + bx(52.5) + ',94 ' + bx(51.5) + ',106 ' + bx(46) + ',115 C' + bx(40.5) + ',115 ' + bx(36) + ',106 ' + bx(35.5) + ',94 C' + bx(36.5) + ',87 ' + bx(42) + ',84 ' + bx(48) + ',85 Z"/>' +
-      '<path d="M' + bx(-45) + ',93 Q' + bx(-43.5) + ',101 ' + bx(-45.5) + ',109 M' + bx(45) + ',93 Q' + bx(43.5) + ',101 ' + bx(45.5) + ',109" fill="none" stroke="rgba(15,23,42,0.34)" stroke-width="0.95"/>' +
+      '<path d="M' + bx(-50.5) + ',84.5 C' + bx(-55) + ',93.5 ' + bx(-54) + ',106.5 ' + bx(-48.2) + ',115 C' + bx(-42.2) + ',115.5 ' + bx(-37.2) + ',106.5 ' + bx(-36.8) + ',94 C' + bx(-37.8) + ',87 ' + bx(-43.8) + ',83.5 ' + bx(-50.5) + ',84.5 Z"/>' +
+      '<path d="M' + bx(50.5) + ',84.5 C' + bx(55) + ',93.5 ' + bx(54) + ',106.5 ' + bx(48.2) + ',115 C' + bx(42.2) + ',115.5 ' + bx(37.2) + ',106.5 ' + bx(36.8) + ',94 C' + bx(37.8) + ',87 ' + bx(43.8) + ',83.5 ' + bx(50.5) + ',84.5 Z"/>' +
+      '<path d="M' + bx(-47) + ',92 Q' + bx(-45) + ',101 ' + bx(-47.5) + ',109.5 M' + bx(47) + ',92 Q' + bx(45) + ',101 ' + bx(47.5) + ',109.5" fill="none" stroke="rgba(15,23,42,0.34)" stroke-width="0.95"/>' +
     '</g>' +
-    '<g>' +
-      '<path d="M' + bx(-25.5) + ',130 L' + bx(25.5) + ',130 C' + bx(28.5) + ',143 ' + bx(30) + ',156 ' + bx(30.5) + ',163 L' + bx(6) + ',164 L' + bx(0) + ',152 L' + bx(-6) + ',164 L' + bx(-30.5) + ',163 C' + bx(-30) + ',156 ' + bx(-28.5) + ',143 ' + bx(-25.5) + ',130 Z" fill="url(#pShorts' + id + ')" stroke="#0F172A" stroke-width="0.9"/>' +
-      '<rect x="' + bx(-25.5) + '" y="129.5" width="51" height="5.5" rx="1.8" fill="#0F172A" opacity="0.88"/>' +
+    // Back Forearms (part of biceps & forearms group)
+    '<g fill="' + fillFor('biceps') + '"' + groupAttr('biceps') + '>' +
+      '<path d="M' + bx(-49.5) + ',115.5 C' + bx(-54.8) + ',122 ' + bx(-55.2) + ',133 ' + bx(-50.8) + ',143.5 L' + bx(-45.5) + ',144.5 C' + bx(-43.5) + ',135 ' + bx(-41.2) + ',125 ' + bx(-41.5) + ',116.5 Z"/>' +
+      '<path d="M' + bx(49.5) + ',115.5 C' + bx(54.8) + ',122 ' + bx(55.2) + ',133 ' + bx(50.8) + ',143.5 L' + bx(45.5) + ',144.5 C' + bx(43.5) + ',135 ' + bx(41.2) + ',125 ' + bx(41.5) + ',116.5 Z"/>' +
     '</g>' +
+    // Tight Dark Athletic Compression Shorts (Back)
+    '<g pointer-events="none">' +
+      '<path d="M' + bx(-25.8) + ',130 L' + bx(25.8) + ',130 C' + bx(29) + ',143 ' + bx(30.8) + ',156 ' + bx(31.2) + ',163 L' + bx(6) + ',164 L' + bx(0) + ',152 L' + bx(-6) + ',164 L' + bx(-31.2) + ',163 C' + bx(-30.8) + ',156 ' + bx(-29) + ',143 ' + bx(-25.8) + ',130 Z" fill="url(#pShorts' + id + ')" stroke="#0F172A" stroke-width="0.9"/>' +
+      '<rect x="' + bx(-25.8) + '" y="129.5" width="51.6" height="5.5" rx="1.6" fill="#0F172A" opacity="0.92"/>' +
+      '<line x1="' + bx(-25.2) + '" y1="133.5" x2="' + bx(25.2) + '" y2="133.5" stroke="rgba(20,184,166,0.55)" stroke-width="1"/>' +
+    '</g>' +
+    // Sculpted Glutes + Hamstrings (dwuglowe)
     '<g fill="' + fillFor('dwuglowe') + '"' + groupAttr('dwuglowe') + '>' +
-      '<path d="M' + bx(-24) + ',136 C' + bx(-26) + ',146 ' + bx(-22) + ',157 ' + bx(-11) + ',158 C' + bx(-4) + ',158 ' + bx(-1.5) + ',150 ' + bx(-1.5) + ',140 Z" opacity="0.62"/>' +
-      '<path d="M' + bx(24) + ',136 C' + bx(26) + ',146 ' + bx(22) + ',157 ' + bx(11) + ',158 C' + bx(4) + ',158 ' + bx(1.5) + ',150 ' + bx(1.5) + ',140 Z" opacity="0.62"/>' +
-      '<path d="M' + bx(-28.5) + ',163 C' + bx(-31) + ',175 ' + bx(-28.5) + ',189 ' + bx(-23) + ',198 C' + bx(-17) + ',199 ' + bx(-12) + ',195 ' + bx(-10) + ',188 C' + bx(-7.5) + ',180 ' + bx(-7.5) + ',171 ' + bx(-8) + ',163 Z"/>' +
-      '<path d="M' + bx(28.5) + ',163 C' + bx(31) + ',175 ' + bx(28.5) + ',189 ' + bx(23) + ',198 C' + bx(17) + ',199 ' + bx(12) + ',195 ' + bx(10) + ',188 C' + bx(7.5) + ',180 ' + bx(7.5) + ',171 ' + bx(8) + ',163 Z"/>' +
+      '<path d="M' + bx(-24.8) + ',136.5 C' + bx(-27) + ',147 ' + bx(-22.5) + ',158 ' + bx(-11) + ',159 C' + bx(-4) + ',159 ' + bx(-1.4) + ',150.5 ' + bx(-1.4) + ',139.5 Z" opacity="0.72"/>' +
+      '<path d="M' + bx(24.8) + ',136.5 C' + bx(27) + ',147 ' + bx(22.5) + ',158 ' + bx(11) + ',159 C' + bx(4) + ',159 ' + bx(1.4) + ',150.5 ' + bx(1.4) + ',139.5 Z" opacity="0.72"/>' +
+      '<path d="M' + bx(-29.2) + ',163 C' + bx(-32) + ',175 ' + bx(-29.2) + ',189 ' + bx(-23.2) + ',198 C' + bx(-17) + ',199.5 ' + bx(-11.8) + ',195.5 ' + bx(-9.8) + ',188 C' + bx(-7.2) + ',180 ' + bx(-7.2) + ',171 ' + bx(-7.8) + ',163 Z"/>' +
+      '<path d="M' + bx(29.2) + ',163 C' + bx(32) + ',175 ' + bx(29.2) + ',189 ' + bx(23.2) + ',198 C' + bx(17) + ',199.5 ' + bx(11.8) + ',195.5 ' + bx(9.8) + ',188 C' + bx(7.2) + ',180 ' + bx(7.2) + ',171 ' + bx(7.8) + ',163 Z"/>' +
+      '<path d="M' + bx(-19.5) + ',166 L' + bx(-18) + ',194 M' + bx(19.5) + ',166 L' + bx(18) + ',194" fill="none" stroke="rgba(15,23,42,0.28)" stroke-width="0.85"/>' +
     '</g>' +
+    // Diamond Back Calves + Achilles Tendon (lydki)
     '<g fill="' + fillFor('lydki') + '"' + groupAttr('lydki') + '>' +
-      '<path d="M' + bx(-25.5) + ',208 C' + bx(-30.5) + ',217 ' + bx(-30) + ',232 ' + bx(-23.5) + ',244 C' + bx(-18.5) + ',245 ' + bx(-12.5) + ',241 ' + bx(-11) + ',230 C' + bx(-10) + ',219 ' + bx(-13) + ',211 ' + bx(-16) + ',208 Z"/>' +
-      '<path d="M' + bx(25.5) + ',208 C' + bx(30.5) + ',217 ' + bx(30) + ',232 ' + bx(23.5) + ',244 C' + bx(18.5) + ',245 ' + bx(12.5) + ',241 ' + bx(11) + ',230 C' + bx(10) + ',219 ' + bx(13) + ',211 ' + bx(16) + ',208 Z"/>' +
-      '<path d="M' + bx(-19.5) + ',213 L' + bx(-19) + ',228 L' + bx(-18.5) + ',252 M' + bx(19.5) + ',213 L' + bx(19) + ',228 L' + bx(18.5) + ',252" fill="none" stroke="rgba(15,23,42,0.34)" stroke-width="0.9"/>' +
+      '<path d="M' + bx(-26) + ',207.5 C' + bx(-31.2) + ',217 ' + bx(-30.5) + ',232 ' + bx(-23.8) + ',244.5 C' + bx(-18.5) + ',245.5 ' + bx(-12.2) + ',241.5 ' + bx(-10.8) + ',230 C' + bx(-9.8) + ',219 ' + bx(-12.8) + ',210.5 ' + bx(-15.8) + ',207.5 Z"/>' +
+      '<path d="M' + bx(26) + ',207.5 C' + bx(31.2) + ',217 ' + bx(30.5) + ',232 ' + bx(23.8) + ',244.5 C' + bx(18.5) + ',245.5 ' + bx(12.2) + ',241.5 ' + bx(10.8) + ',230 C' + bx(9.8) + ',219 ' + bx(12.8) + ',210.5 ' + bx(15.8) + ',207.5 Z"/>' +
+      '<path d="M' + bx(-19.5) + ',212 L' + bx(-19) + ',228 L' + bx(-18.5) + ',252 M' + bx(19.5) + ',212 L' + bx(19) + ',228 L' + bx(18.5) + ',252" fill="none" stroke="rgba(15,23,42,0.34)" stroke-width="0.9"/>' +
     '</g>';
 
+  const lblFront = isEn ? 'FRONT' : 'PRZÓD';
+  const lblBack = isEn ? 'BACK' : 'TYŁ';
   const labels = isRec
-    ? '<text x="' + fCx + '" y="290" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="1.2" fill="#475569">PRZÓD</text>' +
-      '<text x="' + bCx + '" y="290" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="1.2" fill="#475569">TYŁ</text>'
+    ? '<text x="' + fCx + '" y="291" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.4" fill="var(--rec-lbl,#475569)">' + lblFront + '</text>' +
+      '<text x="' + bCx + '" y="291" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.4" fill="var(--rec-lbl,#475569)">' + lblBack + '</text>'
     : '';
 
   return '<svg viewBox="0 0 380 ' + (isRec ? '298' : '278') + '" role="img" aria-label="Mapa mięśni">' +
@@ -2942,19 +3029,16 @@ function viewRegeneracja() {
 
   return '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🫀 Regeneracja mięśni</h2><span class="badge ' + recBadgeClass(avg) + '">Średnia: ' + avg + '%</span></div>' +
     '<div class="rec-studio">' +
-      '<div class="stage-3d stage-3d-rec" id="rec3dStage">' +
+      '<div class="rec-map-2d" id="rec2dStage">' +
         renderBodyMapSvg('recovery', rec, recSel) +
-        '<span class="stage-3d-hint">↻ 360° palcem</span>' +
       '</div>' +
-      '<div class="rec-3d-bar">' +
-        '<button type="button" data-rec3d="front">Przód</button>' +
-        '<button type="button" data-rec3d="back">Tył</button>' +
-        '<button type="button" data-rec3d="reset">Reset</button>' +
-      '</div>' +
+      (selObj
+        ? '<div class="rec-sel-pill"><i class="rec-dot" style="margin:0;background:' + recColor(rec[selObj.id].pct) + '"></i><span>' + esc(selObj.label) + '</span><span style="color:' + recColor(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '%</span><button type="button" class="rec-sel-clear" data-rec-clear="1" aria-label="Wyczyść">✕</button></div>'
+        : '<div class="rec-sel-pill hint">Dotknij partię mięśniową, aby sprawdzić szczegóły</div>') +
       '<div class="rec-legend">' +
         '<span><i class="rec-dot" style="background:#EF4444"></i>&lt;50% Zmęczone</span>' +
-        '<span><i class="rec-dot" style="background:#F97316"></i>50–89% Regeneracja</span>' +
-        '<span><i class="rec-dot" style="background:#22C55E"></i>90–100% Gotowe</span>' +
+        '<span><i class="rec-dot" style="background:#F59E0B"></i>50–89% Regeneracja</span>' +
+        '<span><i class="rec-dot" style="background:#10B981"></i>90–100% Gotowe</span>' +
       '</div>' +
     '</div>' +
     (selObj ? '<div class="card" style="border-color:var(--acc)"><div class="row between"><b>' + esc(selObj.label) + '</b><span class="badge ' + recBadgeClass(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '% · ' + recStatusPl(rec[selObj.id].pct) + '</span></div>' +
@@ -3348,14 +3432,7 @@ function tickTimer() {
 }
 setInterval(tickTimer, 1000);
 
-function mountRecovery3DIfReady() {
-  const stage = document.getElementById('rec3dStage');
-  if (!stage || !window.MT3D || !window.MT3D.isWebGLAvailable()) return;
-  const rec = calcRecovery();
-  window.MT3D.mountRecovery3D(stage, rec, recSel).then((sess) => {
-    if (tab === 'regeneracja' && sess) rec3DSession = sess;
-  }).catch(() => {});
-}
+function mountRecovery3DIfReady() { /* Regeneracja uses crisp 2D muscular SVG map */ }
 function mountInline3DIfReady() {
   startInlineDemos();
 }
@@ -3542,7 +3619,16 @@ document.addEventListener('click', e => {
   const cm = t.closest('[data-chart]');
   if (cm) { chartMode = cm.dataset.chart; const nameEl = $('#modal h2'); if (nameEl) openHowto(nameEl.textContent); return; }
 
-  // Regeneracja
+  // Regeneracja (2D mapa mięśni + lista partii)
+  const rcClr = t.closest('[data-rec-clear]');
+  if (rcClr) { recSel = null; render(); return; }
+  const recMus = t.closest('[data-muscle]');
+  if (recMus) {
+    const gid = recMus.getAttribute('data-muscle');
+    recSel = recSel === gid ? null : gid;
+    render();
+    return;
+  }
   const rg = t.closest('[data-recg]');
   if (rg) { recSel = recSel === rg.dataset.recg ? null : rg.dataset.recg; render(); return; }
 

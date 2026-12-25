@@ -184,11 +184,14 @@
     '<50% Zmęczone': '<50% Fatigued',
     '50–89% Regeneracja': '50–89% Recovering',
     '90–100% Gotowe': '90–100% Ready',
+    'PRZÓD': 'FRONT',
+    'TYŁ': 'BACK',
+    'Dotknij partię mięśniową, aby sprawdzić szczegóły': 'Tap a muscle group to see details',
     'Zmęczone': 'Fatigued',
     'W trakcie regeneracji': 'Recovering',
     'Gotowe do treningu': 'Ready to train',
     'Nigdy nie trenowane': 'Not trained yet',
-    'Ćwiczenia na tę partię (dotknij, aby zobaczyć animację):': 'Exercises for this muscle (tap for 3D demo):',
+    'Ćwiczenia na tę partię (dotknij, aby zobaczyć animację):': 'Exercises for this muscle (tap to see preview):',
 
     // Rest timer & Finish summary
     'Przerwa między seriami': 'Rest between sets',

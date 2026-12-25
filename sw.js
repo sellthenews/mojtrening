@@ -1,5 +1,5 @@
 /* MójTrening — Service Worker (offline + GitHub Pages subpath + 3D cache) */
-const CACHE = 'mojtrening-v12';
+const CACHE = 'mojtrening-v13';
 const PRECACHE = [
   './',
   './index.html',
