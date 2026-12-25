@@ -1,11 +1,15 @@
-/* MójTrening (v20-3d-anim) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v20';
+/* MójTrening (v21-handgrip-boxers-nav-icon) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v21';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
+  './icon.svg',
+  './favicon.svg',
   './icon-192.png',
   './icon-512.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png',
   './assets/i18n.js',
   './assets/supabase.min.js',
   './assets/3d/mojtrening-3d.js',

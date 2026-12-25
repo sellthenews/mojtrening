@@ -16,9 +16,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MójTrening">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json?v=21">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=21">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=21">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=21">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=21">
 <title>MójTrening — Dziennik treningowy</title>
 <style>
 :root,html[data-theme="sw"]{
@@ -78,7 +80,8 @@ button{border:0;cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
 header{padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-dot{width:34px;height:34px;border-radius:11px;background:var(--brand-grad);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;box-shadow:0 4px 14px rgba(20,184,166,0.34);flex-shrink:0}
+.brand-dot{width:34px;height:34px;border-radius:10px;background:#0B111A;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,184,166,0.28);flex-shrink:0;overflow:hidden}
+.brand-dot svg{width:100%;height:100%;display:block}
 h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2{font-size:17px;font-weight:700;margin:0 0 10px;letter-spacing:-0.01em}
 h3{font-size:15px;font-weight:700;margin:0 0 8px}
@@ -493,7 +496,7 @@ html[data-theme="jasny"] .deload-banner{background:rgba(234,88,12,0.08);border-c
 <div class="app">
   <header>
     <div class="brand">
-      <div class="brand-dot">M</div>
+      <div class="brand-dot" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hdrBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#070B12"/></linearGradient><radialGradient id="hdrGl" cx="50%" cy="14%" r="62%"><stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.32"/><stop offset="100%" stop-color="#0B111A" stop-opacity="0"/></radialGradient><linearGradient id="hdrM" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="50%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#hdrBg)"/><rect width="512" height="512" rx="112" fill="url(#hdrGl)"/><rect x="12" y="12" width="488" height="488" rx="102" fill="none" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="10"/><path d="M114 334V142h52l90 106 90-106h52v192h-50V216l-92 104-92-104v118z" fill="url(#hdrM)"/><rect x="128" y="378" width="256" height="14" rx="7" fill="#2DD4BF"/><rect x="148" y="356" width="20" height="56" rx="7" fill="#5EEAD4"/><rect x="344" y="356" width="20" height="56" rx="7" fill="#5EEAD4"/><rect x="122" y="365" width="18" height="38" rx="6" fill="#14B8A6"/><rect x="372" y="365" width="18" height="38" rx="6" fill="#14B8A6"/></svg></div>
       <h1>MójTrening</h1>
     </div>
     <div class="hdr-actions">
@@ -2561,6 +2564,7 @@ let setupDraftSoma = 'mezomorfik';
 let exOnlyMyEq = false;
 
 function openSetupModal(isEdit) {
+  navPushModal('setup');
   setupDraftEq = Array.isArray(db.equipment) && db.equipment.length ? [...db.equipment] : [...ALL_EQ_IDS];
   setupDraftGoal = getGoalObj().id;
   setupDraftSoma = getSomatotype();
@@ -3002,6 +3006,104 @@ let rest = null; // { endsAt, total, done, doneAt, label, minimized }
 let finishWorkoutId = null;
 let modalStack = [];
 let toastT = null;
+
+/* ===== v21: Historia nawigacji (prawidłowe cofanie przyciskiem/gestem Wstecz na telefonie) ===== */
+let navModalDepth = 0;
+let navIgnoringPop = false;
+let navLastExitBack = 0;
+let navInitialized = false;
+
+function navViewState(scrollY) {
+  return { mtNav: true, kind: 'view', tab, kontoSub, kontoProfTab, scrollY: typeof scrollY === 'number' ? scrollY : 0 };
+}
+function navSaveScroll() {
+  try {
+    if (history.state && history.state.mtNav && history.state.kind === 'view') {
+      history.replaceState({ ...history.state, scrollY: window.scrollY || 0 }, '');
+    }
+  } catch (e) {}
+}
+function navPushView() {
+  try {
+    if (!navInitialized) return;
+    history.pushState(navViewState(0), '');
+  } catch (e) {}
+}
+function navGoView(nextTab, nextKontoSub, nextKontoProfTab, resetScroll) {
+  const t2 = nextTab !== undefined ? nextTab : tab;
+  const ks2 = nextKontoSub !== undefined ? nextKontoSub : kontoSub;
+  const kp2 = nextKontoProfTab !== undefined ? nextKontoProfTab : kontoProfTab;
+  const changed = (t2 !== tab || ks2 !== kontoSub || kp2 !== kontoProfTab);
+  if (changed) navSaveScroll();
+  tab = t2; kontoSub = ks2; kontoProfTab = kp2;
+  if (changed) navPushView();
+  render();
+  if (resetScroll) window.scrollTo(0, 0);
+}
+function navPushModal(modalId) {
+  try {
+    if (!navInitialized) return;
+    if (history.state && history.state.mtNav && history.state.kind === 'modal' && history.state.modalId === modalId) return;
+    navSaveScroll();
+    navModalDepth++;
+    history.pushState({
+      mtNav: true,
+      kind: 'modal',
+      modalId: modalId || 'modal',
+      prevTab: tab,
+      prevKontoSub: kontoSub,
+      prevKontoProfTab: kontoProfTab,
+      prevScrollY: window.scrollY || 0
+    }, '');
+  } catch (e) {}
+}
+function navInitHistory() {
+  if (navInitialized) return;
+  navInitialized = true;
+  try {
+    history.replaceState({ mtNav: true, kind: 'base', tab, kontoSub, kontoProfTab, scrollY: 0 }, '');
+    history.pushState(navViewState(0), '');
+  } catch (e) {}
+}
+window.addEventListener('popstate', (e) => {
+  if (navIgnoringPop) { navIgnoringPop = false; return; }
+  const st = e.state;
+  const modEl = document.getElementById('modal');
+  const hasModal = !!(modEl && modEl.innerHTML.trim());
+  if (finishWorkoutId) {
+    finishWorkoutId = null;
+    if (navModalDepth > 0) navModalDepth--;
+    renderFinishOverlay();
+    const sy = (st && typeof st.scrollY === 'number') ? st.scrollY : 0;
+    requestAnimationFrame(() => window.scrollTo(0, sy));
+    return;
+  }
+  if (hasModal) {
+    if (navModalDepth > 0) navModalDepth--;
+    cloudModalOpen = false;
+    closeModal(true);
+    const sy = (st && typeof st.scrollY === 'number') ? st.scrollY : 0;
+    requestAnimationFrame(() => window.scrollTo(0, sy));
+    return;
+  }
+  if (st && st.mtNav && st.kind === 'view') {
+    tab = st.tab || 'trening';
+    kontoSub = st.kontoSub || 'profil';
+    kontoProfTab = st.kontoProfTab || 'avatar';
+    render();
+    const sy = typeof st.scrollY === 'number' ? st.scrollY : 0;
+    requestAnimationFrame(() => window.scrollTo(0, sy));
+    return;
+  }
+  if (!st || (st.mtNav && st.kind === 'base')) {
+    const now = Date.now();
+    if (now - navLastExitBack > 2000) {
+      navLastExitBack = now;
+      try { history.pushState(navViewState(window.scrollY || 0), ''); } catch (err) {}
+      toast('Naciśnij Wstecz jeszcze raz, aby wyjść');
+    }
+  }
+});
 let audioCtx = null;
 
 function toast(msg) {
@@ -3356,6 +3458,7 @@ function mountHowto3D(name) {
   }).then(s => { howto3DSession = s; }).catch(() => {});
 }
 function openHowto(name) {
+  navPushModal('howto:' + name);
   const m = $('#modal');
   if (m.innerHTML && !$('#modal .howtoOverlay')) modalStack.push(m.innerHTML);
   howtoExName = name;
@@ -4457,6 +4560,7 @@ function viewKonto() {
 
 /* ===== Modale: Profil, Pomiary, Pre-Workout Picker, Add Exercise ===== */
 function openProfileModal(editExisting) {
+  navPushModal('profile');
   const p = editExisting ? activeProfile() : null;
   $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
     '<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">' + (p ? 'Edytuj profil' : 'Utwórz profil') + '</h2><button class="x" id="mclose">✕</button></div>' +
@@ -4480,6 +4584,7 @@ function openProfileModal(editExisting) {
 }
 
 function openAddMeasModal() {
+  navPushModal('meas');
   $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
     '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">📏 Dodaj pomiar ciała</h2><button class="x" id="mclose">✕</button></div>' +
     '<div class="mut xs-txt" style="margin-bottom:10px">Wpisz tylko te wymiary, które dzisiaj mierzyłeś (np. biceps i klatkę).</div>' +
@@ -4503,6 +4608,7 @@ function openAddMeasModal() {
 }
 
 function openPinLoginModal(profId) {
+  navPushModal('pin');
   const p = (db.profiles || []).find(x => x.id === profId);
   if (!p) return;
   if (!p.pin) {
@@ -4522,6 +4628,7 @@ let preMode = 'workout'; // 'workout' | 'routine'
 let rtDraft = null; // { id, name, exercises, mode, days, interval, time }
 
 function openPrePicker(mode, keepSel) {
+  navPushModal('prepicker');
   preMode = mode || 'workout';
   if (!keepSel) preSel = [];
   preQ = ''; preGrp = ''; preEq = '';
@@ -4570,6 +4677,7 @@ function renderPrePicker() {
 }
 
 function openRoutineModal(editId, initialExercises) {
+  navPushModal('routine');
   const existing = editId ? plans().find(x => x.id === editId) : null;
   if (existing) {
     const sch = existing.schedule || {};
@@ -4630,6 +4738,7 @@ function renderRoutineModal() {
 }
 
 function openAddExPicker() {
+  navPushModal('addex');
   pickQ = ''; pickGrp = ''; pickEq = '';
   renderAddExPicker();
 }
@@ -4690,21 +4799,28 @@ function finishWorkout() {
   a.endedAt = Date.now();
   if (a.starter && a.starter.plan) starterProg()[a.starter.plan] = { last: a.starter.day, at: a.endedAt };
   db.workouts.push(a);
-  finishWorkoutId = a.id;
+  finishWorkoutId = a.id; navPushModal('finish');
   db.active = null; rest = null; inlineOpen = {};
   save(); renderRestHost(); render(); renderFinishOverlay(); launchConfetti();
 }
 
-function closeModal() {
+function closeModal(fromPopstate) {
   stopDemo();
   if (modalStack.length && $('#modal .howtoOverlay')) {
     $('#modal').innerHTML = modalStack.pop();
     if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+    if (!fromPopstate && navModalDepth > 0) { navModalDepth--; navIgnoringPop = true; try { history.back(); } catch (e) { navIgnoringPop = false; } }
     return;
   }
   if (howto3DSession && window.MT3D) { window.MT3D.unmount3D(); howto3DSession = null; }
+  const hadModal = !!($('#modal') && $('#modal').innerHTML.trim());
   modalStack = [];
   $('#modal').innerHTML = '';
+  if (hadModal && !fromPopstate && navModalDepth > 0) {
+    navModalDepth--;
+    navIgnoringPop = true;
+    try { history.back(); } catch (e) { navIgnoringPop = false; }
+  }
   if (tab === 'regeneracja') mountRecovery3DIfReady();
   else if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar') mountAvatar3DIfReady();
   else if (tab === 'trening' && db.active) mountInline3DIfReady();
@@ -4793,17 +4909,17 @@ document.addEventListener('click', e => {
   const t = e.target;
   // Nawigacja dolna
   const nb = t.closest('nav button[data-tab]');
-  if (nb) { tab = nb.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (nb) { navGoView(nb.dataset.tab, undefined, undefined, true); return; }
   // Klik w header profil
   if (t.closest('#hdrProfile')) {
     if (cloudUser || !activeProfile()) { openCloudModal('signin'); return; }
-    tab = 'konto'; kontoSub = 'profil'; render(); window.scrollTo(0, 0); return;
+    navGoView('konto', 'profil', undefined, true); return;
   }
   // Subtabs w Konto
   const ks = t.closest('[data-ksub]');
-  if (ks) { kontoSub = ks.dataset.ksub; render(); return; }
+  if (ks) { navGoView(undefined, ks.dataset.ksub, undefined, false); return; }
   const gt = t.closest('[data-goto]');
-  if (gt) { tab = 'konto'; kontoSub = gt.dataset.goto; render(); return; }
+  if (gt) { navGoView('konto', gt.dataset.goto, undefined, false); return; }
 
   // Zamykanie modala
   if (t.id === 'mbg' || t.id === 'mclose' || t.id === 'mclose2') { closeModal(); return; }
@@ -4931,8 +5047,8 @@ document.addEventListener('click', e => {
   if (t.id === 'manualRestBtn') { unlockAudio(); startRest('Przerwa ręczna'); return; }
 
   // Finish overlay
-  if (t.id === 'finishClose') { finishWorkoutId = null; renderFinishOverlay(); return; }
-  if (t.id === 'finishSeeRec') { finishWorkoutId = null; renderFinishOverlay(); tab = 'regeneracja'; render(); window.scrollTo(0, 0); return; }
+  if (t.id === 'finishClose') { finishWorkoutId = null; renderFinishOverlay(); if (navModalDepth > 0) { navModalDepth--; navIgnoringPop = true; try { history.back(); } catch (e) { navIgnoringPop = false; } } return; }
+  if (t.id === 'finishSeeRec') { finishWorkoutId = null; renderFinishOverlay(); if (navModalDepth > 0) { navModalDepth--; navIgnoringPop = true; try { history.back(); } catch (e) { navIgnoringPop = false; } } navGoView('regeneracja', undefined, undefined, true); return; }
 
   // Trening start & akcje aktywnego treningu
   if (t.id === 'start') { openPrePicker('workout'); return; }
@@ -5282,8 +5398,7 @@ document.addEventListener('click', e => {
   // Konto -> Profil: Sylwetka 3D i pomiary | Wykresy i rekordy
   const kp = t.closest('[data-kptab]');
   if (kp) {
-    kontoProfTab = kp.dataset.kptab === 'charts' ? 'charts' : 'avatar';
-    render();
+    navGoView(undefined, undefined, kp.dataset.kptab === 'charts' ? 'charts' : 'avatar', false);
     return;
   }
   // Somatotyp quick selector in Sylwetka 3D card
@@ -5376,6 +5491,7 @@ document.addEventListener('change', e => {
 
 applyTheme(settings().theme, false);
 applyLang(getLang(), false);
+navInitHistory();
 window.addEventListener('mt3d-ready', () => {
   if (tab === 'regeneracja' && !rec3DSession) mountRecovery3DIfReady();
   if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar' && !avatar3DSession) mountAvatar3DIfReady();
@@ -5633,6 +5749,7 @@ function cloudTranslateError(err) {
   return 'Nie udało się. Spróbuj ponownie.';
 }
 function openCloudModal(mode) {
+  navPushModal('cloud');
   if (mode) cloudMode = mode;
   cloudMsg = null;
   cloudModalOpen = true;
