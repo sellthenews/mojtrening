@@ -1,5 +1,5 @@
 /* MójTrening (v30-flagship-ui-smooth-anim) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v38';
+const CACHE = 'mojtrening-v39';
 const PRECACHE = [
   './',
   './index.html',

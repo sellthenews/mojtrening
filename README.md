@@ -29,6 +29,12 @@
 
 ---
 
-### Open-Source Licenses
-- 3D Human Model: Grab3D *Man Base Mesh* (**CC0 / Public Domain**)
+### Licencje / Licenses
+
+**Kod aplikacji / Application code:** [GNU AGPL-3.0](LICENSE).
+
+**Model 3D postaci („ludzik”) i animacje 3D (`assets/3d-anim/`, `assets/3d-anim-light/`):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) © 2026 Mateusz Płaszczyński (sellthenews). Wolno ich używać i przerabiać za darmo, pod warunkiem uznania autorstwa z linkiem do [MójTrening](https://sellthenews.github.io/mojtrening/) i [repozytorium](https://github.com/sellthenews/mojtrening), użycia niekomercyjnego oraz udostępniania przeróbek na tej samej licencji. Te zasoby **nie** są objęte licencją GNU AGPL-3.0. Szczegóły: [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
+
+**The 3D character model and the 3D animations (`assets/3d-anim/`, `assets/3d-anim-light/`):** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) © 2026 Mateusz Płaszczyński (sellthenews). You may use and adapt them for free if you credit the author with a link to [MójTrening](https://sellthenews.github.io/mojtrening/) and the [repository](https://github.com/sellthenews/mojtrening), keep the use non-commercial, and share adaptations under the same license. These assets are **not** covered by the GNU AGPL-3.0. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
+
 - 3D Engine: Three.js (**MIT**) & Draco Decoder (**Apache 2.0**)

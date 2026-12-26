@@ -1,6 +1,42 @@
 /* MójTrening — Full PL / EN Localization (100% offline, zero external deps) */
 (function () {
   const EXACT_EN = {
+    // v39
+    'Ulubione': 'Favorites',
+    '★ Ulubione': '★ Favorites',
+    'Udostępnij': 'Share',
+    '▶ Zacznij trening': '▶ Start workout',
+    'Notatka do ćwiczenia': 'Exercise note',
+    'Zapisz swoją wskazówkę, ustawienie ławki albo ciężar…': 'Save a cue, bench setting or weight…',
+    'Historia tego ćwiczenia': 'History of this exercise',
+    'Jeszcze nie wykonano tego ćwiczenia': 'This exercise has not been performed yet',
+    'Wykres progresu odblokuje się po 2 treningach': 'Progress chart unlocks after 2 workouts',
+    'Brakuje jeszcze 1 treningu.': '1 workout still needed.',
+    'Brakuje jeszcze 2 treningów.': '2 workouts still needed.',
+    'Objętość liczona dla 2 hantli (×2).': 'Volume counted for 2 dumbbells (×2).',
+    'Jak wykonać': 'How to perform',
+    'Zwiń kroki': 'Show less',
+    'Wskazówka trenera': 'Coach tip',
+    'Częste błędy': 'Common mistakes',
+    'Popraw to:': 'Fix it:',
+    'Zaangażowanie mięśni': 'Muscle involvement',
+    'Alternatywy i warianty': 'Alternatives and variations',
+    'ŁATWIEJ': 'EASIER',
+    'TRUDNIEJ': 'HARDER',
+    'CEL': 'TARGET',
+    '(1 hantla)': '(per DB)',
+    '2 hantle (waga 1 hantli, tonaż × 2)': '2 dumbbells (weight of 1 dumbbell, volume × 2)',
+    'Dodano do ulubionych': 'Added to favorites',
+    'Usunięto z ulubionych': 'Removed from favorites',
+    'Skopiowano opis ćwiczenia i link': 'Exercise link copied',
+    'Dodano do aktywnego treningu': 'Added to the active workout',
+    'To ćwiczenie jest już w treningu': 'This exercise is already in the workout',
+    'Prędkość animacji': 'Animation speed',
+    'Wielostawowe': 'Compound',
+    'Izolowane': 'Isolation',
+    'Nie ustawiono': 'Not set',
+    'Brak danych o mięśniach.': 'No muscle data yet.',
+
     // v38: własne ćwiczenia
     '🧍 Mapa mięśni': '🧍 Muscle map',
     '✏️ Edytuj własne ćwiczenie': '✏️ Edit custom exercise',
@@ -711,6 +747,12 @@
 
   // Ordered pattern replacements for dynamic Polish sentences (proper regex escapes!)
   const PATTERNS_EN = [
+    [/^Jeszcze (\d+) krok$/, 'Show $1 more step'],
+    [/^Jeszcze (\d+) kroki$/, 'Show $1 more steps'],
+    [/^Jeszcze (\d+) kroków$/, 'Show $1 more steps'],
+    [/^Sprzęt:\s*(.+)$/, (_, e) => 'Equipment: ' + (EXACT_EN[e.trim()] || e.trim())],
+    [/^Typ:\s*(.+)$/, (_, e) => 'Type: ' + (EXACT_EN[e.trim()] || e.trim())],
+
     [/^✨ Automatycznie dobrana animacja 3D:\s*(.+)$/, (_, n) => '✨ Automatically matched 3D animation: ' + translateDynamic(n)],
     [/^🎬 Wybrana animacja 3D:\s*(.+)$/, (_, n) => '🎬 Selected 3D animation: ' + translateDynamic(n)],
     [/^Dodano własne ćwiczenie:\s*(.+)$/, 'Custom exercise added: $1'],
