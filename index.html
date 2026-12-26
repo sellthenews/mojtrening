@@ -83,7 +83,7 @@ html[data-theme="jasny"]{
   --hdr-bg:rgba(241,245,249,0.82);
   --elev:0 10px 28px rgba(15,23,42,0.08);
   --elev-sm:0 4px 14px rgba(15,23,42,0.05);
-  --studio:#070B12;
+  --studio:#F1F5F9;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{
@@ -204,6 +204,7 @@ html[data-theme="jasny"] .badge.orange{color:#C2410C;background:rgba(234,88,12,0
 .studio-card svg{display:block;width:100%;height:auto}
 .studio-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:2}
 .studio-phase{background:rgba(15,23,42,0.78);color:#F8FAFC;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html[data-theme="jasny"] .studio-phase{background:rgba(255,255,255,0.88);color:#0F172A;border:1px solid rgba(15,23,42,0.12);box-shadow:0 2px 8px rgba(15,23,42,0.06)}
 .studio-tips{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 10px;background:rgba(241,245,249,0.92);border-top:1px solid #CBD5E1}
 .tip-badge{display:inline-flex;align-items:center;gap:4px;background:#0D9488;color:#FFFFFF;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(37,99,235,0.28)}
 .tip-badge::before{content:'•';font-size:13px;line-height:1;color:#93C5FD}
@@ -399,8 +400,8 @@ html[data-theme="sw"] .muscles{background:#111827;border-top-color:#263244;color
 .repdb-stage.is-anim3d img,.repdb-stage.is-anim3d video{padding:0;object-fit:contain;background:var(--studio)}
 html[data-theme="sw"] .repdb-stage.is-anim3d{background:var(--studio);border-bottom:1px solid #263244}
 html[data-theme="sw"] .repdb-stage.repdb-inline.is-anim3d{border:1px solid #263244}
-html[data-theme="jasny"] .repdb-stage.is-anim3d{background:var(--studio);border-bottom:1px solid #1F2937}
-html[data-theme="jasny"] .repdb-stage.repdb-inline.is-anim3d{border:1px solid #1F2937}
+html[data-theme="jasny"] .repdb-stage.is-anim3d{background:var(--studio);border-bottom:1px solid #E2E8F0}
+html[data-theme="jasny"] .repdb-stage.repdb-inline.is-anim3d{border:1px solid #CBD5E1}
 .anim3d-badge{position:absolute;top:9px;right:9px;z-index:3;background:rgba(15,23,42,.72);color:#2DD4BF;border:1px solid rgba(45,212,191,.35);font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
 html[data-theme="jasny"] .anim3d-badge{background:rgba(255,255,255,.88);color:#0F766E;border-color:rgba(15,118,110,.25)}
 .thumb.is-anim3d{background:#F1F5F9;border-color:#CBD5E1}
@@ -534,7 +535,7 @@ html[data-theme="jasny"] .studio-card{background:#FFFFFF;border-color:#D5DFEC;bo
 .repdb-stage video.anim-media,.repdb-stage img.anim-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--studio);opacity:0;transition:opacity .38s ease;user-select:none;-webkit-user-drag:none}
 .repdb-stage video.anim-media.is-ready,.repdb-stage img.anim-media.is-ready{opacity:1}
 .inline-studio{border-radius:16px;border:1px solid var(--line2);background:var(--studio);overflow:hidden}
-html[data-theme="jasny"] .inline-studio{border-color:#1F2937;background:var(--studio)}
+html[data-theme="jasny"] .inline-studio{border-color:#CBD5E1;background:var(--studio)}
 .muscles{gap:8px}
 .m-item.m-badge{padding:5px 10px;border-radius:999px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.28)}
 .m-item.m-badge.sec{background:rgba(249,115,22,0.12);border-color:rgba(249,115,22,0.28)}
@@ -2910,6 +2911,7 @@ function applyTheme(mode, persist) {
   if (avatar3DSession && avatar3DSession.refreshTheme) avatar3DSession.refreshTheme();
   if (rec3DSession && rec3DSession.refreshTheme) rec3DSession.refreshTheme();
   if (howto3DSession && howto3DSession.refreshTheme) howto3DSession.refreshTheme();
+  refreshAnimMediaTheme();
 }
 function plans() { if (!Array.isArray(db.plans)) db.plans = []; return db.plans; }
 function starterProg() { if (!db.starterProg || typeof db.starterProg !== 'object') db.starterProg = {}; return db.starterProg; }
@@ -3328,9 +3330,36 @@ const ANIM3D_MAP = {
   'Allahy na wyciągu': 'cable-crunch',
 };
 
-const ANIM_VER = '33';
+const ANIM_VER = '36';
+function isLightTheme() {
+  return document.documentElement.dataset.theme === 'jasny';
+}
 function animAssetUrl(slug, ext) {
-  return './assets/3d-anim/' + slug + '.' + ext + '?v=' + ANIM_VER;
+  const dir = (ext === 'mp4' && isLightTheme()) ? './assets/3d-anim-light/' : './assets/3d-anim/';
+  return dir + slug + '.' + ext + '?v=' + ANIM_VER;
+}
+function refreshAnimMediaTheme() {
+  document.querySelectorAll('.repdb-stage.is-anim3d').forEach(stage => {
+    const slug = stage.dataset.animSlug;
+    if (!slug) return;
+    const mp4 = animAssetUrl(slug, 'mp4');
+    const video = stage.querySelector('video.anim-media');
+    if (video) {
+      if (video.getAttribute('src') !== mp4) {
+        video.setAttribute('data-mp4', mp4);
+        video.src = mp4;
+        try { video.load(); } catch (e) {}
+        if (!prefersReducedMotion()) {
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      }
+    } else if (stage.dataset.mp4On !== '1') {
+      stage.dataset.mp4Probe = '';
+      const img = stage.querySelector('img.repdb-a');
+      if (img) probeMp4Upgrade(stage, mp4, img.getAttribute('src') || '', img.getAttribute('alt') || '');
+    }
+  });
 }
 function prefersReducedMotion() {
   try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
@@ -3348,7 +3377,7 @@ window.MT_ANIM_FALLBACK = function (video) {
 function animPlayerHtml(slug, alt) {
   const webp = animAssetUrl(slug, 'webp');
   const mp4 = animAssetUrl(slug, 'mp4');
-  return '<video class="anim-media" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="' + webp + '" data-mp4="' + mp4 + '" aria-label="' + esc(alt) + '" onloadeddata="this.classList.add(\'is-ready\')" onerror="window.MT_ANIM_FALLBACK&&MT_ANIM_FALLBACK(this)"></video>';
+  return '<video class="anim-media" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="' + webp + '" data-anim-slug="' + esc(slug) + '" data-mp4="' + mp4 + '" aria-label="' + esc(alt) + '" onloadeddata="this.classList.add(\'is-ready\')" onerror="window.MT_ANIM_FALLBACK&&MT_ANIM_FALLBACK(this)"></video>';
 }
 function swControlsPage() {
   try { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) { return false; }
@@ -3397,7 +3426,9 @@ function attachAnimVideo(v) {
   if (!v || v.dataset.bound === '1') return;
   v.dataset.bound = '1';
   const stage = v.parentNode;
-  const mp4 = v.getAttribute('data-mp4');
+  const slug = v.getAttribute('data-anim-slug') || '';
+  if (stage && slug) stage.dataset.animSlug = slug;
+  const mp4 = slug ? animAssetUrl(slug, 'mp4') : v.getAttribute('data-mp4');
   const poster = v.getAttribute('poster') || '';
   const alt = v.getAttribute('aria-label') || '';
   v.addEventListener('error', () => window.MT_ANIM_FALLBACK(v), { once: true });

@@ -1,5 +1,5 @@
 /* MójTrening (v30-flagship-ui-smooth-anim) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v35';
+const CACHE = 'mojtrening-v36';
 const PRECACHE = [
   './',
   './index.html',
@@ -39,11 +39,12 @@ function isRuntimeAsset(url) {
   return url.pathname.includes('/assets/3d/')
     || url.pathname.includes('/assets/3d-thumbs/')
     || url.pathname.includes('/assets/3d-anim/')
+    || url.pathname.includes('/assets/3d-anim-light/')
     || url.pathname.includes('/assets/repdb/');
 }
 
 function isAnimMedia(url) {
-  return url.pathname.includes('/assets/3d-anim/')
+  return (url.pathname.includes('/assets/3d-anim/') || url.pathname.includes('/assets/3d-anim-light/'))
     && (url.pathname.endsWith('.mp4') || url.pathname.endsWith('.webp'));
 }
 
