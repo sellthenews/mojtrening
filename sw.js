@@ -1,5 +1,5 @@
-/* MójTrening (v25-audit-fixes-all-38-3d-animations) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v25';
+/* MójTrening (v26-muscle-highlights-and-floor-grounding) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v26';
 const PRECACHE = [
   './',
   './index.html',
