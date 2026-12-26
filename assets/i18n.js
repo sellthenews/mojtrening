@@ -1,6 +1,8 @@
 /* MójTrening — Full PL / EN Localization (100% offline, zero external deps) */
 (function () {
   const EXACT_EN = {
+    '🎬 Animacja 3D': '🎬 3D Animation',
+    '🖼 2D Instrukcja': '🖼 2D Instructions',
     // Bottom 5 tabs & Header
     'Trening': 'Workout',
     'Trening ukończony!': 'Workout complete!',

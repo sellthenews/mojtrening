@@ -3198,7 +3198,7 @@ const ANIM3D_MAP = {
 function repdbUrls(name) {
   const a3d = ANIM3D_MAP[name];
   if (a3d) {
-    const u = './assets/3d-anim/' + a3d + '.webp?v=22';
+    const u = './assets/3d-anim/' + a3d + '.webp?v=23';
     return { start: u, peak: u, single: true, anim3d: true };
   }
   const m = REPDB_MAP[name];
@@ -3436,7 +3436,7 @@ function renderHowtoBody(name) {
     '<div class="mut xs-txt">' + esc([grp, eq].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
     '<div class="pill-switch full">' +
-      '<button type="button" data-howto-mode="2d" class="' + (howtoViewMode === '2d' ? 'on' : '') + '">🖼 2D Instrukcja</button>' +
+      '<button type="button" data-howto-mode="2d" class="' + (howtoViewMode === '2d' ? 'on' : '') + '">' + (ANIM3D_MAP[name] ? '🎬 Animacja 3D' : '🖼 2D Instrukcja') + '</button>' +
       '<button type="button" data-howto-mode="3d" class="' + (howtoViewMode === '3d' ? 'on' : '') + '">🧍 3D Mięśnie</button>' +
     '</div>' +
     (howtoViewMode === '3d' ? block3d : demoBlock(name)) +

@@ -1,5 +1,5 @@
-/* MójTrening (v22-closed-fists-boxers-crotch-fix) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v22';
+/* MójTrening (v23-bench-dips-pinned-slow-tempo) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v23';
 const PRECACHE = [
   './',
   './index.html',
