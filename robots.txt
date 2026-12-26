@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sellthenews.github.io/mojtrening/sitemap.xml
