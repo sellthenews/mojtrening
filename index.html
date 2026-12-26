@@ -3187,18 +3187,50 @@ const REPDB_MAP = {
 };
 
 const ANIM3D_MAP = {
-  'Przysiad ze sztangą': 'barbell-squat',
+  'Wyciskanie sztangi na ławce płaskiej': 'bench-press',
+  'Wyciskanie sztangi na ławce skośnej': 'incline-bench-press',
   'Wyciskanie hantli na ławce płaskiej': 'dumbbell-bench-press',
+  'Wyciskanie hantli na ławce skośnej': 'incline-db-press',
+  'Rozpiętki z hantlami': 'db-fly',
+  'Pompki na poręczach': 'dips',
+  'Krzyżowanie linek wyciągu': 'cable-fly',
   'Martwy ciąg': 'barbell-deadlift',
+  'Podciąganie na drążku': 'pull-up',
+  'Wiosłowanie sztangą': 'barbell-row',
   'Wiosłowanie hantlem': 'dumbbell-row',
+  'Ściąganie drążka wyciągu górnego': 'lat-pulldown',
+  'Przyciąganie linki wyciągu dolnego': 'seated-cable-row',
+  'Szrugsy': 'db-shrug',
+  'Przysiad ze sztangą': 'barbell-squat',
+  'Przysiad przedni': 'front-squat',
+  'Wykroki': 'db-lunge',
+  'Martwy ciąg na prostych nogach': 'stiff-leg-deadlift',
+  'Wyciskanie nóg na suwnicy': 'leg-press',
+  'Prostowanie nóg na maszynie': 'leg-extension',
+  'Uginanie nóg na maszynie': 'leg-curl',
+  'Wspięcia na palce': 'dumbbell-calf-raise',
+  'Hip thrust': 'hip-thrust',
+  'Wyciskanie żołnierskie': 'push-press',
+  'Wyciskanie hantli siedząc': 'seated-db-press',
+  'Unoszenie hantli bokiem': 'lateral-raise',
+  'Unoszenie hantli w opadzie': 'rear-delt-fly',
+  'Face pull': 'face-pull',
+  'Uginanie ramion ze sztangą': 'barbell-curl',
   'Uginanie ramion z hantlami': 'dumbbell-curl',
+  'Uginanie młotkowe': 'hammer-curl',
+  'Prostowanie ramion na wyciągu': 'tricep-pushdown',
+  'Wyciskanie francuskie': 'skull-crusher',
   'Pompki na ławce (triceps)': 'bench-dips',
+  'Plank': 'plank',
+  'Brzuszki': 'crunches',
+  'Unoszenie nóg w zwisie': 'hanging-leg-raise',
+  'Allahy na wyciągu': 'cable-crunch',
 };
 
 function repdbUrls(name) {
   const a3d = ANIM3D_MAP[name];
   if (a3d) {
-    const u = './assets/3d-anim/' + a3d + '.webp?v=23';
+    const u = './assets/3d-anim/' + a3d + '.webp?v=24';
     return { start: u, peak: u, single: true, anim3d: true };
   }
   const m = REPDB_MAP[name];

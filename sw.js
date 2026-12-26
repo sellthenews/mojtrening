@@ -1,5 +1,5 @@
-/* MójTrening (v23-bench-dips-pinned-slow-tempo) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v23';
+/* MójTrening (v24-all-38-3d-animations) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v24';
 const PRECACHE = [
   './',
   './index.html',
