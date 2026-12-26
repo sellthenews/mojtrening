@@ -1,5 +1,5 @@
 /* MójTrening (v30-flagship-ui-smooth-anim) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v33';
+const CACHE = 'mojtrening-v34';
 const PRECACHE = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const PRECACHE = [
   './apple-touch-icon.png',
   './assets/i18n.js',
   './assets/supabase.min.js',
+  './ble-scale.js',
   './assets/3d/mojtrening-3d.js',
   './assets/3d/three-bundle.js',
   './assets/3d/draco/draco_decoder.wasm',
