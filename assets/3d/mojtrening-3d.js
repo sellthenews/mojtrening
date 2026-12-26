@@ -76,8 +76,12 @@ function getSharedRenderer() {
       alpha: true,
       powerPreference: "high-performance",
       preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: false,
     });
     sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    sharedRenderer.domElement.addEventListener("webglcontextlost", (ev) => {
+      ev.preventDefault();
+    }, false);
     sharedRenderer.outputColorSpace = THREE.SRGBColorSpace;
     sharedRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     sharedRenderer.toneMappingExposure = 1.08;
@@ -95,7 +99,6 @@ export function preloadModel() {
   gltfPromise = new Promise((resolve, reject) => {
     const draco = new DRACOLoader();
     draco.setDecoderPath(DRACO_PATH);
-    draco.setDecoderConfig({ type: "wasm" });
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
     loader.load(
