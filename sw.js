@@ -1,5 +1,5 @@
-/* MójTrening (v27-animation-pose-and-modal-fixes) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v27';
+/* MójTrening (v28-full-38-biomechanics-audit-fixes) — Service Worker (offline + GitHub Pages subpath + assets cache) */
+const CACHE = 'mojtrening-v28';
 const PRECACHE = [
   './',
   './index.html',
