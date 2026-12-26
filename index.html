@@ -557,30 +557,6 @@ html[data-theme="jasny"] header{border-bottom-color:#E2E8F0}
   .repdb-stage video.anim-media,.repdb-stage img.anim-media{opacity:1;transition:none}
 }
 
-/* ===== v34: Waga Bluetooth (Web Bluetooth Smart Scale) ===== */
-.ble-card{border-color:var(--prev-bdr);background:var(--card)}
-.ble-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.ble-title{display:flex;align-items:center;gap:8px;font-weight:750;font-size:15px}
-.ble-ic{width:28px;height:28px;border-radius:9px;background:var(--acc2);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.ble-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ble-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:750;background:var(--card2);color:var(--mut);border:1px solid var(--line2)}
-.ble-pill.live{background:var(--acc2);color:var(--badge-txt);border-color:var(--badge-bdr)}
-.ble-pill.ok{background:rgba(34,197,94,0.16);color:var(--green);border-color:rgba(34,197,94,0.38)}
-.ble-pill.err{background:rgba(239,68,68,0.14);color:var(--red);border-color:rgba(239,68,68,0.35)}
-.ble-readout{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:14px 10px 10px;margin:8px 0;border-radius:14px;background:var(--card2);border:1px solid var(--line2);font-variant-numeric:tabular-nums}
-.ble-readout.stable{border-color:var(--acc);background:var(--prev-bg)}
-.ble-readout .ble-val{font-size:34px;font-weight:850;letter-spacing:-0.03em;line-height:1;color:var(--txt)}
-.ble-readout.stable .ble-val{color:var(--acc)}
-.ble-readout .ble-unit{font-size:15px;font-weight:700;color:var(--mut)}
-.ble-extras{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-2px 0 10px}
-.ble-extra{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--txt)}
-.ble-spin{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--acc);border-radius:50%;display:inline-block;animation:bleSpin .75s linear infinite;flex-shrink:0}
-@keyframes bleSpin{to{transform:rotate(360deg)}}
-.ble-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ble-actions .btn{flex:1 1 130px;min-height:42px;font-size:13.5px;border-radius:12px;padding:8px 12px}
-.ble-diag{margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--card2);border:1px solid var(--line2);font-size:11.5px;color:var(--mut);word-break:break-word}
-.ble-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:10px;border-radius:12px;background:var(--prev-bg);border:1px solid var(--prev-bdr)}
-
 </style>
 </head>
 <body>
@@ -633,7 +609,6 @@ html[data-theme="jasny"] header{border-bottom-color:#E2E8F0}
 <div id="finishHost"></div>
 <script src="./assets/i18n.js"></script>
 <script src="./assets/supabase.min.js"></script>
-<script src="./ble-scale.js"></script>
 <script>
 const DEMO_W=360, DEMO_H=250, FLOOR_Y=220;
 const d2r=d=>d*Math.PI/180;
@@ -4062,196 +4037,6 @@ function measurementChartSvg(metricObj, stats) {
   return s + '</svg>';
 }
 
-/* ===== v34: Waga Bluetooth (Web Bluetooth Smart Scale UI) ===== */
-const bleState = {
-  status: (window.MTBleScale && window.MTBleScale.isSupported()) ? 'idle' : 'unsupported',
-  deviceName: '',
-  reading: null,
-  errorMsg: '',
-  diag: null,
-};
-let bleCtrl = null;
-
-function ensureBleCtrl() {
-  if (bleCtrl || !window.MTBleScale) return bleCtrl;
-  bleCtrl = window.MTBleScale.createController({
-    onState: function (st, info) {
-      bleState.status = st;
-      if (info && info.deviceName) bleState.deviceName = info.deviceName;
-      if (st === 'idle') {
-        bleState.errorMsg = '';
-        bleState.diag = null;
-      } else if (st === 'connecting') {
-        bleState.errorMsg = '';
-        bleState.diag = null;
-        bleState.reading = null;
-      } else if (st === 'error') {
-        bleState.errorMsg = (info && info.message) || 'Błąd połączenia z wagą Bluetooth.';
-      } else if (st === 'unknown_protocol') {
-        bleState.diag = {
-          deviceName: (info && info.deviceName) || bleState.deviceName || 'Nieznana waga',
-          serviceUuid: (info && info.serviceUuid) || 'brak',
-          charUuid: (info && info.charUuid) || 'brak',
-          hex: (info && info.hex) || '',
-        };
-      } else if (st === 'disconnected') {
-        if (!bleState.reading) bleState.status = 'idle';
-      }
-      updateBleCardDom();
-    },
-    onReading: function (r) {
-      bleState.reading = r;
-      bleState.diag = null;
-      bleState.errorMsg = '';
-      if (bleState.status !== 'connected' && bleState.status !== 'disconnected') {
-        bleState.status = 'connected';
-      }
-      const wInp = document.getElementById('ms_weight');
-      if (wInp && r.weightKg !== null) wInp.value = String(Math.round(r.weightKg * 10) / 10);
-      const bfInp = document.getElementById('ms_bodyFat');
-      if (bfInp && r.bodyFatPct !== null) bfInp.value = String(Math.round(r.bodyFatPct * 10) / 10);
-      updateBleCardDom();
-    },
-  });
-  return bleCtrl;
-}
-
-function bleIconSvg() {
-  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>';
-}
-
-function renderBleScaleInner() {
-  const supported = window.MTBleScale && window.MTBleScale.isSupported();
-  if (!supported || bleState.status === 'unsupported') {
-    return '<div class="ble-hdr">' +
-      '<div class="ble-title"><span class="ble-ic">' + bleIconSvg() + '</span><span>Waga Bluetooth</span></div>' +
-      '<span class="ble-pill">Brak wsparcia</span>' +
-    '</div>' +
-    '<div class="mut small" style="line-height:1.5">Twoja przeglądarka nie obsługuje Web Bluetooth (na telefonie użyj <b>Chrome na Androidzie</b>). Pomiary możesz nadal wpisywać ręcznie przyciskiem <b>+ Dodaj pomiar</b>.</div>';
-  }
-
-  const st = bleState.status;
-  const r = bleState.reading;
-  let pillCls = '';
-  let pillTxt = 'Gotowa';
-  if (st === 'connecting') { pillCls = 'live'; pillTxt = 'Łączenie…'; }
-  else if (r && r.stabilized) { pillCls = 'ok'; pillTxt = '✓ Pomiar stabilny'; }
-  else if (st === 'connected') { pillCls = 'live'; pillTxt = 'Połączono'; }
-  else if (st === 'error' || st === 'unknown_protocol') { pillCls = 'err'; pillTxt = 'Uwaga'; }
-  else if (st === 'disconnected' && r) { pillCls = 'ok'; pillTxt = 'Ostatni wynik'; }
-
-  let body = '<div class="ble-hdr">' +
-    '<div class="ble-title"><span class="ble-ic">' + bleIconSvg() + '</span><span>Waga Bluetooth</span></div>' +
-    '<span class="ble-pill ' + pillCls + '">' + pillTxt + '</span>' +
-  '</div>';
-
-  if (st === 'idle') {
-    body += '<div class="mut xs-txt" style="margin-bottom:10px;line-height:1.45">Przed kliknięciem <b>stań na chwilę na wadze</b>, żeby ją wybudzić, a potem wybierz ją z listy.</div>' +
-      '<button type="button" class="btn pri" id="bleConnectBtn" style="min-height:44px;font-size:14px">' +
-        '<span style="display:inline-flex;width:16px;height:16px">' + bleIconSvg() + '</span> Połącz wagę Bluetooth' +
-      '</button>' +
-      '<div class="mut xs-txt" style="margin-top:8px;line-height:1.4">Obsługuje m.in. Xiaomi, Renpho, OKOK/Fitdays, Hoffen, SilverCrest, Beurer, Medisana i standard Bluetooth.</div>';
-  } else if (st === 'connecting') {
-    body += '<div class="row" style="gap:10px;padding:6px 0"><span class="ble-spin"></span><span class="small">' +
-      (bleState.deviceName ? 'Łączę z <b>' + esc(bleState.deviceName) + '</b>…' : 'Szukam wagi Bluetooth…') +
-      '</span></div>' +
-      '<div class="ble-actions"><button type="button" class="btn ghost" id="bleDisconnectBtn">Anuluj</button></div>';
-  } else if (st === 'connected' || (st === 'disconnected' && r)) {
-    const devLabel = esc(bleState.deviceName || 'Waga Bluetooth');
-    if (r && r.weightKg !== null) {
-      const wDisp = fmtDec(Math.round(r.weightKg * 10) / 10);
-      body += '<div class="xs-txt mut" style="margin-bottom:4px">' +
-        (st === 'connected' ? 'Połączono z <b>' + devLabel + '</b>' : 'Odczyt z <b>' + devLabel + '</b>') +
-        (r.stabilized ? ' · wynik zablokowany' : ' · mierzenie na żywo…') +
-      '</div>' +
-      '<div class="ble-readout' + (r.stabilized ? ' stable' : '') + '">' +
-        '<span class="ble-val">' + wDisp + '</span><span class="ble-unit">kg</span>' +
-      '</div>';
-      const extras = [];
-      if (r.bodyFatPct !== null) extras.push('<span class="ble-extra">Tłuszcz: <b>' + fmtDec(r.bodyFatPct) + '%</b></span>');
-      if (r.musclePct !== null) extras.push('<span class="ble-extra">Mięśnie: <b>' + fmtDec(r.musclePct) + '%</b></span>');
-      else if (r.muscleKg !== null) extras.push('<span class="ble-extra">Mięśnie: <b>' + fmtDec(r.muscleKg) + ' kg</b></span>');
-      if (r.waterPct !== null) extras.push('<span class="ble-extra">Woda: <b>' + fmtDec(r.waterPct) + '%</b></span>');
-      if (extras.length) body += '<div class="ble-extras">' + extras.join('') + '</div>';
-
-      body += '<div class="ble-actions">' +
-        '<button type="button" class="btn ' + (r.stabilized ? 'ok' : 'pri') + '" id="bleSaveBtn">✓ Zapisz pomiar</button>' +
-        '<button type="button" class="btn" id="bleFillFormBtn">Dodaj obwody</button>' +
-        (st === 'connected'
-          ? '<button type="button" class="btn ghost" id="bleDisconnectBtn" style="flex:0 1 auto">Rozłącz</button>'
-          : '<button type="button" class="btn ghost" id="bleConnectBtn" style="flex:0 1 auto">Połącz ponownie</button>') +
-      '</div>';
-    } else {
-      body += '<div class="row" style="gap:10px;padding:8px 2px"><span class="ble-spin"></span><div class="small">Połączono z <b>' + devLabel + '</b> — <b>stań teraz na wadze</b>, aby odczytać wynik…</div></div>' +
-        '<div class="ble-actions"><button type="button" class="btn ghost" id="bleDisconnectBtn">Rozłącz</button></div>';
-    }
-  } else if (st === 'unknown_protocol' && bleState.diag) {
-    const d = bleState.diag;
-    body += '<div class="small" style="line-height:1.45">Połączono z <b>' + esc(d.deviceName) + '</b>, ale ta waga wysyła własny, nierozpoznany jeszcze format danych.</div>' +
-      '<div class="ble-diag">Usługa: <code>' + esc(d.serviceUuid) + '</code>' +
-        (d.charUuid && d.charUuid !== 'brak' ? '<br>Charakterystyka: <code>' + esc(d.charUuid) + '</code>' : '') +
-        (d.hex ? '<br>Próbka: <code>' + esc(d.hex) + '</code>' : '') +
-      '</div>' +
-      '<div class="ble-actions">' +
-        '<button type="button" class="btn" id="bleCopyDiagBtn">Skopiuj dane diagnostyczne</button>' +
-        '<button type="button" class="btn ghost" id="bleDisconnectBtn">Rozłącz</button>' +
-      '</div>';
-  } else if (st === 'error') {
-    body += '<div class="small" style="color:var(--red);margin-bottom:8px;line-height:1.45">' + esc(bleState.errorMsg || 'Nie udało się połączyć z wagą.') + '</div>' +
-      '<div class="ble-actions">' +
-        '<button type="button" class="btn pri" id="bleConnectBtn">Spróbuj ponownie</button>' +
-        '<button type="button" class="btn ghost" id="bleDisconnectBtn">Zamknij</button>' +
-      '</div>';
-  }
-
-  return body;
-}
-
-function renderBleScaleCard() {
-  return '<div class="card ble-card" id="bleScaleCard">' + renderBleScaleInner() + '</div>';
-}
-
-function updateBleCardDom() {
-  const el = document.getElementById('bleScaleCard');
-  if (el) {
-    el.innerHTML = renderBleScaleInner();
-    if (window.MT_I18N) window.MT_I18N.translateTree(el);
-  }
-  const mStatus = document.getElementById('modalBleStatus');
-  if (mStatus) {
-    const r = bleState.reading;
-    if (bleState.status === 'connecting') mStatus.textContent = 'Łączenie z wagą…';
-    else if (r && r.weightKg !== null) {
-      mStatus.textContent = (r.stabilized ? '✓ ' : '') + fmtDec(Math.round(r.weightKg * 10) / 10) + ' kg' + (r.bodyFatPct !== null ? ' · ' + fmtDec(r.bodyFatPct) + '% tł.' : '');
-    } else if (bleState.status === 'connected') mStatus.textContent = 'Połączono — stań na wadze…';
-    else if (bleState.status === 'error') mStatus.textContent = bleState.errorMsg || 'Błąd połączenia';
-    else mStatus.textContent = 'Wybudź wagę i połącz przez Bluetooth';
-  }
-}
-
-function saveBleMeasurement() {
-  const r = bleState.reading;
-  if (!r || r.weightKg === null) {
-    toast('Najpierw stań na wadze, aby pobrać pomiar.');
-    return;
-  }
-  const entry = {
-    id: uid(),
-    date: todayIso(),
-    weight: Math.round(r.weightKg * 10) / 10,
-  };
-  if (r.bodyFatPct !== null) entry.bodyFat = Math.round(r.bodyFatPct * 10) / 10;
-  measurements().push(entry);
-  measReminders().snoozedUntil = 0;
-  measMetric = 'weight';
-  save();
-  if (bleCtrl) bleCtrl.disconnect();
-  bleState.reading = null;
-  bleState.status = 'idle';
-  render();
-  toast('Pomiar z wagi zapisany: ' + fmtDec(entry.weight) + ' kg ✓');
-}
-
 /* ===== Kopia zapasowa JSON (rozszerzona o profile i pomiary) ===== */
 function exportBackup() {
   save();
@@ -4893,7 +4678,6 @@ function viewKontoProfil() {
 
   // Pomiary ciała
   h += '<div class="row between" style="margin:14px 0 8px"><h2 style="margin:0">📏 Pomiary ciała</h2><button class="btn xs pri" id="openAddMeasBtn">+ Dodaj pomiar</button></div>';
-  h += renderBleScaleCard();
 
   // Karty porównania progresu
   const cards = [];
@@ -5062,27 +4846,14 @@ function openProfileModal(editExisting) {
   syncBodyScrollLock();
 }
 
-function openAddMeasModal(prefill) {
+function openAddMeasModal() {
   navPushModal('meas');
-  const pf = prefill || (bleState.reading ? {
-    weight: bleState.reading.weightKg !== null ? Math.round(bleState.reading.weightKg * 10) / 10 : '',
-    bodyFat: bleState.reading.bodyFatPct !== null ? Math.round(bleState.reading.bodyFatPct * 10) / 10 : '',
-  } : {});
-  const bleOk = window.MTBleScale && window.MTBleScale.isSupported();
   $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet">' +
     '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">📏 Dodaj pomiar ciała</h2><button class="x" id="mclose">✕</button></div>' +
     '<div class="mut xs-txt" style="margin-bottom:10px">Wpisz tylko te wymiary, które dzisiaj mierzyłeś (np. biceps i klatkę).</div>' +
-    (bleOk
-      ? '<div class="ble-modal-bar">' +
-          '<div class="xs-txt" id="modalBleStatus" style="font-weight:650;color:var(--txt)">' +
-            (pf.weight ? '✓ Pobrano z wagi: ' + fmtDec(pf.weight) + ' kg' : 'Wybudź wagę i połącz przez Bluetooth') +
-          '</div>' +
-          '<button type="button" class="btn xs pri" id="modalBleConnectBtn" style="flex-shrink:0">📶 Waga BT</button>' +
-        '</div>'
-      : '') +
     '<div class="field" style="margin-bottom:8px"><label>Data pomiaru</label><input type="date" id="msDate" value="' + todayIso() + '"></div>' +
     '<div class="form-grid" style="margin-bottom:10px">' +
-      '<div class="field"><label>Waga (kg)</label><input type="number" inputmode="decimal" step="0.1" id="ms_weight" placeholder="np. 78.5" value="' + esc(pf.weight !== undefined && pf.weight !== '' ? String(pf.weight) : '') + '"></div>' +
+      '<div class="field"><label>Waga (kg)</label><input type="number" inputmode="decimal" step="0.1" id="ms_weight" placeholder="np. 78.5"></div>' +
       '<div class="field"><label>Pas / Talia (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_waist" placeholder="np. 82.0"></div>' +
     '</div>' +
     '<div class="xs-txt mut" style="margin-bottom:6px;font-weight:700">Opcjonalne obwody:</div>' +
@@ -5092,7 +4863,7 @@ function openAddMeasModal(prefill) {
       '<div class="field"><label>Barki (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_shoulders" placeholder="np. 120.0"></div>' +
       '<div class="field"><label>Udo (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_thigh" placeholder="np. 58.0"></div>' +
       '<div class="field"><label>Łydka (cm)</label><input type="number" inputmode="decimal" step="0.1" id="ms_calf" placeholder="np. 38.0"></div>' +
-      '<div class="field"><label>Tkanka tłuszczowa (%)</label><input type="number" inputmode="decimal" step="0.1" id="ms_bodyFat" placeholder="np. 15.0" value="' + esc(pf.bodyFat !== undefined && pf.bodyFat !== '' ? String(pf.bodyFat) : '') + '"></div>' +
+      '<div class="field"><label>Tkanka tłuszczowa (%)</label><input type="number" inputmode="decimal" step="0.1" id="ms_bodyFat" placeholder="np. 15.0"></div>' +
     '</div>' +
     '<button class="btn pri" id="saveMeasBtn">Zapisz pomiar</button>' +
   '</div></div>';
@@ -5834,36 +5605,6 @@ document.addEventListener('click', e => {
       db.loggedOut = false;
       applySnapshot(newProf.data);
       save(); closeModal(); render(); toast('Witaj, ' + name + '!');
-    }
-    return;
-  }
-
-  // Waga Bluetooth (v34)
-  if (t.closest('#bleConnectBtn') || t.closest('#modalBleConnectBtn')) {
-    const c = ensureBleCtrl();
-    if (c) c.connect();
-    else toast('Twoja przeglądarka nie obsługuje Web Bluetooth.');
-    return;
-  }
-  if (t.closest('#bleDisconnectBtn')) {
-    if (bleCtrl) bleCtrl.disconnect();
-    bleState.reading = null;
-    bleState.status = (window.MTBleScale && window.MTBleScale.isSupported()) ? 'idle' : 'unsupported';
-    bleState.errorMsg = '';
-    bleState.diag = null;
-    updateBleCardDom();
-    return;
-  }
-  if (t.closest('#bleSaveBtn')) { saveBleMeasurement(); return; }
-  if (t.closest('#bleFillFormBtn')) { openAddMeasModal(); return; }
-  if (t.closest('#bleCopyDiagBtn')) {
-    if (bleState.diag) {
-      const txt = 'Waga: ' + bleState.diag.deviceName + ' | Service: ' + bleState.diag.serviceUuid + ' | Char: ' + bleState.diag.charUuid + (bleState.diag.hex ? ' | Hex: ' + bleState.diag.hex : '');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => toast('Skopiowano dane diagnostyczne ✓')).catch(() => toast(txt));
-      } else {
-        toast(txt);
-      }
     }
     return;
   }
