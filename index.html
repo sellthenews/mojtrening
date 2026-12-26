@@ -1664,7 +1664,7 @@ const DEMOS={
   }
 };
 
-const MUSCLES={"Wyciskanie sztangi na ławce płaskiej": ["klatka", "triceps", "barki"], "Wyciskanie sztangi na ławce skośnej": ["klatka", "barki", "triceps"], "Wyciskanie hantli na ławce płaskiej": ["klatka", "triceps", "barki"], "Wyciskanie hantli na ławce skośnej": ["klatka", "barki", "triceps"], "Rozpiętki z hantlami": ["klatka", "barki"], "Pompki na poręczach": ["klatka", "triceps", "barki"], "Krzyżowanie linek wyciągu": ["klatka", "barki"], "Martwy ciąg": ["plecy", "posladki", "dwuglowe", "czworoglowe"], "Podciąganie na drążku": ["plecy", "biceps"], "Wiosłowanie sztangą": ["plecy", "biceps"], "Wiosłowanie hantlem": ["plecy", "biceps"], "Ściąganie drążka wyciągu górnego": ["plecy", "biceps"], "Przyciąganie linki wyciągu dolnego": ["plecy", "biceps"], "Szrugsy": ["czworoboczny"], "Przysiad ze sztangą": ["czworoglowe", "posladki"], "Przysiad przedni": ["czworoglowe", "posladki"], "Wykroki": ["czworoglowe", "posladki"], "Martwy ciąg na prostych nogach": ["dwuglowe", "posladki"], "Wyciskanie nóg na suwnicy": ["czworoglowe", "posladki"], "Prostowanie nóg na maszynie": ["czworoglowe"], "Uginanie nóg na maszynie": ["dwuglowe"], "Wspięcia na palce": ["lydki"], "Hip thrust": ["posladki", "dwuglowe"], "Wyciskanie żołnierskie": ["barki", "triceps"], "Wyciskanie hantli siedząc": ["barki", "triceps"], "Unoszenie hantli bokiem": ["barki"], "Unoszenie hantli w opadzie": ["barki", "plecy"], "Face pull": ["barki", "plecy"], "Uginanie ramion ze sztangą": ["biceps", "przedramiona"], "Uginanie ramion z hantlami": ["biceps", "przedramiona"], "Uginanie młotkowe": ["biceps", "przedramiona"], "Prostowanie ramion na wyciągu": ["triceps"], "Wyciskanie francuskie": ["triceps"], "Pompki na ławce (triceps)": ["triceps", "barki"], "Plank": ["brzuch"], "Brzuszki": ["brzuch"], "Unoszenie nóg w zwisie": ["brzuch"], "Allahy na wyciągu": ["brzuch"]};
+const MUSCLES={"Wyciskanie sztangi na ławce płaskiej":["klatka","triceps","barki"],"Wyciskanie sztangi na ławce skośnej":["klatka","barki","triceps"],"Wyciskanie hantli na ławce płaskiej":["klatka","triceps","barki"],"Wyciskanie hantli na ławce skośnej":["klatka","barki","triceps"],"Rozpiętki z hantlami":["klatka","barki"],"Pompki na poręczach":["klatka","triceps","barki"],"Krzyżowanie linek wyciągu":["klatka","barki"],"Martwy ciąg":["plecy","posladki","dwuglowe","czworoglowe","czworoboczny","przedramiona"],"Podciąganie na drążku":["plecy","biceps","przedramiona","czworoboczny"],"Wiosłowanie sztangą":["plecy","czworoboczny","biceps","przedramiona"],"Wiosłowanie hantlem":["plecy","czworoboczny","biceps","przedramiona"],"Ściąganie drążka wyciągu górnego":["plecy","biceps","czworoboczny","przedramiona"],"Przyciąganie linki wyciągu dolnego":["plecy","czworoboczny","biceps","przedramiona"],"Szrugsy":["czworoboczny","przedramiona"],"Przysiad ze sztangą":["czworoglowe","posladki","dwuglowe","brzuch"],"Przysiad przedni":["czworoglowe","posladki","dwuglowe","brzuch"],"Wykroki":["czworoglowe","posladki","dwuglowe"],"Martwy ciąg na prostych nogach":["dwuglowe","posladki","plecy","przedramiona"],"Wyciskanie nóg na suwnicy":["czworoglowe","posladki","dwuglowe"],"Prostowanie nóg na maszynie":["czworoglowe"],"Uginanie nóg na maszynie":["dwuglowe","lydki"],"Wspięcia na palce":["lydki"],"Hip thrust":["posladki","dwuglowe"],"Wyciskanie żołnierskie":["barki","triceps","czworoboczny","brzuch"],"Wyciskanie hantli siedząc":["barki","triceps","czworoboczny"],"Unoszenie hantli bokiem":["barki","czworoboczny"],"Unoszenie hantli w opadzie":["barki","plecy","czworoboczny"],"Face pull":["barki","czworoboczny","plecy"],"Uginanie ramion ze sztangą":["biceps","przedramiona"],"Uginanie ramion z hantlami":["biceps","przedramiona"],"Uginanie młotkowe":["biceps","przedramiona"],"Prostowanie ramion na wyciągu":["triceps"],"Wyciskanie francuskie":["triceps"],"Pompki na ławce (triceps)":["triceps","barki","klatka"],"Plank":["brzuch","barki","posladki"],"Brzuszki":["brzuch"],"Unoszenie nóg w zwisie":["brzuch","przedramiona"],"Allahy na wyciągu":["brzuch"]};
 for(const k in MUSCLES)if(DEMOS[k])DEMOS[k].muscles=MUSCLES[k];
 const MUSCLE_PL={klatka:'Klatka',plecy:'Plecy',barki:'Barki',biceps:'Biceps',triceps:'Triceps',brzuch:'Brzuch',czworoglowe:'Czworogłowe ud',dwuglowe:'Dwugłowe ud',posladki:'Pośladki',lydki:'Łydki',przedramiona:'Przedramiona',czworoboczny:'Czworoboczny (kaptury)'};
 
@@ -1744,13 +1744,17 @@ function calcRecovery() {
     (w.exercises || []).forEach(ex => {
       const ms = MUSCLES[ex.name] || [];
       const setCount = Math.max(1, (ex.sets || []).length);
+      const seenW = {};
       ms.forEach((mKey, idx) => {
         const gid = groupIdFromMuscleKey(mKey);
         if (!gid) return;
+        const w = idx === 0 ? 11.5 : 5.5;
+        if (!seenW[gid] || w > seenW[gid]) seenW[gid] = w;
+      });
+      Object.entries(seenW).forEach(([gid, weight]) => {
         if (t > lastAt[gid]) lastAt[gid] = t;
         if (age <= windowMs) {
           const decay = Math.max(0, 1 - age / windowMs);
-          const weight = idx === 0 ? 11.5 : 5.5;
           load[gid] += setCount * weight * decay;
         }
       });
@@ -3324,7 +3328,7 @@ const ANIM3D_MAP = {
   'Allahy na wyciągu': 'cable-crunch',
 };
 
-const ANIM_VER = '32';
+const ANIM_VER = '33';
 function animAssetUrl(slug, ext) {
   return './assets/3d-anim/' + slug + '.' + ext + '?v=' + ANIM_VER;
 }
@@ -4124,9 +4128,14 @@ function renderFinishOverlay() {
   (w.exercises || []).forEach(ex => {
     const ms = MUSCLES[ex.name] || [];
     const sc = (ex.sets || []).length;
+    const seenW = {};
     ms.forEach((k, idx) => {
       const gid = groupIdFromMuscleKey(k); if (!gid) return;
-      mLoad[gid] = (mLoad[gid] || 0) + sc * (idx === 0 ? 1 : 0.5);
+      const wt = idx === 0 ? 1 : 0.5;
+      if (!seenW[gid] || wt > seenW[gid]) seenW[gid] = wt;
+    });
+    Object.entries(seenW).forEach(([gid, wt]) => {
+      mLoad[gid] = (mLoad[gid] || 0) + sc * wt;
     });
   });
   const mEntries = Object.entries(mLoad).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -4997,6 +5006,7 @@ function renderRoutineModal() {
 
 function openAddExPicker() {
   navPushModal('addex');
+  pickQ = ''; pickGrp = ''; pickEq = '';
   pickQ = ''; pickGrp = ''; pickEq = '';
   renderAddExPicker();
 }
