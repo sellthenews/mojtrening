@@ -558,6 +558,26 @@ html[data-theme="jasny"] header{border-bottom-color:#E2E8F0}
   .repdb-stage video.anim-media,.repdb-stage img.anim-media{opacity:1;transition:none}
 }
 
+/* v38: własne ćwiczenia */
+.cx-badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;padding:1px 7px;border-radius:999px;background:rgba(20,184,166,.16);color:var(--acc);border:1px solid rgba(20,184,166,.4);vertical-align:middle;margin-left:4px}
+html[data-theme="jasny"] .cx-badge{color:#0F766E;background:rgba(13,148,136,.12)}
+.cx-row{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+.cx-row .item{flex:1;width:auto;margin-bottom:0}
+.cx-row-acts{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.cx-ico{background:var(--card2);border:1px solid var(--line2);border-radius:10px;min-width:38px;min-height:32px;font-size:14px;padding:2px 6px;color:var(--txt)}
+.cx-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:12px 0 6px}
+.cx-chips{flex-wrap:wrap;overflow:visible}
+.cx-err{color:#F87171;font-size:12.5px;font-weight:700;margin-top:6px}
+html[data-theme="jasny"] .cx-err{color:#B91C1C}
+.cx-preview{margin-top:10px}
+.cx-preview .repdb-stage.is-anim3d{max-width:280px;margin:0 auto}
+.cx-nomap{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:26px 16px;border-radius:18px;background:var(--card2);border:1px dashed var(--line2)}
+.cx-nomap-ico{font-size:44px;line-height:1}
+.cx-nomap-card .muscles{padding:10px 12px}
+.cx-check{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:13px;cursor:pointer}
+.cx-check input{width:18px;height:18px;margin-top:1px;accent-color:var(--acc);flex-shrink:0}
+.cx-req.done{opacity:.8}
+#cxAnimSel{width:100%}
 </style>
 </head>
 <body>
@@ -1743,7 +1763,7 @@ function calcRecovery() {
     const age = now - t;
     if (age < 0) return;
     (w.exercises || []).forEach(ex => {
-      const ms = MUSCLES[ex.name] || [];
+      const ms = musclesFor(ex.name) || [];
       const setCount = Math.max(1, (ex.sets || []).length);
       const seenW = {};
       ms.forEach((mKey, idx) => {
@@ -2088,7 +2108,7 @@ function planThumbHtml(key, label) {
 function planMuscleSet(exNames) {
   const s = new Set();
   (exNames || []).forEach(n => {
-    const ms = MUSCLES[n] || [];
+    const ms = musclesFor(n) || [];
     ms.forEach(k => { const gid = groupIdFromMuscleKey(k); if (gid) s.add(gid); });
   });
   return s;
@@ -2319,6 +2339,8 @@ function equipmentSummaryText(eqArr) {
 }
 function eqTagsOf(name) {
   if (EX_EQ_TAGS[name]) return EX_EQ_TAGS[name];
+  const cxd = (typeof cxDef === 'function') ? cxDef(name) : null;
+  if (cxd) { const tg = cxEqTag(cxd.equipment); return tg ? [tg] : []; }
   const old = eqOf(name);
   if (old === 'Sztanga') return ['sztanga'];
   if (old === 'Hantle') return ['hantle'];
@@ -2725,6 +2747,7 @@ function workingSnapshot() {
     active: db.active || null,
     custom: db.custom || [],
     customEq: db.customEq || {},
+    customMeta: db.customMeta || {},
     plans: db.plans || [],
     settings: db.settings || { rest: 60, mute: false, autoRest: true },
     reminders: db.reminders || { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
@@ -2745,6 +2768,7 @@ function applySnapshot(snap) {
   db.active = s.active || null;
   db.custom = Array.isArray(s.custom) ? s.custom : [];
   db.customEq = (s.customEq && typeof s.customEq === 'object') ? s.customEq : {};
+  db.customMeta = (s.customMeta && typeof s.customMeta === 'object' && !Array.isArray(s.customMeta)) ? s.customMeta : {};
   db.plans = Array.isArray(s.plans) ? s.plans : [];
   db.settings = Object.assign({ rest: 60, mute: false, autoRest: true, theme: (localStorage.getItem('mojtrening_theme') || 'sw') }, s.settings || {});
   db.reminders = Object.assign({ on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' }, s.reminders || {});
@@ -2971,7 +2995,7 @@ function calcMuscleGrowth() {
   let totalSets = 0;
   (db.workouts || []).forEach(w => {
     (w.exercises || []).forEach(ex => {
-      const ms = MUSCLES[ex.name] || [];
+      const ms = musclesFor(ex.name) || [];
       const sets = ex.sets || [];
       const doneSets = sets.filter(s => s.done !== false);
       const cnt = doneSets.length || sets.length;
@@ -3218,20 +3242,26 @@ function toast(msg) {
 }
 
 /* ===== Katalog & Wyszukiwanie ===== */
+
 function allNames() {
   const s = new Set();
   KATALOG.forEach(g => g[1].forEach(n => s.add(n)));
   (db.custom || []).forEach(n => s.add(n));
   (db.workouts || []).forEach(w => (w.exercises || []).forEach(e => s.add(e.name)));
-  return [...s];
+  // v38: usunięte własne ćwiczenia zostają w historii, ale znikają z biblioteki i wyboru
+  return [...s].filter(n => typeof n === 'string' && !cxIsHidden(n));
 }
 function eqOf(n) {
   for (const k of EQ_LIST) if (EQ[k] && EQ[k].includes(n)) return k;
+  const cxd = cxDef(n);
+  if (cxd && cxd.equipment) return cxd.equipment;
   if (db.customEq && db.customEq[n]) return db.customEq[n];
   return '';
 }
 function groupOf(n) {
   for (const g of KATALOG) if (g[1].includes(n)) return g[0];
+  const cxd = cxDef(n);
+  if (cxd && cxd.primary && CX_PRIMARY_GROUP[cxd.primary]) return CX_PRIMARY_GROUP[cxd.primary];
   return (db.custom || []).includes(n) ? 'Moje' : '';
 }
 function lastOf(name) {
@@ -3244,7 +3274,7 @@ function lastOf(name) {
 }
 function eqChips(attr, cur) {
   return '<div class="chips eqchips"><button ' + attr + '="" class="' + (cur === '' ? 'on' : '') + '">Każdy sprzęt</button>' +
-    EQ_LIST.map(e => '<button ' + attr + '="' + esc(e) + '" class="' + (cur === e ? 'on' : '') + '">' + esc(e) + '</button>').join('') + '</div>';
+    cxEqList().map(e => '<button ' + attr + '="' + esc(e) + '" class="' + (cur === e ? 'on' : '') + '">' + esc(e) + '</button>').join('') + '</div>';
 }
 
 /* ===== Mapa 38 ćwiczeń -> ilustracje 2D RepDB (512×512 WebP, offline PWA) ===== */
@@ -3331,6 +3361,425 @@ const ANIM3D_MAP = {
 };
 
 const ANIM_VER = '36';
+
+/* ===== v38: Własne ćwiczenia (bez limitu) + auto-dobór animacji 3D + prośby o animację ===== */
+const CX_MUSCLE_KEYS = ['klatka','plecy','czworoboczny','barki','biceps','triceps','przedramiona','brzuch','czworoglowe','dwuglowe','posladki','lydki'];
+const CX_PRIMARY_GROUP = { klatka: 'Klatka', plecy: 'Plecy', czworoboczny: 'Plecy', barki: 'Barki', biceps: 'Ramiona', triceps: 'Ramiona', przedramiona: 'Ramiona', brzuch: 'Brzuch', czworoglowe: 'Nogi', dwuglowe: 'Nogi', posladki: 'Nogi', lydki: 'Nogi' };
+const CX_EQ_OPTS = [
+  ['Sztanga', 'sztanga'], ['Hantle', 'hantle'], ['Maszyna', 'maszyny'], ['Wyciąg', 'maszyny'],
+  ['Drążek / Poręcze', 'drazek'], ['Masa ciała', 'masa_ciala'], ['Kettlebell', 'hantle'], ['Gumy', 'gumy'], ['Inne', '']
+];
+const CX_ANIM_EQ = {
+  'bench-press': 'sztanga', 'incline-bench-press': 'sztanga', 'dumbbell-bench-press': 'hantle', 'incline-db-press': 'hantle',
+  'db-fly': 'hantle', 'dips': 'drazek', 'cable-fly': 'maszyny', 'barbell-deadlift': 'sztanga', 'pull-up': 'drazek',
+  'barbell-row': 'sztanga', 'dumbbell-row': 'hantle', 'lat-pulldown': 'maszyny', 'seated-cable-row': 'maszyny', 'db-shrug': 'hantle',
+  'barbell-squat': 'sztanga', 'front-squat': 'sztanga', 'db-lunge': 'hantle', 'stiff-leg-deadlift': 'sztanga', 'leg-press': 'maszyny',
+  'leg-extension': 'maszyny', 'leg-curl': 'maszyny', 'dumbbell-calf-raise': 'hantle', 'hip-thrust': 'sztanga', 'push-press': 'sztanga',
+  'seated-db-press': 'hantle', 'lateral-raise': 'hantle', 'rear-delt-fly': 'hantle', 'face-pull': 'maszyny', 'barbell-curl': 'sztanga',
+  'dumbbell-curl': 'hantle', 'hammer-curl': 'hantle', 'tricep-pushdown': 'maszyny', 'skull-crusher': 'sztanga', 'bench-dips': 'masa_ciala',
+  'plank': 'masa_ciala', 'crunches': 'masa_ciala', 'hanging-leg-raise': 'drazek', 'cable-crunch': 'maszyny'
+};
+const CX_ANIM_SLUGS = Object.values(ANIM3D_MAP);
+function cxSlugName(slug) { for (const k in ANIM3D_MAP) if (ANIM3D_MAP[k] === slug) return k; return slug; }
+function cxEqTag(eq) { const o = CX_EQ_OPTS.find(x => x[0] === eq); return o ? o[1] : ''; }
+
+function cxMetaMap() {
+  if (!db.customMeta || typeof db.customMeta !== 'object' || Array.isArray(db.customMeta)) db.customMeta = {};
+  return db.customMeta;
+}
+function cxIsBuiltin(n) { return KATALOG.some(g => g[1].includes(n)); }
+function cxFindKey(map, name) {
+  if (!map || !name) return null;
+  if (Object.prototype.hasOwnProperty.call(map, name)) return name;
+  const low = String(name).toLowerCase();
+  return Object.keys(map).find(k => k.toLowerCase() === low) || null;
+}
+/* Definicja własnego ćwiczenia (także zarchiwizowana po usunięciu — dla historii i regeneracji). */
+function cxDef(name) {
+  if (!name || cxIsBuiltin(name)) return null;
+  const map = cxMetaMap();
+  const k = cxFindKey(map, name);
+  const d = k ? map[k] : null;
+  return d && typeof d === 'object' ? d : null;
+}
+function cxIsListed(name) {
+  return (db.custom || []).some(n => typeof n === 'string' && n.toLowerCase() === String(name).toLowerCase());
+}
+function cxIsCustom(name) { return !cxIsBuiltin(name) && (cxIsListed(name) || !!cxDef(name)); }
+function cxMuscles(name) {
+  const d = cxDef(name);
+  if (!d || !d.primary) return null;
+  return [d.primary].concat((Array.isArray(d.secondary) ? d.secondary : []).filter(x => x && x !== d.primary));
+}
+function musclesFor(name) { return MUSCLES[name] || cxMuscles(name) || []; }
+function cxAnimSlug(name) {
+  const d = cxDef(name);
+  if (!d || !d.anim || d.anim === 'none') return '';
+  return CX_ANIM_SLUGS.includes(d.anim) ? d.anim : '';
+}
+
+/* Auto-dobór: najpierw ćwiczenia, których GŁÓWNA partia = wybrana partia; wśród nich zgodny sprzęt,
+   potem zgodność partii pobocznych. Gdy żadne wbudowane nie ma tej partii jako głównej — fallback:
+   ćwiczenia, które angażują tę partię jako poboczną (z premią za sprzęt). */
+function cxAutoAnim(primary, equipment, secondary) {
+  if (!primary) return '';
+  const tag = cxEqTag(equipment);
+  const sec = Array.isArray(secondary) ? secondary : [];
+  const cands = Object.keys(ANIM3D_MAP).map((n, i) => ({ n, slug: ANIM3D_MAP[n], i, ms: MUSCLES[n] || [] }));
+  const score = (c, base) => {
+    let s = base;
+    if (tag && CX_ANIM_EQ[c.slug] === tag) s += 4;
+    sec.forEach(x => { if (c.ms.includes(x)) s += 1; });
+    if (c.ms[0] !== primary && c.ms.includes(primary)) s += 0; 
+    return s;
+  };
+  let pool = cands.filter(c => c.ms[0] === primary).map(c => ({ c, s: score(c, 10) }));
+  if (!pool.length) {
+    pool = cands.filter(c => c.ms.includes(primary)).map(c => ({ c, s: score(c, 3) + (c.ms.indexOf(primary) === 1 ? 1 : 0) }));
+  }
+  if (!pool.length) return '';
+  pool.sort((a, b) => b.s - a.s || a.c.i - b.c.i);
+  return pool[0].c.slug;
+}
+
+function cxIsHidden(n) {
+  if (cxIsBuiltin(n) || cxIsListed(n)) return false;
+  const d = cxDef(n);
+  return !!(d && d.archived);
+}
+function cxEqList() {
+  const out = EQ_LIST.slice();
+  (db.custom || []).forEach(n => { const e = eqOf(n); if (e && !out.includes(e)) out.push(e); });
+  return out;
+}
+function cxLegendHtml(name, block) {
+  const ms = musclesFor(name);
+  if (!ms.length) return '';
+  const pri = MUSCLE_PL[ms[0]] || ms[0];
+  const sec = ms.slice(1).map(m => MUSCLE_PL[m] || m);
+  const h = '<div class="muscles"' + (block ? ' style="margin-top:10px"' : '') + '><span class="m-item m-badge pri"><span class="m-emoji" aria-hidden="true">🔴</span><span>Główne: <b>' + esc(pri) + '</b></span></span>' +
+    (sec.length ? '<span class="m-item m-badge sec"><span class="m-emoji" aria-hidden="true">🟠</span><span>Pomocnicze: <b>' + esc(sec.join(', ')) + '</b></span></span>' : '') + '</div>';
+  return h;
+}
+function cxBadgeHtml() { return '<span class="cx-badge">Własne</span>'; }
+
+let cxDraft = null;
+function cxReadName() {
+  const inp = document.getElementById('cxName');
+  if (inp && cxDraft) cxDraft.name = inp.value;
+}
+function cxEffectiveAnim() {
+  if (!cxDraft) return '';
+  if (cxDraft.animMode === 'none') return '';
+  if (cxDraft.animMode === 'manual') return cxDraft.anim || '';
+  return cxAutoAnim(cxDraft.primary, cxDraft.equipment, cxDraft.secondary);
+}
+function cxPreviewHtml() {
+  const slug = cxEffectiveAnim();
+  const ms = cxDraft.primary ? [cxDraft.primary].concat(cxDraft.secondary.filter(x => x !== cxDraft.primary)) : [];
+  const legend = ms.length ? '<div class="muscles" style="margin-top:8px"><span class="m-item m-badge pri"><span class="m-emoji" aria-hidden="true">🔴</span><span>Główne: <b>' + esc(MUSCLE_PL[ms[0]] || ms[0]) + '</b></span></span>' +
+    (ms.length > 1 ? '<span class="m-item m-badge sec"><span class="m-emoji" aria-hidden="true">🟠</span><span>Pomocnicze: <b>' + esc(ms.slice(1).map(m => MUSCLE_PL[m] || m).join(', ')) + '</b></span></span>' : '') + '</div>' : '';
+  if (slug) {
+    const auto = cxDraft.animMode === 'auto';
+    return '<div class="cx-preview" data-cx-preview="' + esc(slug) + '">' +
+      '<div class="xs-txt mut" style="margin-bottom:6px">' + (auto ? '✨ Automatycznie dobrana animacja 3D: ' : '🎬 Wybrana animacja 3D: ') + '<b>' + esc(cxSlugName(slug)) + '</b></div>' +
+      '<div class="repdb-stage is-anim3d" data-anim-slug="' + esc(slug) + '">' + animPlayerHtml(slug, cxDraft.name || cxSlugName(slug)) + '</div>' + legend + '</div>';
+  }
+  return '<div class="cx-preview cx-nomap" data-cx-preview="none"><div class="cx-nomap-ico" aria-hidden="true">🧍</div>' +
+    '<b class="small">Brak animacji (tylko mapa mięśni)</b>' +
+    '<div class="xs-txt mut">Podgląd ćwiczenia pokaże model 3D z pracującymi mięśniami.</div>' + legend + '</div>';
+}
+function openCustomExerciseForm(editName, ctx) {
+  const d = editName ? cxDef(editName) : null;
+  const legacyEq = editName && db.customEq ? db.customEq[editName] : '';
+  cxDraft = {
+    editName: editName || '',
+    ctx: ctx || 'library',
+    name: editName || '',
+    primary: d && d.primary ? d.primary : '',
+    secondary: d && Array.isArray(d.secondary) ? d.secondary.slice() : [],
+    equipment: d && d.equipment ? d.equipment : (CX_EQ_OPTS.some(x => x[0] === legacyEq) ? legacyEq : ''),
+    animMode: d && d.animMode ? d.animMode : (d && d.anim === 'none' ? 'none' : (d && d.anim ? 'manual' : 'auto')),
+    anim: d && d.anim && d.anim !== 'none' ? d.anim : '',
+    request: false,
+    err: ''
+  };
+  const m = $('#modal');
+  if (m.innerHTML.trim()) modalStack.push(m.innerHTML);
+  navPushModal('customex');
+  renderCustomExerciseForm();
+}
+function renderCustomExerciseForm() {
+  if (!cxDraft) return;
+  const isEdit = !!cxDraft.editName;
+  const alreadyReq = isEdit && cxDef(cxDraft.editName) && cxDef(cxDraft.editName).requested;
+  const animVal = cxDraft.animMode === 'auto' ? 'auto' : (cxDraft.animMode === 'none' ? 'none' : cxDraft.anim);
+  const chip = (attr, val, on, label) => '<button type="button" ' + attr + '="' + esc(val) + '" class="' + (on ? 'on' : '') + '">' + esc(label) + '</button>';
+  $('#modal').innerHTML = '<div class="overlay cxOverlay" id="mbg"><div class="sheet cx-sheet">' +
+    '<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">' + (isEdit ? '✏️ Edytuj własne ćwiczenie' : '+ Dodaj własne ćwiczenie') + '</h2><button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
+    '<label class="cx-lbl" for="cxName">Nazwa ćwiczenia</label>' +
+    '<input type="text" id="cxName" maxlength="120" placeholder="np. Wyciskanie na maszynie Hammer" value="' + esc(cxDraft.name) + '" autocomplete="off">' +
+    (cxDraft.err ? '<div class="cx-err" id="cxErr">' + esc(cxDraft.err) + '</div>' : '') +
+    '<div class="cx-lbl">Główna partia mięśniowa</div>' +
+    '<div class="chips wrap cx-chips">' + CX_MUSCLE_KEYS.map(k => chip('data-cxprimary', k, cxDraft.primary === k, MUSCLE_PL[k] || k)).join('') + '</div>' +
+    '<div class="cx-lbl">Partie poboczne (opcjonalnie)</div>' +
+    '<div class="chips wrap cx-chips">' + CX_MUSCLE_KEYS.filter(k => k !== cxDraft.primary).map(k => chip('data-cxsec', k, cxDraft.secondary.includes(k), MUSCLE_PL[k] || k)).join('') + '</div>' +
+    '<div class="cx-lbl">Sprzęt</div>' +
+    '<div class="chips wrap cx-chips">' + CX_EQ_OPTS.map(o => chip('data-cxeq', o[0], cxDraft.equipment === o[0], o[0])).join('') + '</div>' +
+    '<label class="cx-lbl" for="cxAnimSel">Animacja 3D</label>' +
+    '<select id="cxAnimSel">' +
+      '<option value="auto"' + (animVal === 'auto' ? ' selected' : '') + '>✨ Automatycznie (najbliższa animacja)</option>' +
+      '<option value="none"' + (animVal === 'none' ? ' selected' : '') + '>Brak animacji (tylko mapa mięśni)</option>' +
+      Object.keys(ANIM3D_MAP).map(n => '<option value="' + esc(ANIM3D_MAP[n]) + '"' + (animVal === ANIM3D_MAP[n] ? ' selected' : '') + '>' + esc(n) + '</option>').join('') +
+    '</select>' +
+    cxPreviewHtml() +
+    (alreadyReq
+      ? '<div class="xs-txt mut" style="margin:10px 0">Zgłoszono ✓ — prośba o dedykowaną animację 3D została wysłana.</div>'
+      : '<label class="cx-check"><input type="checkbox" id="cxReqChk"' + (cxDraft.request ? ' checked' : '') + '> <span>Poproś o dedykowaną animację 3D dla tego ćwiczenia</span></label>') +
+    '<div class="row" style="gap:8px;margin-top:12px">' +
+      '<button type="button" class="btn" id="cxCancelBtn" style="flex:1">Anuluj</button>' +
+      '<button type="button" class="btn pri" id="cxSaveBtn" style="flex:1">' + (isEdit ? '💾 Zapisz zmiany' : '💾 Zapisz ćwiczenie') + '</button>' +
+    '</div>' +
+  '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+  bindAnimPlayers($('#modal'));
+  syncBodyScrollLock();
+}
+function cxRefreshPreview() {
+  const box = document.querySelector('#modal .cx-preview');
+  if (!box) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = cxPreviewHtml();
+  box.replaceWith(tmp.firstChild);
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+  bindAnimPlayers($('#modal'));
+}
+function cxNameConflict(name, editName) {
+  const low = name.toLowerCase();
+  if (editName && editName.toLowerCase() === low) return false;
+  if (KATALOG.some(g => g[1].some(n => n.toLowerCase() === low))) return true;
+  if ((db.custom || []).some(n => String(n).toLowerCase() === low)) return true;
+  // nazwa z historii usuniętego własnego ćwiczenia — można utworzyć ponownie (przywróci definicję)
+  const k = cxFindKey(cxMetaMap(), name);
+  if (k && cxMetaMap()[k] && cxMetaMap()[k].archived) return false;
+  const inHistory = (db.workouts || []).some(w => (w.exercises || []).some(e => String(e.name).toLowerCase() === low))
+    || !!(db.active && (db.active.exercises || []).some(e => String(e.name).toLowerCase() === low));
+  return inHistory;
+}
+function cxRenameRefs(oldN, newN) {
+  const fix = list => (list || []).forEach(w => (w.exercises || []).forEach(e => { if (e.name === oldN) e.name = newN; }));
+  fix(db.workouts);
+  if (db.active) fix([db.active]);
+  (db.plans || []).forEach(p => { if (Array.isArray(p.exercises)) p.exercises = p.exercises.map(n => n === oldN ? newN : n); });
+  (db.profiles || []).forEach(p => {
+    if (!p || !p.data || p.data === db) return;
+    fix(p.data.workouts);
+    if (p.data.active) fix([p.data.active]);
+    (p.data.plans || []).forEach(pl => { if (Array.isArray(pl.exercises)) pl.exercises = pl.exercises.map(n => n === oldN ? newN : n); });
+  });
+  preSel = preSel.map(n => n === oldN ? newN : n);
+  if (rtDraft && Array.isArray(rtDraft.exercises)) rtDraft.exercises = rtDraft.exercises.map(n => n === oldN ? newN : n);
+}
+async function saveCustomExerciseForm() {
+  if (!cxDraft) return;
+  cxReadName();
+  const name = String(cxDraft.name || '').trim().replace(/\s+/g, ' ');
+  const fail = msg => { cxDraft.err = msg; renderCustomExerciseForm(); };
+  if (name.length < 2) { fail('Podaj nazwę ćwiczenia (co najmniej 2 znaki).'); return; }
+  if (name.length > 120) { fail('Nazwa może mieć maksymalnie 120 znaków.'); return; }
+  if (!cxDraft.primary) { fail('Wybierz główną partię mięśniową.'); return; }
+  const editName = cxDraft.editName;
+  if (cxNameConflict(name, editName)) { fail('Ćwiczenie o tej nazwie już istnieje.'); return; }
+  const map = cxMetaMap();
+  const anim = cxEffectiveAnim();
+  const def = {
+    primary: cxDraft.primary,
+    secondary: cxDraft.secondary.filter(x => x !== cxDraft.primary),
+    equipment: cxDraft.equipment || '',
+    anim: cxDraft.animMode === 'none' ? 'none' : anim,
+    animMode: cxDraft.animMode,
+    requested: false,
+    archived: false,
+    updatedAt: Date.now()
+  };
+  if (!Array.isArray(db.custom)) db.custom = [];
+  if (editName) {
+    const oldKey = cxFindKey(map, editName);
+    const old = oldKey ? map[oldKey] : null;
+    if (old && old.requested) def.requested = true;
+    if (old && old.createdAt) def.createdAt = old.createdAt;
+    if (oldKey && oldKey !== name) delete map[oldKey];
+    map[name] = def;
+    db.custom = db.custom.map(n => n === editName ? name : n);
+    if (!db.custom.includes(name)) db.custom.push(name);
+    if (db.customEq && db.customEq[editName] !== undefined && editName !== name) delete db.customEq[editName];
+    if (editName !== name) cxRenameRefs(editName, name);
+    if (howtoExName === editName) howtoExName = name;
+  } else {
+    const archKey = cxFindKey(map, name);
+    if (archKey && archKey !== name) delete map[archKey];
+    if (archKey && map[archKey] && map[archKey].requested) def.requested = true;
+    def.createdAt = Date.now();
+    map[name] = def;
+    db.custom = db.custom.filter(n => String(n).toLowerCase() !== name.toLowerCase());
+    db.custom.push(name);
+  }
+  if (!db.customEq || typeof db.customEq !== 'object') db.customEq = {};
+  if (def.equipment) db.customEq[name] = def.equipment; else delete db.customEq[name];
+  const wantReq = cxDraft.request && !def.requested;
+  const ctx = cxDraft.ctx;
+  save();
+  cxDraft = null;
+  closeModal(); // wraca do poprzedniego widoku (lista / wybór ćwiczeń)
+  if (!editName && ctx === 'pre' && !preSel.includes(name)) preSel.push(name);
+  if (!editName && ctx === 'addex' && db.active && !db.active.exercises.some(e => e.name === name)) {
+    const l = lastOf(name);
+    db.active.exercises.push({ name, sets: l ? l.e.sets.map(s => ({ kg: s.kg, reps: s.reps, done: false })) : [{ kg: '', reps: '', done: false }] });
+    save();
+  }
+  // odśwież przywrócony wybór ćwiczeń, żeby nowe ćwiczenie było widoczne
+  if ($('#modal #pickSearch')) renderAddExPicker();
+  else if ($('#modal #preSearch')) renderPrePicker();
+  render();
+  toast(editName ? 'Zapisano zmiany: ' + name : 'Dodano własne ćwiczenie: ' + name);
+  if (wantReq) {
+    const ok = await sendAnimationRequest(name);
+    if (ok) { const dd = cxDef(name); if (dd) dd.requested = true; save(); render(); if ($('#modal .howtoOverlay')) refreshHowtoIfOpen(name); toast('Zgłoszono prośbę o animację 3D ✓'); }
+  }
+}
+function refreshHowtoIfOpen(name) {
+  const m = $('#modal');
+  if (!m || !m.querySelector('.howtoOverlay') || !name) return;
+  if (howto3DSession && window.MT3D && howtoViewMode === '3d') { window.MT3D.unmount3D(); howto3DSession = null; }
+  m.innerHTML = renderHowtoBody(name);
+  if (window.MT_I18N) window.MT_I18N.translateTree(m);
+  if (howtoViewMode === '3d') mountHowto3D(name); else { startDemo(name); bindAnimPlayers(m); }
+}
+function deleteCustomExercise(name) {
+  if (!cxIsListed(name)) return;
+  const msg = 'Usunąć własne ćwiczenie „' + name + '”? Zapisana historia treningów zostanie zachowana.';
+  if (!confirm(window.MT_I18N ? window.MT_I18N.t(msg) : msg)) return;
+  db.custom = (db.custom || []).filter(n => n !== name);
+  const d = cxDef(name);
+  if (d) d.archived = true; // definicja zostaje dla historii, rekordów i regeneracji
+  save();
+  if ($('#modal .howtoOverlay')) closeModal();
+  render();
+  toast('Usunięto własne ćwiczenie: ' + name);
+}
+async function sendAnimationRequest(name) {
+  const d = cxDef(name) || {};
+  const offlineMsg = 'Brak połączenia z internetem. Spróbuj wysłać prośbę później.';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { toast(offlineMsg); return false; }
+  if (!sbClient) { toast('Nie udało się wysłać prośby. Spróbuj ponownie później.'); return false; }
+  try {
+    const res = await sbClient.from('animation_requests').insert({
+      exercise_name: String(name).trim().slice(0, 120),
+      muscle_group: d.primary || null,
+      equipment: d.equipment || null,
+      lang: getLang()
+    });
+    if (res && res.error) throw res.error;
+    return true;
+  } catch (e) {
+    toast((typeof navigator !== 'undefined' && navigator.onLine === false) ? offlineMsg : 'Nie udało się wysłać prośby. Spróbuj ponownie później.');
+    return false;
+  }
+}
+async function requestAnimFromCard(name, btn) {
+  const d = cxDef(name);
+  if (!d || d.requested) return;
+  if (btn) { btn.disabled = true; }
+  const ok = await sendAnimationRequest(name);
+  if (ok) {
+    d.requested = true;
+    save();
+    toast('Zgłoszono prośbę o animację 3D ✓');
+  }
+  if (btn) btn.disabled = false;
+  refreshHowtoIfOpen(name);
+  render();
+}
+function cxHowtoActionsHtml(name) {
+  if (!cxIsCustom(name)) return '';
+  const d = cxDef(name);
+  const listed = cxIsListed(name);
+  let h = '<div class="cx-actions card" style="margin-top:12px">';
+  if (listed) h += '<div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="cx-badge">Własne</span>' +
+    '<button type="button" class="btn xs" data-cxedit="' + esc(name) + '">✏️ Edytuj</button>' +
+    '<button type="button" class="btn xs" data-cxdel="' + esc(name) + '">🗑 Usuń</button></div>';
+  if (d) {
+    h += d.requested
+      ? '<button type="button" class="btn xs cx-req done" disabled>Zgłoszono ✓</button>'
+      : '<button type="button" class="btn xs cx-req" data-cxreq="' + esc(name) + '">🎬 Poproś o animację 3D</button>';
+  } else if (listed) {
+    h += '<div class="xs-txt mut">Uzupełnij partię mięśniową, aby ćwiczenie liczyło się w regeneracji.</div>' +
+      '<button type="button" class="btn xs" data-cxedit="' + esc(name) + '" style="margin-top:6px">✏️ Uzupełnij dane</button>';
+  }
+  return h + '</div>';
+}
+function cxNoAnimCardHtml(name) {
+  const ms = musclesFor(name);
+  const legend = ms.length ? '<div class="muscles"><span class="m-item m-badge pri"><span class="m-emoji" aria-hidden="true">🔴</span><span>Główne: <b>' + esc(MUSCLE_PL[ms[0]] || ms[0]) + '</b></span></span>' +
+    (ms.length > 1 ? '<span class="m-item m-badge sec"><span class="m-emoji" aria-hidden="true">🟠</span><span>Pomocnicze: <b>' + esc(ms.slice(1).map(m => MUSCLE_PL[m] || m).join(', ')) + '</b></span></span>' : '') + '</div>' : '';
+  return '<div class="studio-card cx-nomap-card"><div class="cx-nomap"><div class="cx-nomap-ico" aria-hidden="true">🧍</div>' +
+    '<b>Brak animacji (tylko mapa mięśni)</b><div class="xs-txt mut">Przełącz na „🧍 3D Mięśnie”, aby zobaczyć pracujące partie.</div></div>' + legend + '</div>';
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t || !t.closest || !cxDraft && !t.closest('[data-cxedit],[data-cxdel],[data-cxreq],[data-cxnew]')) return;
+  const nw = t.closest('[data-cxnew]');
+  if (nw) { e.stopPropagation(); openCustomExerciseForm('', nw.dataset.cxnew || 'library'); return; }
+  const ed = t.closest('[data-cxedit]');
+  if (ed) { e.stopPropagation(); openCustomExerciseForm(ed.dataset.cxedit, 'library'); return; }
+  const dl = t.closest('[data-cxdel]');
+  if (dl) { e.stopPropagation(); deleteCustomExercise(dl.dataset.cxdel); return; }
+  const rq = t.closest('[data-cxreq]');
+  if (rq) { e.stopPropagation(); requestAnimFromCard(rq.dataset.cxreq, rq); return; }
+  if (!cxDraft || !t.closest('.cxOverlay')) return;
+  if (t.id === 'cxCancelBtn') { cxReadName(); cxDraft = null; closeModal(); return; }
+  if (t.id === 'cxSaveBtn') { saveCustomExerciseForm(); return; }
+  const pc = t.closest('[data-cxprimary]');
+  if (pc) {
+    cxReadName();
+    cxDraft.primary = pc.dataset.cxprimary;
+    cxDraft.secondary = cxDraft.secondary.filter(x => x !== cxDraft.primary);
+    renderCustomExerciseForm(); return;
+  }
+  const sc = t.closest('[data-cxsec]');
+  if (sc) {
+    cxReadName();
+    const k = sc.dataset.cxsec;
+    cxDraft.secondary = cxDraft.secondary.includes(k) ? cxDraft.secondary.filter(x => x !== k) : cxDraft.secondary.concat([k]);
+    renderCustomExerciseForm(); return;
+  }
+  const ec = t.closest('[data-cxeq]');
+  if (ec) {
+    cxReadName();
+    cxDraft.equipment = cxDraft.equipment === ec.dataset.cxeq ? '' : ec.dataset.cxeq;
+    renderCustomExerciseForm(); return;
+  }
+}, true);
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!t || !cxDraft) return;
+  if (t.id === 'cxAnimSel') {
+    cxReadName();
+    const v = t.value;
+    if (v === 'auto') { cxDraft.animMode = 'auto'; cxDraft.anim = ''; }
+    else if (v === 'none') { cxDraft.animMode = 'none'; cxDraft.anim = ''; }
+    else { cxDraft.animMode = 'manual'; cxDraft.anim = v; }
+    cxRefreshPreview();
+  } else if (t.id === 'cxReqChk') {
+    cxDraft.request = !!t.checked;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'cxName' && cxDraft) { cxDraft.name = e.target.value; if (cxDraft.err) cxDraft.err = ''; }
+});
+
+
 function isLightTheme() {
   return document.documentElement.dataset.theme === 'jasny';
 }
@@ -3459,7 +3908,7 @@ function bindAnimPlayers(root) {
   });
 }
 function repdbUrls(name) {
-  const a3d = ANIM3D_MAP[name];
+  const a3d = ANIM3D_MAP[name] || cxAnimSlug(name);
   if (a3d) {
     const u = animAssetUrl(a3d, 'webp');
     return { start: u, peak: u, single: true, anim3d: true, slug: a3d };
@@ -3577,7 +4026,8 @@ function formTipsHtml(name) {
 function demoBlock(name) {
   const ex = DEMOS[name];
   const urls = repdbUrls(name);
-  if (!ex || !urls) return '<div class="card small mut">To jest Twoje własne ćwiczenie — brak wbudowanej ilustracji.</div>';
+  if (cxIsCustom(name) && !urls) return cxNoAnimCardHtml(name);
+  if (!urls || (!ex && !cxIsCustom(name))) return '<div class="card small mut">To jest Twoje własne ćwiczenie — brak wbudowanej ilustracji.</div>';
   const isEn = getLang() === 'en';
   const initPhase = urls.anim3d ? (isEn ? '3D Animation · smooth loop' : 'Animacja 3D · płynny ruch') : (urls.single ? (isEn ? 'Isometric hold' : 'Pozycja izometryczna') : (isEn ? 'Start position' : 'Pozycja startowa'));
   return '<div class="studio-card">' +
@@ -3596,9 +4046,9 @@ function demoBlock(name) {
       (!urls.single ? '<button type="button" data-demo="toggle" id="demoPlay">' + (isEn ? '❚❚ Pause' : '❚❚ Pauza') + '</button>' +
       '<button type="button" data-demo="speed" id="demoSpd">1×</button>' : '<span class="xs-txt mut">' + (urls.anim3d ? (isEn ? 'Continuous 3D loop' : 'Animacja 3D w pętli') : (isEn ? 'Static hold' : 'Pozycja statyczna')) + '</span>') +
     '</div></div>' +
-    muscleLegendHtml(name) +
+    (ex ? muscleLegendHtml(name) : cxLegendHtml(name)) +
   '</div>' +
-  '<ol class="steps">' + ex.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
+  (ex && ex.steps ? '<ol class="steps">' + ex.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '');
 }
 
 function demoAction(a) {
@@ -3681,7 +4131,7 @@ function chartBlock(n) {
 
 function renderHowtoBody(name) {
   const eq = eqOf(name), grp = groupOf(name);
-  const ms = MUSCLES[name] || [];
+  const ms = musclesFor(name) || [];
   const ex = DEMOS[name];
   const block3d = '<div class="studio-card">' +
     '<div class="stage-3d compact" id="howto3dStage"></div>' +
@@ -3692,25 +4142,26 @@ function renderHowtoBody(name) {
     '</div>' +
     muscleLegendHtml(name) +
   '</div>' +
-  (ex && ex.steps ? '<ol class="steps">' + ex.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '');
+  (ex && ex.steps ? '<ol class="steps">' + ex.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : cxLegendHtml(name, true));
 
   return '<div class="overlay howtoOverlay" id="mbg"><div class="sheet">' +
     '<div class="row between" style="margin-bottom:8px"><div><h2 style="margin:0">' + esc(name) + '</h2>' +
     '<div class="mut xs-txt">' + esc([grp, eq].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
     '<div class="pill-switch full">' +
-      '<button type="button" data-howto-mode="2d" class="' + (howtoViewMode === '2d' ? 'on' : '') + '">' + (ANIM3D_MAP[name] ? '🎬 Animacja 3D' : '🖼 2D Instrukcja') + '</button>' +
+      '<button type="button" data-howto-mode="2d" class="' + (howtoViewMode === '2d' ? 'on' : '') + '">' + ((ANIM3D_MAP[name] || cxAnimSlug(name)) ? '🎬 Animacja 3D' : (cxIsCustom(name) ? '🧍 Mapa mięśni' : '🖼 2D Instrukcja')) + '</button>' +
       '<button type="button" data-howto-mode="3d" class="' + (howtoViewMode === '3d' ? 'on' : '') + '">🧍 3D Mięśnie</button>' +
     '</div>' +
     (howtoViewMode === '3d' ? block3d : demoBlock(name)) +
     coachCardHtml(name) +
+    cxHowtoActionsHtml(name) +
     chartBlock(name) +
     '<button class="btn pri" id="mclose2" style="margin-top:14px">Zamknij</button></div></div>';
 }
 function mountHowto3D(name) {
   const el = document.getElementById('howto3dStage');
   if (!el || !window.MT3D) return;
-  const ms = MUSCLES[name] || [];
+  const ms = musclesFor(name) || [];
   const primary = ms.length ? [ms[0]] : [];
   const secondary = ms.slice(1);
   window.MT3D.mountAvatar3D(el, {
@@ -4157,7 +4608,7 @@ function renderFinishOverlay() {
   // Rozkład mięśni w tym treningu
   const mLoad = {};
   (w.exercises || []).forEach(ex => {
-    const ms = MUSCLES[ex.name] || [];
+    const ms = musclesFor(ex.name) || [];
     const sc = (ex.sets || []).length;
     const seenW = {};
     ms.forEach((k, idx) => {
@@ -4277,7 +4728,7 @@ function viewTreningActive() {
     '</div>' +
     a.exercises.map((e, i) => {
       const l = lastOf(e.name);
-      const hasDemo = !!DEMOS[e.name];
+      const hasDemo = !!DEMOS[e.name] || !!cxAnimSlug(e.name);
       const isOpen = !!inlineOpen[i];
       return '<div class="card">' +
         '<div class="row between" style="gap:6px"><b style="font-size:15.5px">' + esc(e.name) + '</b>' +
@@ -4487,7 +4938,8 @@ function viewCwiczenia() {
     if (q && !n.toLowerCase().includes(q)) return false;
     return true;
   });
-  return '<h2>💪 Biblioteka ćwiczeń (' + list.length + ')</h2>' +
+  return '<div class="row between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">💪 Biblioteka ćwiczeń (' + list.length + ')</h2>' +
+    '<button type="button" class="btn xs pri" data-cxnew="library">+ Dodaj własne ćwiczenie</button></div>' +
     '<input type="search" id="exSearch" placeholder="Szukaj ćwiczenia (np. przysiad, biceps)..." value="' + esc(exQ) + '" style="margin-bottom:8px">' +
     '<div class="row between" style="gap:8px;margin-bottom:4px;flex-wrap:wrap">' +
       '<button type="button" id="toggleMyEqFilter" class="myeq-toggle' + (exOnlyMyEq ? ' on' : '') + '">' + (exOnlyMyEq ? '✓ ' : '') + 'Tylko mój sprzęt</button>' +
@@ -4498,11 +4950,16 @@ function viewCwiczenia() {
     '<div class="list">' +
       (list.length ? list.map(n => {
         const l = lastOf(n);
-        return '<button class="item" data-howto="' + esc(n) + '">' +
+        const isCx = cxIsListed(n);
+        const main = '<button class="item" data-howto="' + esc(n) + '"' + (isCx ? ' style="flex:1;min-width:0"' : '') + '>' +
           '<span class="row" style="gap:10px;min-width:0">' + thumbSvg(n) +
-            '<span style="min-width:0"><b style="display:block;font-size:14.5px">' + esc(n) + '</b>' +
+            '<span style="min-width:0"><b style="display:block;font-size:14.5px">' + esc(n) + (isCx ? ' ' + cxBadgeHtml() : '') + '</b>' +
             '<small>' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + (l && l.e.sets && l.e.sets.length ? ' · ost. ' + fmtKg(Math.max(...l.e.sets.map(s => num(s.kg)))) + ' kg' : '') + '</small></span>' +
           '</span><span style="color:var(--acc);font-weight:800;font-size:16px">›</span></button>';
+        if (!isCx) return main;
+        return '<div class="cx-row">' + main +
+          '<span class="cx-row-acts"><button type="button" class="cx-ico" data-cxedit="' + esc(n) + '" aria-label="Edytuj" title="Edytuj">✏️</button>' +
+          '<button type="button" class="cx-ico" data-cxdel="' + esc(n) + '" aria-label="Usuń" title="Usuń">🗑</button></span></div>';
       }).join('') : '<div class="card empty">Brak ćwiczeń pasujących do filtrów.</div>') +
     '</div>';
 }
@@ -4511,7 +4968,10 @@ function viewRegeneracja() {
   const rec = calcRecovery();
   const avg = Math.round(REC_GROUPS.reduce((s, g) => s + rec[g.id].pct, 0) / REC_GROUPS.length);
   const selObj = recSel ? REC_GROUPS.find(g => g.id === recSel) : null;
-  const selExercises = selObj ? allNames().filter(n => (MUSCLES[n] || []).some(k => selObj.keys.includes(k))).slice(0, 6) : [];
+  // v38: własne ćwiczenia tej partii pokazujemy zawsze (przed wbudowanymi), żeby limit 6 ich nie ucinał
+  const selMatched = selObj ? allNames().filter(n => (musclesFor(n) || []).some(k => selObj.keys.includes(k))) : [];
+  const selCustom = selMatched.filter(n => cxIsListed(n));
+  const selExercises = selCustom.concat(selMatched.filter(n => !cxIsListed(n)).slice(0, Math.max(0, 6 - selCustom.length)));
 
   return '<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">' +
       '<div class="row" style="gap:8px"><h2 style="margin:0">🫀 Regeneracja</h2><span class="badge ' + recBadgeClass(avg) + '">' + avg + '%</span></div>' +
@@ -4955,10 +5415,11 @@ function renderPrePicker() {
         return '<button class="pickrow' + (on ? ' on' : '') + '" data-pretog="' + esc(n) + '">' +
           '<span class="pbox">' + (on ? '✓' : '') + '</span>' +
           thumbSvg(n) +
-          '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span>' +
+          '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + (cxIsListed(n) ? ' ' + cxBadgeHtml() : '') + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span>' +
         '</button>';
       }).join('') +
     '</div>' +
+    '<button type="button" class="btn sm" data-cxnew="pre" style="width:100%;margin-top:8px">+ Dodaj własne ćwiczenie</button>' +
     '<div class="pickfoot">' +
       (preMode === 'routine'
         ? '<button class="btn pri" id="routineNextStepBtn" style="width:100%">Dalej: ustaw harmonogram (' + preSel.length + ' ćw.) →</button>'
@@ -5057,9 +5518,9 @@ function renderAddExPicker() {
     eqChips('data-pickeq', pickEq) +
     '<div style="max-height:min(45dvh, 45vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
       list.map(n => '<button class="pickrow" data-addexname="' + esc(n) + '">' + thumbSvg(n) +
-        '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span></button>').join('') +
+        '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + (cxIsListed(n) ? ' ' + cxBadgeHtml() : '') + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span></button>').join('') +
     '</div>' +
-    '<button class="btn sm" id="addCustomExBtn" style="width:100%;margin-top:8px">+ Dodaj własne ćwiczenie</button>' +
+    '<button class="btn sm" id="addCustomExBtn" data-cxnew="addex" style="width:100%;margin-top:8px">+ Dodaj własne ćwiczenie</button>' +
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
   syncBodyScrollLock();
@@ -5107,7 +5568,8 @@ function finishWorkout() {
 
 function closeModal(fromPopstate) {
   stopDemo();
-  if (modalStack.length && $('#modal .howtoOverlay')) {
+  if ($('#modal .cxOverlay')) cxDraft = null;
+  if (modalStack.length && ($('#modal .howtoOverlay') || $('#modal .cxOverlay'))) {
     if (howto3DSession && window.MT3D) { window.MT3D.unmount3D(); howto3DSession = null; }
     $('#modal').innerHTML = modalStack.pop();
     if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
@@ -5532,11 +5994,7 @@ document.addEventListener('click', e => {
   if (pkg) { pickGrp = pkg.dataset.pickgrp; renderAddExPicker(); return; }
   const pke = t.closest('[data-pickeq]');
   if (pke) { pickEq = pke.dataset.pickeq; renderAddExPicker(); return; }
-  if (t.id === 'addCustomExBtn') {
-    const nm = prompt('Nazwa własnego ćwiczenia:', pickQ.trim());
-    if (nm && nm.trim()) addExerciseToActive(nm.trim());
-    return;
-  }
+  if (t.id === 'addCustomExBtn') { openCustomExerciseForm(pickQ.trim(), 'addex'); return; }
 
   // Biblioteka ćwiczeń & Howto & Animacje
   const eg = t.closest('[data-exgrp]');
