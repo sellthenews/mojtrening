@@ -2,18 +2,18 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F17" id="metaThemeColor">
 <meta name="color-scheme" content="dark light">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="MójTrening — darmowy dziennik treningowy z ilustracjami 2D 38 ćwiczeń, mapą regeneracji mięśni, własnymi rutynami, profilem, pomiarami ciała i synchronizacją w chmurze. Bez reklam, działa offline.">
+<meta name="description" content="MójTrening — darmowy dziennik treningowy z animacjami 3D 38 ćwiczeń, mapą regeneracji mięśni, własnymi rutynami, profilem, pomiarami ciała i synchronizacją w chmurze. Bez reklam, działa offline.">
 <meta property="og:title" content="MójTrening — Dziennik Treningowy">
-<meta property="og:description" content="Darmowy dziennik treningowy: 38 ćwiczeń z animacjami 2D, mapa regeneracji mięśni, własne rutyny, profil i pomiary ciała. Bez reklam, działa offline.">
+<meta property="og:description" content="Darmowy dziennik treningowy: 38 ćwiczeń z animacjami 3D, mapa regeneracji mięśni, własne rutyny, profil i pomiary ciała. Bez reklam, działa offline.">
 <meta property="og:url" content="https://sellthenews.github.io/mojtrening/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MójTrening — Dziennik Treningowy">
-<meta name="twitter:description" content="Darmowy dziennik treningowy: 38 ćwiczeń, mapa regeneracji mięśni, plany i pomiary ciała. Bez reklam.">
+<meta name="twitter:description" content="Darmowy dziennik treningowy: 38 ćwiczeń z animacjami 3D, mapa regeneracji mięśni, plany i pomiary ciała. Bez reklam.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="metaAppleStatusBar">
@@ -90,7 +90,7 @@ html{
   overflow-x:clip;
   overscroll-behavior-y:none;
 }
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;font-size:15px;line-height:1.45;letter-spacing:-0.011em}
+html,body{touch-action:pan-x pan-y;margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;font-size:15px;line-height:1.45;letter-spacing:-0.011em}
 body{min-height:100vh;min-height:100dvh;overflow-x:clip;overscroll-behavior-y:none}
 body.mt-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
@@ -6326,6 +6326,18 @@ window.addEventListener('mt3d-ready', () => {});
 if (document.getElementById('avatar3dStage')) {
   try { window.dispatchEvent(new CustomEvent('mt3d-ready')); } catch (e) {}
 }
+</script>
+<script>
+/* v37: blokada pinch-zoom i double-tap zoom; przewijanie jednym palcem i obrót modelu 3D bez zmian */
+(function(){
+  function blockMulti(e){ if (e.touches && e.touches.length > 1) e.preventDefault(); }
+  document.addEventListener('touchstart', blockMulti, { passive: false });
+  document.addEventListener('touchmove', blockMulti, { passive: false });
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){
+    document.addEventListener(t, function(e){ e.preventDefault(); }, { passive: false });
+  });
+  window.addEventListener('wheel', function(e){ if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+})();
 </script>
 </body>
 </html>
