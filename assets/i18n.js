@@ -28,6 +28,10 @@
     '☀️ Jasny': '☀️ Light',
     '👤 Zaloguj': '👤 Log in',
     'Zaloguj': 'Log in',
+    '📲 Zainstaluj aplikację': '📲 Install app',
+    '📲 Dodaj do ekranu: Udostępnij → Do ekranu początkowego': '📲 Add to Home Screen: Share → Add to Home Screen',
+    'Masz aktywny trening. Zastąpić go nowym? Obecny postęp nie zostanie zapisany.': 'You have an active workout. Replace it with a new one? Current progress will not be saved.',
+    'Ukryj': 'Hide',
     // Konto w chmurze (Supabase) v14
     '☁️ Zaloguj': '☁️ Log in',
     'Konto w chmurze:': 'Cloud account:',
