@@ -935,6 +935,119 @@ html[data-theme="jasny"] .aw-cta{background:#0F766E;color:#FFFFFF;box-shadow:0 6
   .aw-cta{min-height:48px}
 }
 
+
+/* ---------- v50: Locked Two-Column Recovery Screen ---------- */
+body.rec-mode{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body.rec-mode .app{height:100vh;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden}
+body.rec-mode header{position:relative;flex:0 0 auto}
+body.rec-mode main#main{flex:1 1 0;min-height:0;height:100%;padding:0 !important;overflow:hidden;display:flex;flex-direction:column}
+body.rec-mode .installbar{display:none !important}
+
+.rec-shell{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;width:100%;overflow:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.rec-split{flex:1 1 0;min-height:0;display:grid;grid-template-columns:56% 44%;overflow:hidden;border-bottom:1px solid var(--line)}
+
+/* Left pinned model column */
+.rec-left{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;padding:8px 6px 10px 10px;border-right:1px solid var(--line);background:var(--bg)}
+.rec-stage-wrap{flex:1 1 0;min-height:0;width:100%;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rec-stage{width:100%;height:100%;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.rec-stage .mt3d-loading{font-size:var(--text-xs);color:var(--mut)}
+.rec-legend-compact{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:6px 4px 6px;font-size:11px;font-weight:600;color:var(--mut);line-height:1.25}
+.rec-leg-it{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rec-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.rec-leg-dot.tired{background:#EF4444}
+.rec-leg-dot.recovering{background:#FB923C}
+.rec-leg-dot.fresh{background:var(--acc);box-shadow:0 0 0 1.5px rgba(20,184,166,0.35)}
+html[data-theme="jasny"] .rec-leg-dot.tired{background:#DC2626}
+html[data-theme="jasny"] .rec-leg-dot.recovering{background:#EA580C}
+html[data-theme="jasny"] .rec-leg-dot.fresh{background:#0D9488;box-shadow:0 0 0 1.5px rgba(13,148,136,0.28)}
+
+.rec-flip-wrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:2px}
+.rec-flip-btn{min-width:44px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:700;box-shadow:var(--elev-sm);transition:transform .12s,border-color .15s,background .15s}
+.rec-flip-btn:active{transform:scale(0.95);border-color:var(--acc)}
+.rec-flip-ic{width:24px;height:24px;border-radius:50%;background:var(--acc2);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.rec-flip-ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Right independently scrollable muscle list */
+.rec-right{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg)}
+.rec-list-hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 10px 8px 12px;border-bottom:1px solid var(--line);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:0.05em;color:var(--mut);background:var(--bg)}
+.rec-list-scroll{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rec-row{width:100%;min-height:60px;padding:12px 8px 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;transition:background .12s}
+.rec-row:last-child{border-bottom:0}
+.rec-row:active,.rec-row.sel{background:var(--acc2)}
+.rec-row-l{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rec-row-name{font-size:13px;font-weight:650;color:var(--txt);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec-row-bar{height:3px;width:100%;max-width:76px;border-radius:999px;background:var(--line2);overflow:hidden}
+.rec-row-bar > i{display:block;height:100%;border-radius:999px}
+.rec-row-r{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
+.rec-row-pct{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.rec-row-chev{color:var(--mut);font-size:16px;line-height:1;font-weight:600}
+
+/* Fixed bottom CTA directly above bottom tab bar */
+.rec-cta-bar{flex:0 0 auto;padding:10px 16px 10px;background:var(--bg)}
+.rec-cta-btn{width:100%;min-height:48px;padding:12px 16px;border-radius:14px;background:var(--brand-grad);color:#FFFFFF;font-size:14.5px;font-weight:750;letter-spacing:-0.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(20,184,166,0.28);transition:transform .12s,filter .15s}
+.rec-cta-btn:active{transform:scale(0.98);filter:brightness(0.96)}
+html[data-theme="jasny"] .rec-cta-btn{background:linear-gradient(135deg,#0F766E,#0D9488);box-shadow:0 6px 16px rgba(15,118,110,0.22)}
+
+/* Full-screen Muscle Detail Overlay */
+.rec-detail-overlay{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;justify-content:center;overflow:hidden;overscroll-behavior:none}
+.rec-detail-inner{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.rec-det-top{flex:0 0 auto;min-height:56px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--bg)}
+.rec-det-back{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.rec-det-back:active{transform:scale(0.95)}
+.rec-det-title{font-size:16px;font-weight:750;color:var(--txt);letter-spacing:-0.02em}
+.rec-det-spacer{width:44px;height:44px;flex-shrink:0}
+.rec-det-body{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.rec-det-hero{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:16px;margin-bottom:16px}
+.rec-det-name-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rec-det-name{font-size:20px;font-weight:800;margin:0;color:var(--txt);letter-spacing:-0.025em}
+.rec-det-pct-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.rec-det-pct{font-size:28px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;line-height:1.1}
+.rec-det-st{font-size:14px;font-weight:700;margin-left:8px}
+.rec-det-prog{height:8px;width:100%;border-radius:999px;background:var(--line2);overflow:hidden;margin-bottom:14px}
+.rec-det-prog > i{display:block;height:100%;border-radius:999px;transition:width .2s ease}
+.rec-det-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rec-det-edit-btn{min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--txt);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.rec-det-edit-btn.on{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+.rec-det-note{font-size:12.5px;color:var(--mut);line-height:1.45;margin:12px 0 0}
+
+/* Inline Manual Recovery Editor */
+.rec-man-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.rec-man-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--txt)}
+.rec-man-range{width:100%;accent-color:var(--acc);height:32px;margin:0 0 10px}
+.rec-man-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.rec-man-presets button{min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--txt)}
+.rec-man-presets button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.rec-man-save{width:100%;min-height:44px;border-radius:12px;background:var(--brand-grad);color:#FFFFFF;font-size:14px;font-weight:750}
+
+/* Exercise Carousel in Muscle Detail */
+.rec-det-sec{margin-top:20px}
+.rec-det-sec-title{font-size:15px;font-weight:750;margin:0 0 12px;color:var(--txt);letter-spacing:-0.015em}
+.rec-ex-carousel{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.rec-ex-card{flex:0 0 148px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .12s}
+.rec-ex-card:active{transform:scale(0.97);border-color:var(--acc)}
+.rec-ex-thumb{width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.rec-ex-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rec-ex-thumb svg{width:100%;height:100%;display:block}
+.rec-ex-name{font-size:12.5px;font-weight:700;color:var(--txt);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Exercise History List in Muscle Detail */
+.rec-hist-list{display:flex;flex-direction:column;gap:8px}
+.rec-hist-item{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.rec-hist-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rec-hist-ex{font-size:14px;font-weight:700;color:var(--txt)}
+.rec-hist-date{font-size:12px;color:var(--mut);flex-shrink:0}
+.rec-hist-sets{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.rec-hist-empty{background:var(--card);border:1px dashed var(--line2);border-radius:14px;padding:18px 16px;text-align:center;color:var(--mut);font-size:13px;line-height:1.45}
+
+@media (max-height:790px){
+  .rec-left{padding:4px 4px 6px 8px}
+  .rec-legend-compact{padding:4px 2px 4px;gap:3px 8px;font-size:10.5px}
+  .rec-row{min-height:54px;padding:10px 8px 10px 10px}
+  .rec-row-name{font-size:12.5px}
+  .rec-cta-bar{padding:8px 12px 8px}
+  .rec-cta-btn{min-height:44px;font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -2148,18 +2261,31 @@ function calcRecovery() {
     });
   });
 
+  const manualMap = (db.recManual && typeof db.recManual === 'object') ? db.recManual : {};
   const res = {};
   REC_GROUPS.forEach(g => {
-    const pct = Math.max(8, Math.min(100, Math.round(100 - Math.min(92, load[g.id]))));
-    res[g.id] = { pct, lastAt: lastAt[g.id] || null };
+    let pct = Math.max(8, Math.min(100, Math.round(100 - Math.min(92, load[g.id]))));
+    let manual = false;
+    const mo = manualMap[g.id];
+    if (mo && typeof mo.pct === 'number' && typeof mo.at === 'number' && mo.at >= (lastAt[g.id] || 0)) {
+      const mAge = Math.max(0, now - mo.at);
+      if (mAge < windowMs) {
+        const fatigue = Math.max(0, 100 - mo.pct);
+        const decay = Math.max(0, 1 - mAge / windowMs);
+        pct = Math.max(0, Math.min(100, Math.round(100 - fatigue * decay)));
+        manual = true;
+      }
+    }
+    res[g.id] = { pct, lastAt: lastAt[g.id] || null, manual };
   });
   return res;
 }
 
 function recColor(pct) {
-  if (pct < 50) return '#EF4444';
-  if (pct < 90) return '#F59E0B';
-  return '#10B981';
+  const light = typeof isLightTheme === 'function' && isLightTheme();
+  if (pct < 50) return light ? '#DC2626' : '#EF4444';
+  if (pct < 90) return light ? '#EA580C' : '#FB923C';
+  return light ? '#0D9488' : '#14B8A6';
 }
 function recBadgeClass(pct) {
   if (pct < 50) return 'red';
@@ -2167,9 +2293,9 @@ function recBadgeClass(pct) {
   return 'green';
 }
 function recStatusPl(pct) {
-  if (pct < 50) return 'Zmęczone';
-  if (pct < 90) return 'Regeneracja';
-  return 'Gotowe';
+  if (pct < 50) return 'Zmęczony';
+  if (pct < 90) return 'Regenerujący się';
+  return 'Wypoczęty';
 }
 function agoPl(ts) {
   if (!ts) return 'Brak ostatnich sesji';
@@ -3129,7 +3255,8 @@ function workingSnapshot() {
     trainingGoal: db.trainingGoal || 'Masa mięśniowa',
     setupDone: !!db.setupDone,
     eqBenchSplitV18: !!db.eqBenchSplitV18,
-    deloadSnoozedUntil: db.deloadSnoozedUntil || 0
+    deloadSnoozedUntil: db.deloadSnoozedUntil || 0,
+    recManual: (db.recManual && typeof db.recManual === 'object' && !Array.isArray(db.recManual)) ? db.recManual : {}
   };
 }
 function applySnapshot(snap) {
@@ -3159,6 +3286,7 @@ function applySnapshot(snap) {
   if (typeof s.trainingGoal === 'string' && s.trainingGoal) db.trainingGoal = s.trainingGoal;
   if (typeof s.setupDone === 'boolean') db.setupDone = s.setupDone;
   if (typeof s.deloadSnoozedUntil === 'number') db.deloadSnoozedUntil = s.deloadSnoozedUntil;
+  db.recManual = (s.recManual && typeof s.recManual === 'object' && !Array.isArray(s.recManual)) ? s.recManual : {};
 }
 function activeProfile() {
   if (db.loggedOut || !db.activeProfileId || !Array.isArray(db.profiles)) return null;
@@ -3322,6 +3450,10 @@ let preSel = [], preQ = '', preGrp = '', preEq = '';
 let chartMode = 'max';
 let measMetric = 'biceps';
 let recSel = null;
+let recSide = 'front';
+let recDetailId = null;
+let recManualOpen = false;
+let recManualVal = 100;
 let inlineOpen = {}; // { exerciseIndex: true/false }
 let inlineRAF = null;
 let recViewMode = '3d'; // v19: Regeneracja zawsze 3D (bez figurki 2D i bez przełącznika 2D/3D)
@@ -3507,6 +3639,7 @@ function navPushView() {
   } catch (e) {}
 }
 function navGoView(nextTab, nextKontoSub, nextKontoProfTab, resetScroll) {
+  if (nextTab !== undefined && nextTab !== 'regeneracja') { recDetailId = null; recManualOpen = false; }
   const t2 = nextTab !== undefined ? nextTab : tab;
   const ks2 = nextKontoSub !== undefined ? nextKontoSub : kontoSub;
   const kp2 = nextKontoProfTab !== undefined ? nextKontoProfTab : kontoProfTab;
@@ -4156,6 +4289,12 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   if (e.target && e.target.id === 'cxName' && cxDraft) { cxDraft.name = e.target.value; if (cxDraft.err) cxDraft.err = ''; }
+  if (e.target && e.target.id === 'recManRange') {
+    recManualVal = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    const lbl = document.getElementById('recManValLbl');
+    if (lbl) { lbl.textContent = recManualVal + '%'; lbl.style.color = recColor(recManualVal); }
+    document.querySelectorAll('[data-rec-preset]').forEach(b => b.classList.toggle('on', b.dataset.recPreset === String(recManualVal)));
+  }
 });
 
 
@@ -5815,48 +5954,210 @@ function viewCwiczenia() {
     '</div>';
 }
 
+function recExThumbHtml(name) {
+  const urls = repdbUrls(name);
+  if (urls) {
+    return '<img src="' + urls.peak + '" alt="' + esc(name) + '" loading="lazy" decoding="async">';
+  }
+  if (DEMOS[name]) {
+    return '<svg viewBox="0 0 360 250" aria-hidden="true">' + renderDemo(DEMOS[name], 0.55) + '</svg>';
+  }
+  return '<span style="font-size:24px">🏋️</span>';
+}
+
+function recMuscleHistory(groupObj) {
+  const rows = [];
+  const workouts = [...(db.workouts || [])].sort((a, b) => (b.endedAt || b.startedAt || 0) - (a.endedAt || a.startedAt || 0));
+  for (const w of workouts) {
+    const ts = w.endedAt || w.startedAt || 0;
+    for (const ex of (w.exercises || [])) {
+      const ms = musclesFor(ex.name) || [];
+      if (!ms.some(k => groupObj.keys.includes(k))) continue;
+      const doneSets = (ex.sets || []).filter(s => s && (s.done !== false) && (s.reps || s.kg));
+      const sets = doneSets.length ? doneSets : (ex.sets || []);
+      rows.push({ ts, name: ex.name, sets });
+      if (rows.length >= 15) return rows;
+    }
+  }
+  return rows;
+}
+
+function startFreshMusclesWorkout() {
+  const rec = calcRecovery();
+  const sorted = REC_GROUPS.slice().sort((a, b) => {
+    const diff = rec[b.id].pct - rec[a.id].pct;
+    if (diff !== 0) return diff;
+    return (rec[a.id].lastAt || 0) - (rec[b.id].lastAt || 0);
+  });
+  let freshGroups = sorted.filter(g => rec[g.id].pct >= 85);
+  if (freshGroups.length < 2) freshGroups = sorted.slice(0, 3);
+  else freshGroups = freshGroups.slice(0, 4);
+
+  const chosen = [];
+  const used = new Set();
+  const allEx = allNames();
+  const pickForGroup = (g, maxAdd) => {
+    const primaryMatches = allEx.filter(n => {
+      if (used.has(n)) return false;
+      const ms = musclesFor(n) || [];
+      return ms.length > 0 && g.keys.includes(ms[0]);
+    });
+    const eqOk = primaryMatches.filter(n => matchesUserEquipment(n));
+    const pool = eqOk.length ? eqOk : primaryMatches;
+    for (const n of pool) {
+      if (chosen.length >= 6 || maxAdd <= 0) break;
+      used.add(n);
+      chosen.push(n);
+      maxAdd--;
+    }
+  };
+  freshGroups.forEach((g, idx) => pickForGroup(g, idx < 2 ? 2 : 1));
+  if (chosen.length < 4) {
+    sorted.forEach(g => pickForGroup(g, 1));
+  }
+  if (!chosen.length) {
+    toast('Brak dostępnych ćwiczeń dla wybranego sprzętu.');
+    return;
+  }
+  recDetailId = null;
+  recManualOpen = false;
+  startWorkoutFromNames(chosen);
+  const labelNames = freshGroups.slice(0, 3).map(g => g.label.split(' ')[0]).join(', ');
+  toast('Trening dla świeżych mięśni: ' + labelNames);
+}
+
+function renderRecDetailOverlay(rec) {
+  if (!recDetailId) return '';
+  const g = REC_GROUPS.find(x => x.id === recDetailId);
+  if (!g) return '';
+  const info = rec[g.id] || { pct: 100, lastAt: null, manual: false };
+  const col = recColor(info.pct);
+  const matched = allNames().filter(n => (musclesFor(n) || []).some(k => g.keys.includes(k)));
+  const primaryFirst = matched.slice().sort((a, b) => {
+    const aPri = g.keys.includes((musclesFor(a) || [])[0]) ? 0 : 1;
+    const bPri = g.keys.includes((musclesFor(b) || [])[0]) ? 0 : 1;
+    if (aPri !== bPri) return aPri - bPri;
+    return (cxIsListed(a) ? 0 : 1) - (cxIsListed(b) ? 0 : 1);
+  });
+  const topExercises = primaryFirst.slice(0, 10);
+  const hist = recMuscleHistory(g);
+
+  const manualBox = recManualOpen ? (
+    '<div class="rec-man-box">' +
+      '<div class="rec-man-hdr"><span>Ustaw ręcznie poziom regeneracji</span><b id="recManValLbl" style="color:' + recColor(recManualVal) + '">' + recManualVal + '%</b></div>' +
+      '<input type="range" class="rec-man-range" id="recManRange" min="0" max="100" step="5" value="' + recManualVal + '" aria-label="Poziom regeneracji">' +
+      '<div class="rec-man-presets">' +
+        '<button type="button" data-rec-preset="0" class="' + (recManualVal === 0 ? 'on' : '') + '">0%</button>' +
+        '<button type="button" data-rec-preset="50" class="' + (recManualVal === 50 ? 'on' : '') + '">50%</button>' +
+        '<button type="button" data-rec-preset="100" class="' + (recManualVal === 100 ? 'on' : '') + '">100%</button>' +
+        '<button type="button" data-rec-preset="auto">Auto</button>' +
+      '</div>' +
+      '<button type="button" class="rec-man-save" id="recManSaveBtn">Zapisz</button>' +
+    '</div>'
+  ) : '';
+
+  const exCards = topExercises.map(n =>
+    '<button type="button" class="rec-ex-card" data-howto="' + esc(n) + '">' +
+      '<div class="rec-ex-thumb">' + recExThumbHtml(n) + '</div>' +
+      '<div class="rec-ex-name">' + esc(n) + '</div>' +
+    '</button>'
+  ).join('');
+
+  const histHtml = hist.length
+    ? '<div class="rec-hist-list">' + hist.map(item => {
+        const setStr = item.sets.map(s => {
+          const reps = s.reps ? s.reps + ' powt.' : '';
+          const kg = (s.kg !== '' && s.kg != null && Number(s.kg) > 0) ? s.kg + ' kg' : '';
+          return [reps, kg].filter(Boolean).join(' × ');
+        }).filter(Boolean).join(' · ') || (item.sets.length + ' serie');
+        return '<div class="rec-hist-item">' +
+          '<div class="rec-hist-top"><span class="rec-hist-ex">' + esc(item.name) + '</span><span class="rec-hist-date">' + esc(dstr(item.ts)) + '</span></div>' +
+          '<div class="rec-hist-sets">' + item.sets.length + ' serie · ' + esc(setStr) + '</div>' +
+        '</div>';
+      }).join('') + '</div>'
+    : '<div class="rec-hist-empty"><b>Brak zapisanej historii dla tej partii.</b><br>Wykonaj pierwszy trening, aby śledzić regenerację i progres.</div>';
+
+  return '<div class="rec-detail-overlay" id="recDetailOverlay" role="dialog" aria-modal="true" aria-label="' + esc(g.label) + '">' +
+    '<div class="rec-detail-inner">' +
+      '<div class="rec-det-top">' +
+        '<button type="button" class="rec-det-back" data-rec-det-close="1" aria-label="Wróć">←</button>' +
+        '<span class="rec-det-title">Regeneracja</span>' +
+        '<span class="rec-det-spacer" aria-hidden="true"></span>' +
+      '</div>' +
+      '<div class="rec-det-body">' +
+        '<div class="rec-det-hero">' +
+          '<div class="rec-det-name-row">' +
+            '<h2 class="rec-det-name">' + esc(g.label) + '</h2>' +
+            (info.manual ? '<span class="badge">Ręcznie</span>' : '') +
+          '</div>' +
+          '<div class="rec-det-pct-row">' +
+            '<div><span class="rec-det-pct" style="color:' + col + '">' + info.pct + '%</span><span class="rec-det-st" style="color:' + col + '">' + recStatusPl(info.pct) + '</span></div>' +
+            '<span class="xs-txt mut">' + esc(agoPl(info.lastAt)) + '</span>' +
+          '</div>' +
+          '<div class="rec-det-prog"><i style="width:' + info.pct + '%;background:' + col + '"></i></div>' +
+          '<div class="rec-det-actions">' +
+            '<button type="button" class="rec-det-edit-btn' + (recManualOpen ? ' on' : '') + '" id="recManualToggleBtn">✏️ Edytuj ręcznie</button>' +
+          '</div>' +
+          manualBox +
+          '<p class="rec-det-note">Szacunek bazuje na Twoich ostatnich seriach, powtórzeniach i ciężarach z ostatnich 72 godzin.</p>' +
+        '</div>' +
+        '<div class="rec-det-sec">' +
+          '<h3 class="rec-det-sec-title">Najpopularniejsze ćwiczenia: ' + esc(g.label) + '</h3>' +
+          '<div class="rec-ex-carousel">' + exCards + '</div>' +
+        '</div>' +
+        '<div class="rec-det-sec">' +
+          '<h3 class="rec-det-sec-title">Historia ćwiczeń: ' + esc(g.label) + '</h3>' +
+          histHtml +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
 function viewRegeneracja() {
   const rec = calcRecovery();
-  const avg = Math.round(REC_GROUPS.reduce((s, g) => s + rec[g.id].pct, 0) / REC_GROUPS.length);
-  const selObj = recSel ? REC_GROUPS.find(g => g.id === recSel) : null;
-  // v38: własne ćwiczenia tej partii pokazujemy zawsze (przed wbudowanymi), żeby limit 6 ich nie ucinał
-  const selMatched = selObj ? allNames().filter(n => (musclesFor(n) || []).some(k => selObj.keys.includes(k))) : [];
-  const selCustom = selMatched.filter(n => cxIsListed(n));
-  const selExercises = selCustom.concat(selMatched.filter(n => !cxIsListed(n)).slice(0, Math.max(0, 6 - selCustom.length)));
+  const sideLabel = recSide === 'back' ? 'Tył' : 'Przód';
+  const rowsHtml = REC_GROUPS.map(g => {
+    const info = rec[g.id];
+    const col = recColor(info.pct);
+    return '<button type="button" class="rec-row' + (recSel === g.id ? ' sel' : '') + '" data-recg="' + g.id + '">' +
+      '<div class="rec-row-l">' +
+        '<span class="rec-row-name">' + esc(g.label) + '</span>' +
+        '<span class="rec-row-bar"><i style="width:' + info.pct + '%;background:' + col + '"></i></span>' +
+      '</div>' +
+      '<div class="rec-row-r">' +
+        '<span class="rec-row-pct" style="color:' + col + '">' + info.pct + '%</span>' +
+        '<span class="rec-row-chev" aria-hidden="true">›</span>' +
+      '</div>' +
+    '</button>';
+  }).join('');
 
-  return '<div class="row between" style="margin-bottom:var(--space-2);gap:var(--space-2);flex-wrap:wrap">' +
-      '<div class="row" style="gap:var(--space-2)"><h2 style="margin:0">🫀 Regeneracja</h2><span class="badge ' + recBadgeClass(avg) + '">' + avg + '%</span></div>' +
-    '</div>' +
-    '<div class="rec-studio">' +
-      '<div class="stage-3d" id="rec3dStage"></div>' +
-      '<div class="ctrl-3d">' +
-        '<button type="button" data-rec3d="front">Przód</button>' +
-        '<button type="button" data-rec3d="back">Tył</button>' +
-        '<button type="button" data-rec3d="reset">Reset</button>' +
+  return '<div class="rec-shell">' +
+    '<div class="rec-split">' +
+      '<div class="rec-left">' +
+        '<div class="rec-stage-wrap"><div class="rec-stage" id="rec3dStage"></div></div>' +
+        '<div class="rec-legend-compact" aria-label="Legenda regeneracji">' +
+          '<span class="rec-leg-it"><i class="rec-leg-dot tired"></i>Zmęczony</span>' +
+          '<span class="rec-leg-it"><i class="rec-leg-dot recovering"></i>Regenerujący się</span>' +
+          '<span class="rec-leg-it"><i class="rec-leg-dot fresh"></i>Wypoczęty</span>' +
+        '</div>' +
+        '<div class="rec-flip-wrap">' +
+          '<button type="button" class="rec-flip-btn" id="recFlipBtn" data-rec-flip="1" aria-label="Obróć model">' +
+            '<span class="rec-flip-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>' +
+            '<span id="recFlipLbl">' + sideLabel + '</span>' +
+          '</button>' +
+        '</div>' +
       '</div>' +
-      (selObj
-        ? '<div class="rec-sel-pill"><i class="rec-dot" style="margin:0;background:' + recColor(rec[selObj.id].pct) + '"></i><span>' + esc(selObj.label) + '</span><span style="color:' + recColor(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '%</span><button type="button" class="rec-sel-clear" data-rec-clear="1" aria-label="Wyczyść">✕</button></div>'
-        : '<div class="rec-sel-pill hint">Dotknij partię mięśniową, aby sprawdzić szczegóły</div>') +
-      '<div class="rec-legend">' +
-        '<span><i class="rec-dot" style="background:#DC2626"></i>&lt;50% Zmęczone</span>' +
-        '<span><i class="rec-dot" style="background:#FB923C"></i>50–89% Regeneracja</span>' +
-        '<span><i class="rec-dot" style="background:#94A3B8;box-shadow:0 0 0 1px rgba(148,163,184,0.55)"></i>90–100% Gotowe</span>' +
+      '<div class="rec-right">' +
+        '<div class="rec-list-hdr"><span>Mięsień</span><span>Regeneracja</span></div>' +
+        '<div class="rec-list-scroll" id="recListScroll">' + rowsHtml + '</div>' +
       '</div>' +
     '</div>' +
-    (selObj ? '<div class="card" style="border-color:var(--acc)"><div class="row between"><b>' + esc(selObj.label) + '</b><span class="badge ' + recBadgeClass(rec[selObj.id].pct) + '">' + rec[selObj.id].pct + '% · ' + recStatusPl(rec[selObj.id].pct) + '</span></div>' +
-      '<div class="xs-txt mut" style="margin:var(--space-1) 0 var(--space-2)">Ostatni trening: ' + esc(agoPl(rec[selObj.id].lastAt)) + '</div>' +
-      (selExercises.length ? '<div class="xs-txt mut" style="margin-bottom:var(--space-2)">Ćwiczenia na tę partię (dotknij, aby zobaczyć):</div><div class="row wrap" style="gap:var(--space-2)">' +
-        selExercises.map(n => '<button class="btn xs" data-howto="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
-    '</div>' : '') +
-    REC_GROUPS.map(g => {
-      const info = rec[g.id];
-      const col = recColor(info.pct);
-      return '<button class="rec-item' + (recSel === g.id ? ' sel' : '') + '" data-recg="' + g.id + '">' +
-        '<div style="flex:1;min-width:0"><div class="row between"><b class="small">' + esc(g.label) + '</b><span style="font-weight:800;color:' + col + '">' + info.pct + '%</span></div>' +
-        '<div class="rec-bar-wrap"><div class="rec-bar" style="width:' + info.pct + '%;background:' + col + '"></div></div>' +
-        '<div class="xs-txt mut" style="margin-top:var(--space-1)">' + esc(agoPl(info.lastAt)) + ' · ' + recStatusPl(info.pct) + '</div></div>' +
-      '</button>';
-    }).join('');
+    '<div class="rec-cta-bar">' +
+      '<button type="button" class="rec-cta-btn" id="recFreshWorkoutBtn">+ Trening dla świeżych mięśni</button>' +
+    '</div>' +
+    renderRecDetailOverlay(rec) +
+  '</div>';
 }
 
 function cardWorkout(w, allowDel) {
@@ -6613,9 +6914,26 @@ function mountRecovery3DIfReady() {
   avatar3DSession = null;
   window.MT3D.mountAvatar3D(el, {
     mode: 'recovery',
+    initialSide: recSide,
     recovery: calcRecovery(),
     selectedGroup: recSel,
-    morphs: calcAvatarMorphs()
+    morphs: calcAvatarMorphs(),
+    onSideChange: (s) => {
+      recSide = s === 'back' ? 'back' : 'front';
+      const lbl = document.getElementById('recFlipLbl');
+      if (lbl) {
+        const isEn = !!(window.MT_I18N && window.MT_I18N.getLang && window.MT_I18N.getLang() === 'en');
+        lbl.textContent = recSide === 'back' ? (isEn ? 'Back' : 'Tył') : (isEn ? 'Front' : 'Przód');
+      }
+    },
+    onPick: (gid) => {
+      recSel = gid;
+      recDetailId = gid;
+      recManualOpen = false;
+      const cur = calcRecovery()[gid];
+      recManualVal = cur ? cur.pct : 100;
+      render();
+    }
   }).then(s => { rec3DSession = s; }).catch(() => {});
 }
 function mountAvatar3DIfReady() {
@@ -6642,6 +6960,7 @@ function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const isAwMode = (tab === 'trening' && !!db.active);
   document.body.classList.toggle('aw-mode', isAwMode);
+  document.body.classList.toggle('rec-mode', tab === 'regeneracja');
   const m = document.getElementById('main');
   if (tab === 'trening') m.innerHTML = db.active ? viewTreningActive() : viewTreningStart();
   else if (tab === 'zestawy') m.innerHTML = viewZestawy();
@@ -7051,18 +7370,86 @@ document.addEventListener('click', e => {
     return;
   }
 
-  // Regeneracja (2D mapa mięśni + lista partii)
+  // Regeneracja v50 (obrót przód/tył, wybór partii -> ekran szczegółów, edycja ręczna, CTA świeże mięśnie)
+  if (t.closest('[data-rec-flip]')) {
+    recSide = recSide === 'back' ? 'front' : 'back';
+    if (rec3DSession) rec3DSession.setPreset(recSide);
+    const lbl = document.getElementById('recFlipLbl');
+    if (lbl) {
+      const isEn = !!(window.MT_I18N && window.MT_I18N.getLang && window.MT_I18N.getLang() === 'en');
+      lbl.textContent = recSide === 'back' ? (isEn ? 'Back' : 'Tył') : (isEn ? 'Front' : 'Przód');
+    }
+    return;
+  }
+  if (t.closest('#recFreshWorkoutBtn')) {
+    startFreshMusclesWorkout();
+    return;
+  }
+  if (t.closest('[data-rec-det-close]')) {
+    recDetailId = null;
+    recManualOpen = false;
+    render();
+    return;
+  }
+  if (t.closest('#recManualToggleBtn')) {
+    recManualOpen = !recManualOpen;
+    if (recManualOpen && recDetailId) {
+      const cur = calcRecovery()[recDetailId];
+      recManualVal = cur ? cur.pct : 100;
+    }
+    render();
+    return;
+  }
+  const recPre = t.closest('[data-rec-preset]');
+  if (recPre && recDetailId) {
+    const pv = recPre.dataset.recPreset;
+    if (pv === 'auto') {
+      if (db.recManual && db.recManual[recDetailId]) delete db.recManual[recDetailId];
+      save();
+      recManualOpen = false;
+      render();
+      toast('Przywrócono automatyczne obliczanie');
+      return;
+    }
+    recManualVal = Math.max(0, Math.min(100, Number(pv) || 0));
+    const rng = document.getElementById('recManRange');
+    if (rng) rng.value = String(recManualVal);
+    const lbl = document.getElementById('recManValLbl');
+    if (lbl) { lbl.textContent = recManualVal + '%'; lbl.style.color = recColor(recManualVal); }
+    document.querySelectorAll('[data-rec-preset]').forEach(b => b.classList.toggle('on', b.dataset.recPreset === String(recManualVal)));
+    return;
+  }
+  if (t.closest('#recManSaveBtn') && recDetailId) {
+    if (!db.recManual || typeof db.recManual !== 'object') db.recManual = {};
+    db.recManual[recDetailId] = { pct: recManualVal, at: Date.now() };
+    save();
+    recManualOpen = false;
+    render();
+    toast('Zapisano regenerację: ' + recManualVal + '%');
+    return;
+  }
   const rcClr = t.closest('[data-rec-clear]');
-  if (rcClr) { recSel = null; render(); return; }
+  if (rcClr) { recSel = null; recDetailId = null; recManualOpen = false; render(); return; }
   const recMus = t.closest('[data-muscle]');
   if (recMus) {
     const gid = recMus.getAttribute('data-muscle');
-    recSel = recSel === gid ? null : gid;
+    recSel = gid; recDetailId = gid; recManualOpen = false;
+    const cur = calcRecovery()[gid];
+    recManualVal = cur ? cur.pct : 100;
     render();
     return;
   }
   const rg = t.closest('[data-recg]');
-  if (rg) { recSel = recSel === rg.dataset.recg ? null : rg.dataset.recg; render(); return; }
+  if (rg) {
+    const gid = rg.dataset.recg;
+    recSel = gid;
+    recDetailId = gid;
+    recManualOpen = false;
+    const cur = calcRecovery()[gid];
+    recManualVal = cur ? cur.pct : 100;
+    render();
+    return;
+  }
 
   // Profil & Logowanie
   if (t.id === 'openCreateProfile') { openProfileModal(false); return; }

@@ -1,6 +1,22 @@
 /* MójTrening — Full PL / EN Localization (100% offline, zero external deps) */
 (function () {
   const EXACT_EN = {
+    // v50
+    'Mięsień': 'Muscle',
+    'Zmęczony': 'Fatigued',
+    'Regenerujący się': 'Recovering',
+    'Wypoczęty': 'Fresh',
+    '+ Trening dla świeżych mięśni': '+ Workout for fresh muscles',
+    'Edytuj ręcznie': 'Edit manually',
+    'Ręcznie': 'Manual',
+    'Auto': 'Auto',
+    'Zapisz': 'Save',
+    'Ustaw ręcznie poziom regeneracji': 'Set recovery level manually',
+    'Szacunek bazuje na Twoich ostatnich seriach, powtórzeniach i ciężarach z ostatnich 72 godzin.': 'Estimate is based on your recent sets, reps, and weights from the last 72 hours.',
+    'Brak zapisanej historii dla tej partii.': 'No workout history for this muscle group yet.',
+    'Wykonaj pierwszy trening, aby śledzić regenerację i progres.': 'Complete your first workout to track recovery and progress.',
+    'Obróć model': 'Rotate model',
+    'Wróć': 'Back',
     // v49
     'Czas:': 'Time:',
     'Zakończ': 'Finish',

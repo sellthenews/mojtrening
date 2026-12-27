@@ -261,7 +261,7 @@ export async function mountAvatar3D(container, opts = {}) {
     ctx.clearRect(0, 0, cw, ch);
     const img = assets[side];
     const iw = img.naturalWidth, ih = img.naturalHeight;
-    const pad = 10;
+    const pad = mode === "recovery" ? 4 : 10;
     const fit = Math.min((cw - pad * 2) / (iw * Math.max(1, scaleX)), (ch - pad * 2) / ih);
     const dh = ih * fit;
     const dw = iw * fit * scaleX;
@@ -391,6 +391,7 @@ export async function mountAvatar3D(container, opts = {}) {
       if (a > bestA) { bestA = a; best = g; }
     });
     if (!best) return;
+    if (typeof currentOpts.onPick === "function") { currentOpts.onPick(best); return; }
     const listBtn = document.querySelector('[data-recg="' + best + '"]');
     if (listBtn) listBtn.click();
   }
@@ -410,6 +411,7 @@ export async function mountAvatar3D(container, opts = {}) {
     if (Math.abs(ddx) > 50 && Math.abs(ddx) > Math.abs(ddy) * 1.5) {
       side = side === "front" ? "back" : "front";
       draw();
+      if (typeof currentOpts.onSideChange === "function") currentOpts.onSideChange(side);
     }
   });
 
@@ -419,9 +421,11 @@ export async function mountAvatar3D(container, opts = {}) {
       if (ro) try { ro.disconnect(); } catch (e) {}
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     },
+    getSide() { return side; },
     setPreset(s) {
       side = s === "back" ? "back" : "front";
       draw();
+      if (typeof currentOpts.onSideChange === "function") currentOpts.onSideChange(side);
     },
     setMorphs(morphState) {
       scaleX = morphScaleX(morphState);
