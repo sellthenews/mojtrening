@@ -311,6 +311,10 @@ html[data-theme="jasny"]{--rec-lbl:#334155;--rec-sel:#0F172A;--rec-outline:#4755
 .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-1);margin:var(--space-2) 0}
 .dow button{min-height:40px;border-radius:var(--radius-sm);background:var(--card2);border:1px solid var(--line2);font-weight:700;font-size:var(--text-sm);color:var(--mut)}
 .dow button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pre-sel-action{display:grid;align-items:center;justify-items:end;min-width:0}
+.pre-sel-action>*{grid-area:1/1}
+.pre-sel-action .pre-sel-inactive{visibility:hidden;pointer-events:none}
+.pre-sel-bar>span:first-child{white-space:nowrap}
 .pickrow{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:56px;background:var(--card2);border:1px solid var(--line2);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);margin-bottom:var(--space-2);text-align:left}
 .pickrow.on{border-color:var(--acc);background:rgba(20,184,166,0.16)}
 .pbox{width:24px;height:24px;border-radius:var(--radius-sm);border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--text-md);font-weight:800}
@@ -3771,7 +3775,7 @@ function openCustomExerciseForm(editName, ctx) {
     err: ''
   };
   const m = $('#modal');
-  if (m.innerHTML.trim()) modalStack.push(m.innerHTML);
+  if (m.innerHTML.trim()) { rememberModalScroll(m); modalStack.push(m.innerHTML); }
   navPushModal('customex');
   renderCustomExerciseForm();
 }
@@ -3908,8 +3912,8 @@ async function saveCustomExerciseForm() {
     save();
   }
   // odśwież przywrócony wybór ćwiczeń, żeby nowe ćwiczenie było widoczne
-  if ($('#modal #pickSearch')) renderAddExPicker();
-  else if ($('#modal #preSearch')) renderPrePicker();
+  if ($('#modal #pickSearch')) rerenderModalPreservingScroll(renderAddExPicker);
+  else if ($('#modal #preSearch')) rerenderModalPreservingScroll(renderPrePicker);
   render();
   toast(editName ? 'Zapisano zmiany: ' + name : 'Dodano własne ćwiczenie: ' + name);
   if (wantReq) {
@@ -4015,20 +4019,20 @@ document.addEventListener('click', e => {
     cxReadName();
     cxDraft.primary = pc.dataset.cxprimary;
     cxDraft.secondary = cxDraft.secondary.filter(x => x !== cxDraft.primary);
-    renderCustomExerciseForm(); return;
+    rerenderModalPreservingScroll(renderCustomExerciseForm); return;
   }
   const sc = t.closest('[data-cxsec]');
   if (sc) {
     cxReadName();
     const k = sc.dataset.cxsec;
     cxDraft.secondary = cxDraft.secondary.includes(k) ? cxDraft.secondary.filter(x => x !== k) : cxDraft.secondary.concat([k]);
-    renderCustomExerciseForm(); return;
+    rerenderModalPreservingScroll(renderCustomExerciseForm); return;
   }
   const ec = t.closest('[data-cxeq]');
   if (ec) {
     cxReadName();
     cxDraft.equipment = cxDraft.equipment === ec.dataset.cxeq ? '' : ec.dataset.cxeq;
-    renderCustomExerciseForm(); return;
+    rerenderModalPreservingScroll(renderCustomExerciseForm); return;
   }
 }, true);
 document.addEventListener('change', e => {
@@ -4776,7 +4780,7 @@ document.addEventListener('click', e => {
   if (pair && cxDraft) {
     cxReadName();
     cxDraft.pairDb = !cxDraft.pairDb;
-    renderCustomExerciseForm();
+    rerenderModalPreservingScroll(renderCustomExerciseForm);
   }
 });
 document.addEventListener('input', e => {
@@ -4800,7 +4804,7 @@ function mountHowto3D(name) {
 function openHowto(name) {
   navPushModal('howto:' + name);
   const m = $('#modal');
-  if (m.innerHTML && !$('#modal .howtoOverlay')) modalStack.push(m.innerHTML);
+  if (m.innerHTML && !$('#modal .howtoOverlay')) { rememberModalScroll(m); modalStack.push(m.innerHTML); }
   howtoExName = name;
   howtoViewMode = '2d';
   howtoStepsOpen = false;
@@ -6036,11 +6040,13 @@ function renderPrePicker() {
     '<input type="search" id="preSearch" placeholder="Szukaj ćwiczenia..." value="' + esc(preQ) + '" style="margin-bottom:var(--space-2)">' +
     '<div class="chips">' + groups.map(g => '<button data-pregrp="' + esc(g === 'Wszystkie' ? '' : g) + '" class="' + ((g === 'Wszystkie' && !preGrp) || preGrp === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>' +
     eqChips('data-preeq', preEq) +
-    '<div class="rt-sel-bar"><span>Wybrano: ' + preSel.length + ' ćw.</span>' + (preSel.length ? '<button type="button" class="btn xs" id="clearPreSelBtn" style="padding:var(--space-1) var(--space-2)">Wyczyść</button>' : '<span class="xs-txt mut">Zaznacz ćwiczenia z różnych partii</span>') + '</div>' +
-    '<div style="max-height:min(40dvh, 40vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
+    '<div class="rt-sel-bar pre-sel-bar"><span id="preSelCount">Wybrano: ' + preSel.length + ' ćw.</span>' +
+      '<div class="pre-sel-action"><button type="button" class="btn xs' + (preSel.length ? '' : ' pre-sel-inactive') + '" id="clearPreSelBtn" style="padding:var(--space-1) var(--space-2)">Wyczyść</button>' +
+      '<span class="xs-txt mut' + (preSel.length ? ' pre-sel-inactive' : '') + '" id="preSelHint">Zaznacz ćwiczenia z różnych partii</span></div></div>' +
+    '<div id="prePickList" style="max-height:min(40dvh, 40vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
       list.map(n => {
         const on = preSel.includes(n);
-        return '<button class="pickrow' + (on ? ' on' : '') + '" data-pretog="' + esc(n) + '">' +
+        return '<button class="pickrow' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-pretog="' + esc(n) + '">' +
           '<span class="pbox">' + (on ? '✓' : '') + '</span>' +
           thumbSvg(n) +
           '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + (cxIsListed(n) ? ' ' + cxBadgeHtml() : '') + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span>' +
@@ -6060,6 +6066,137 @@ function renderPrePicker() {
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
   syncBodyScrollLock();
+}
+
+function rememberModalScroll(modal) {
+  modal.querySelectorAll('.overlay, .sheet, #prePickList, #addExPickList, .chips').forEach(el => {
+    el.setAttribute('data-saved-top', String(el.scrollTop));
+    el.setAttribute('data-saved-left', String(el.scrollLeft));
+  });
+}
+function restoreRememberedModalScroll(modal) {
+  const saved = [...modal.querySelectorAll('[data-saved-top]')].map(el => {
+    const top = Number(el.getAttribute('data-saved-top')) || 0;
+    const left = Number(el.getAttribute('data-saved-left')) || 0;
+    el.removeAttribute('data-saved-top');
+    el.removeAttribute('data-saved-left');
+    return { el, top, left };
+  });
+  const restore = () => saved.forEach(({el, top, left}) => {
+    if (el.isConnected) { el.scrollTop = top; el.scrollLeft = left; }
+  });
+  const sheet = modal.querySelector('.sheet');
+  if (sheet) sheet.style.animation = 'none';
+  restore();
+  requestAnimationFrame(restore);
+}
+
+function updatePrePickerSelection() {
+  const modal = $('#modal');
+  const list = modal && modal.querySelector('#prePickList');
+  const count = modal && modal.querySelector('#preSelCount');
+  const clear = modal && modal.querySelector('#clearPreSelBtn');
+  const hint = modal && modal.querySelector('#preSelHint');
+  if (!list || !count || !clear || !hint) {
+    rerenderModalPreservingScroll(renderPrePicker);
+    return;
+  }
+  list.querySelectorAll('[data-pretog]').forEach(row => {
+    const on = preSel.includes(row.dataset.pretog);
+    row.classList.toggle('on', on);
+    row.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const box = row.querySelector('.pbox');
+    if (box) box.textContent = on ? '✓' : '';
+  });
+  count.textContent = 'Wybrano: ' + preSel.length + ' ćw.';
+  clear.classList.toggle('pre-sel-inactive', !preSel.length);
+  hint.classList.toggle('pre-sel-inactive', !!preSel.length);
+  const next = modal.querySelector('#routineNextStepBtn');
+  if (next) next.textContent = 'Dalej: ustaw harmonogram (' + preSel.length + ' ćw.) →';
+  const start = modal.querySelector('#startPickedBtn');
+  if (start) start.textContent = '▶ Start teraz (' + preSel.length + ' ćw.)';
+  if (document.activeElement === clear && !preSel.length) {
+    const sheet = modal.querySelector('.sheet');
+    if (sheet) { sheet.setAttribute('tabindex', '-1'); sheet.focus({ preventScroll: true }); }
+  }
+  if (window.MT_I18N) {
+    window.MT_I18N.translateTree(modal.querySelector('.pre-sel-bar'));
+    window.MT_I18N.translateTree(modal.querySelector('.pickfoot'));
+  }
+}
+
+// Zachowuje pozycję okna, gdy zmiana wyboru wymaga ponownego narysowania jego zawartości.
+function rerenderModalPreservingScroll(renderFn, options) {
+  const opts = options || {};
+  const modal = $('#modal');
+  const oldSheet = modal && modal.querySelector('.sheet');
+  if (!oldSheet) { renderFn(); return; }
+  const oldOverlay = oldSheet.parentElement;
+  const nodes = [oldOverlay, oldSheet, ...oldSheet.querySelectorAll('*')];
+  const pathOf = el => {
+    const path = [];
+    while (el && el !== oldOverlay) {
+      const parent = el.parentElement;
+      if (!parent) return null;
+      path.unshift(Array.prototype.indexOf.call(parent.children, el));
+      el = parent;
+    }
+    return path;
+  };
+  const saved = [];
+  nodes.forEach(el => {
+    if (el.scrollTop || el.scrollLeft) {
+      saved.push({ el, path: pathOf(el), id: el.id, cls: el.className, tag: el.tagName, top: el.scrollTop, left: el.scrollLeft });
+    }
+  });
+  const active = document.activeElement;
+  let focusAttr = null, focusValue = null, focusId = null;
+  if (active && oldSheet.contains(active)) {
+    focusId = active.id || null;
+    const attr = Array.from(active.attributes).find(a => a.name.startsWith('data-'));
+    if (attr) { focusAttr = attr.name; focusValue = attr.value; }
+  }
+  const winX = window.scrollX, winY = window.scrollY;
+  renderFn();
+  const newSheet = modal.querySelector('.sheet');
+  if (!newSheet) return;
+  const newOverlay = newSheet.parentElement;
+  newSheet.style.animation = 'none';
+  const newNodes = [newOverlay, newSheet, ...newSheet.querySelectorAll('*')];
+  const restore = () => {
+    if (!newSheet.isConnected) return;
+    saved.forEach(st => {
+      let target = null;
+      if (st.id) target = newNodes.find(el => el.id === st.id);
+      if (!target && st.path) {
+        let el = newOverlay;
+        for (const i of st.path) { el = el && el.children[i]; }
+        if (el && el.tagName === st.tag && (el === newSheet || el.classList[0] === String(st.cls).split(' ')[0])) target = el;
+      }
+      if (!target && st.cls && typeof st.cls === 'string') {
+        const matches = newNodes.filter(el => el.tagName === st.tag && el.className === st.cls);
+        if (matches.length === 1) target = matches[0];
+      }
+      if (!target) return;
+      const isList = target.id === 'prePickList' || target.id === 'addExPickList';
+      if (!(opts.resetList && isList)) target.scrollTop = st.top;
+      target.scrollLeft = st.left;
+    });
+  };
+  let focusTarget = null;
+  if (focusId) focusTarget = newNodes.find(el => el.id === focusId);
+  if (!focusTarget && focusAttr) focusTarget = newNodes.find(el => el.getAttribute(focusAttr) === focusValue);
+  if (focusTarget && !opts.skipFocus) focusTarget.focus({ preventScroll: true });
+  restore();
+  if (window.scrollX !== winX || window.scrollY !== winY) window.scrollTo(winX, winY);
+  requestAnimationFrame(() => {
+    // Nie przywracaj ponownie, jeśli użytkownik już przewinął nowy widok.
+    if (!newSheet.isConnected || newSheet.dataset.userScrolled === '1') return;
+    restore();
+  });
+  const mark = () => { newSheet.dataset.userScrolled = '1'; };
+  newSheet.addEventListener('touchstart', mark, { once: true, passive: true });
+  newSheet.addEventListener('wheel', mark, { once: true, passive: true });
 }
 
 function openRoutineModal(editId, initialExercises) {
@@ -6144,7 +6281,7 @@ function renderAddExPicker() {
     '<input type="search" id="pickSearch" placeholder="Szukaj lub wpisz własną nazwę..." value="' + esc(pickQ) + '" style="margin-bottom:var(--space-2)">' +
     '<div class="chips">' + groups.map(g => '<button data-pickgrp="' + esc(g === 'Wszystkie' ? '' : g) + '" class="' + ((g === 'Wszystkie' && !pickGrp) || pickGrp === g ? 'on' : '') + '">' + esc(g) + '</button>').join('') + '</div>' +
     eqChips('data-pickeq', pickEq) +
-    '<div style="max-height:min(45dvh, 45vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
+    '<div id="addExPickList" style="max-height:min(45dvh, 45vh);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
       list.map(n => '<button class="pickrow" data-addexname="' + esc(n) + '">' + thumbSvg(n) +
         '<span style="min-width:0;flex:1"><b class="small" style="display:block">' + esc(n) + (cxIsListed(n) ? ' ' + cxBadgeHtml() : '') + '</b><span class="xs-txt mut">' + esc([groupOf(n), eqOf(n)].filter(Boolean).join(' · ')) + '</span></span></button>').join('') +
     '</div>' +
@@ -6200,6 +6337,7 @@ function closeModal(fromPopstate) {
   if (modalStack.length && ($('#modal .howtoOverlay') || $('#modal .cxOverlay'))) {
     if (howto3DSession && window.MT3D) { window.MT3D.unmount3D(); howto3DSession = null; }
     $('#modal').innerHTML = modalStack.pop();
+    restoreRememberedModalScroll($('#modal'));
     if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
     if (!fromPopstate && navModalDepth > 0) { navModalDepth--; navIgnoringPop = true; try { history.back(); } catch (e) { navIgnoringPop = false; } }
     syncBodyScrollLock();
@@ -6339,13 +6477,13 @@ document.addEventListener('click', e => {
         setupDraftEq = [...setupDraftEq, id];
       }
     }
-    renderSetupModal(!!db.setupDone);
+    rerenderModalPreservingScroll(() => renderSetupModal(!!db.setupDone));
     return;
   }
   const sgo = t.closest('[data-setupgoal]');
-  if (sgo) { setupDraftGoal = sgo.dataset.setupgoal; renderSetupModal(!!db.setupDone); return; }
+  if (sgo) { setupDraftGoal = sgo.dataset.setupgoal; rerenderModalPreservingScroll(() => renderSetupModal(!!db.setupDone)); return; }
   const sso = t.closest('[data-setupsoma]');
-  if (sso) { setupDraftSoma = sso.dataset.setupsoma; renderSetupModal(!!db.setupDone); return; }
+  if (sso) { setupDraftSoma = sso.dataset.setupsoma; rerenderModalPreservingScroll(() => renderSetupModal(!!db.setupDone)); return; }
 
   if (t.id === 'setupSaveBtn') {
     db.equipment = Array.isArray(setupDraftEq) && setupDraftEq.length ? [...setupDraftEq] : [...ALL_EQ_IDS];
@@ -6529,12 +6667,12 @@ document.addEventListener('click', e => {
   if (pt) {
     const n = pt.dataset.pretog;
     if (preSel.includes(n)) preSel = preSel.filter(x => x !== n); else preSel.push(n);
-    renderPrePicker(); return;
+    updatePrePickerSelection(); return;
   }
   const pg = t.closest('[data-pregrp]');
-  if (pg) { preGrp = pg.dataset.pregrp; renderPrePicker(); return; }
+  if (pg) { preGrp = pg.dataset.pregrp; rerenderModalPreservingScroll(renderPrePicker, { resetList: true }); return; }
   const pe = t.closest('[data-preeq]');
-  if (pe) { preEq = pe.dataset.preeq; renderPrePicker(); return; }
+  if (pe) { preEq = pe.dataset.preeq; rerenderModalPreservingScroll(renderPrePicker, { resetList: true }); return; }
   if (t.id === 'repeatLastPre') {
     const last = [...(db.workouts || [])].sort((a, b) => b.endedAt - a.endedAt)[0];
     if (last) startWorkoutFromNames(last.exercises.map(x => x.name));
@@ -6542,7 +6680,7 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'startPickedBtn') { startWorkoutFromNames(preSel); return; }
   if (t.id === 'startEmptyBtn') { startWorkoutFromNames([]); return; }
-  if (t.id === 'clearPreSelBtn') { preSel = []; renderPrePicker(); return; }
+  if (t.id === 'clearPreSelBtn') { preSel = []; updatePrePickerSelection(); return; }
   if (t.id === 'saveAsRoutineBtn' || t.id === 'routineNextStepBtn') {
     if (!preSel.length) { alert('Wybierz co najmniej jedno ćwiczenie.'); return; }
     openRoutineModal(rtDraft ? rtDraft.id : null, preSel);
@@ -6564,7 +6702,7 @@ document.addEventListener('click', e => {
     if (nmEl) rtDraft.name = nmEl.value;
     if (tmEl) rtDraft.time = tmEl.value || '18:00';
     rtDraft.mode = rtm.dataset.rtmode;
-    renderRoutineModal();
+    rerenderModalPreservingScroll(renderRoutineModal);
     return;
   }
   const rtd = t.closest('[data-rtday]');
@@ -6579,7 +6717,7 @@ document.addEventListener('click', e => {
     } else {
       rtDraft.days.push(d);
     }
-    renderRoutineModal();
+    rerenderModalPreservingScroll(renderRoutineModal);
     return;
   }
   const rti = t.closest('[data-rtint]');
@@ -6589,7 +6727,7 @@ document.addEventListener('click', e => {
     if (nmEl) rtDraft.name = nmEl.value;
     if (tmEl) rtDraft.time = tmEl.value || '18:00';
     rtDraft.interval = +rti.dataset.rtint;
-    renderRoutineModal();
+    rerenderModalPreservingScroll(renderRoutineModal);
     return;
   }
   if (t.id === 'saveRoutineFinalBtn' && rtDraft) {
@@ -6619,9 +6757,9 @@ document.addEventListener('click', e => {
   const aen = t.closest('[data-addexname]');
   if (aen) { addExerciseToActive(aen.dataset.addexname); return; }
   const pkg = t.closest('[data-pickgrp]');
-  if (pkg) { pickGrp = pkg.dataset.pickgrp; renderAddExPicker(); return; }
+  if (pkg) { pickGrp = pkg.dataset.pickgrp; rerenderModalPreservingScroll(renderAddExPicker, { resetList: true }); return; }
   const pke = t.closest('[data-pickeq]');
-  if (pke) { pickEq = pke.dataset.pickeq; renderAddExPicker(); return; }
+  if (pke) { pickEq = pke.dataset.pickeq; rerenderModalPreservingScroll(renderAddExPicker, { resetList: true }); return; }
   if (t.id === 'addCustomExBtn') { openCustomExerciseForm(pickQ.trim(), 'addex'); return; }
 
   // Biblioteka ćwiczeń & Howto & Animacje
@@ -6879,8 +7017,8 @@ document.addEventListener('input', e => {
     return;
   }
   if (t.id === 'exSearch') { exQ = t.value; render(); const el = $('#exSearch'); if (el) { el.focus(); el.setSelectionRange(exQ.length, exQ.length); } return; }
-  if (t.id === 'preSearch') { preQ = t.value; renderPrePicker(); const el = $('#preSearch'); if (el) { el.focus(); el.setSelectionRange(preQ.length, preQ.length); } return; }
-  if (t.id === 'pickSearch') { pickQ = t.value; renderAddExPicker(); const el = $('#pickSearch'); if (el) { el.focus(); el.setSelectionRange(pickQ.length, pickQ.length); } return; }
+  if (t.id === 'preSearch') { preQ = t.value; rerenderModalPreservingScroll(renderPrePicker, { resetList: true }); const el = $('#preSearch'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(preQ.length, preQ.length); } return; }
+  if (t.id === 'pickSearch') { pickQ = t.value; rerenderModalPreservingScroll(renderAddExPicker, { resetList: true }); const el = $('#pickSearch'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(pickQ.length, pickQ.length); } return; }
 });
 
 document.addEventListener('change', e => {
