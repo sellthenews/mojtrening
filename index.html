@@ -3451,6 +3451,7 @@ let chartMode = 'max';
 let measMetric = 'biceps';
 let recSel = null;
 let recSide = 'front';
+let recAngle = 0;
 let recDetailId = null;
 let recManualOpen = false;
 let recManualVal = 100;
@@ -4900,7 +4901,7 @@ function renderHowtoBody(name) {
     '<div class="ctrl-3d">' +
       '<button type="button" data-h3d="front">Przód</button>' +
       '<button type="button" data-h3d="back">Tył</button>' +
-      '<button type="button" data-h3d="reset">Reset</button>' +
+      '<button type="button" data-h3d="spin360">↻ 360°</button>' +
     '</div>' +
     muscleLegendHtml(name) +
   '</div>' +
@@ -6116,7 +6117,8 @@ function renderRecDetailOverlay(rec) {
 
 function viewRegeneracja() {
   const rec = calcRecovery();
-  const sideLabel = recSide === 'back' ? 'Tył' : 'Przód';
+  const _a360 = ((recAngle % 360) + 360) % 360;
+  const sideLabel = (_a360 < 45 || _a360 >= 315) ? '360° · Przód' : (_a360 >= 135 && _a360 < 225) ? '360° · Tył' : '360° · Bok';
   const rowsHtml = REC_GROUPS.map(g => {
     const info = rec[g.id];
     const col = recColor(info.pct);
@@ -6247,7 +6249,7 @@ function viewKontoProfil() {
       '<div class="ctrl-3d">' +
         '<button type="button" data-av3d="front">Przód</button>' +
         '<button type="button" data-av3d="back">Tył</button>' +
-        '<button type="button" data-av3d="reset">Reset</button>' +
+        '<button type="button" data-av3d="spin360">↻ 360°</button>' +
       '</div>' +
       '<div class="xs-txt mut" style="margin-top:var(--space-3);font-weight:700">Typ budowy ciała (somatotyp):</div>' +
       '<div class="soma-grid">' +
@@ -6915,15 +6917,20 @@ function mountRecovery3DIfReady() {
   window.MT3D.mountAvatar3D(el, {
     mode: 'recovery',
     initialSide: recSide,
+    initialAngle: recAngle,
     recovery: calcRecovery(),
     selectedGroup: recSel,
     morphs: calcAvatarMorphs(),
-    onSideChange: (s) => {
+    onAngleChange: (deg, sector, s) => {
+      recAngle = deg;
       recSide = s === 'back' ? 'back' : 'front';
       const lbl = document.getElementById('recFlipLbl');
       if (lbl) {
         const isEn = !!(window.MT_I18N && window.MT_I18N.getLang && window.MT_I18N.getLang() === 'en');
-        lbl.textContent = recSide === 'back' ? (isEn ? 'Back' : 'Tył') : (isEn ? 'Front' : 'Przód');
+        const txt = sector === 'front' ? (isEn ? '360° · Front' : '360° · Przód')
+          : sector === 'back' ? (isEn ? '360° · Back' : '360° · Tył')
+          : (isEn ? '360° · Side' : '360° · Bok');
+        if (lbl.textContent !== txt) lbl.textContent = txt;
       }
     },
     onPick: (gid) => {
@@ -7372,12 +7379,11 @@ document.addEventListener('click', e => {
 
   // Regeneracja v50 (obrót przód/tył, wybór partii -> ekran szczegółów, edycja ręczna, CTA świeże mięśnie)
   if (t.closest('[data-rec-flip]')) {
-    recSide = recSide === 'back' ? 'front' : 'back';
-    if (rec3DSession) rec3DSession.setPreset(recSide);
-    const lbl = document.getElementById('recFlipLbl');
-    if (lbl) {
-      const isEn = !!(window.MT_I18N && window.MT_I18N.getLang && window.MT_I18N.getLang() === 'en');
-      lbl.textContent = recSide === 'back' ? (isEn ? 'Back' : 'Tył') : (isEn ? 'Front' : 'Przód');
+    if (rec3DSession) {
+      rec3DSession.setPreset('flip');
+    } else {
+      recAngle = (recAngle + 180) % 360;
+      recSide = (recAngle >= 90 && recAngle <= 270) ? 'back' : 'front';
     }
     return;
   }
@@ -7565,7 +7571,7 @@ document.addEventListener('click', e => {
   // Sylwetka 3D: Przód / Tył / Reset
   const av3d = t.closest('[data-av3d]');
   if (av3d && avatar3DSession) {
-    avatar3DSession.setPreset(av3d.dataset.av3d === 'back' ? 'back' : 'front');
+    avatar3DSession.setPreset(av3d.dataset.av3d);
     return;
   }
   // Exercise detail modal: 2D Instrukcja / 3D Mięśnie
@@ -7586,7 +7592,7 @@ document.addEventListener('click', e => {
   }
   const h3d = t.closest('[data-h3d]');
   if (h3d && howto3DSession) {
-    howto3DSession.setPreset(h3d.dataset.h3d === 'back' ? 'back' : 'front');
+    howto3DSession.setPreset(h3d.dataset.h3d);
     return;
   }
   // Konto -> Profil: Sylwetka 3D i pomiary | Wykresy i rekordy
@@ -8187,7 +8193,7 @@ if (!db.setupDone && (!Array.isArray(db.equipment) || !db.equipment.length) && !
 })();
 </script>
 <script type="module">
-import * as MT3D from './assets/3d/mojtrening-3d.js';
+import * as MT3D from './assets/3d/mojtrening-3d.js?v=51';
 window.MT3D = MT3D;
 // If user is already on Recovery or has an active demo/inline open, mount 3D immediately
 if (document.getElementById('rec3dStage')) {

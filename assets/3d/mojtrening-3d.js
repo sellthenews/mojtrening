@@ -1,16 +1,36 @@
-// MójTrening — fotorealistyczny model ciała (v48)
-// Zastępuje dawny manekin 3D écorché (WebGL) zdjęciami studyjnymi nowego modelu (przód + tył)
-// z maskami partii mięśniowych. Zachowuje dotychczasowe API: mountAvatar3D / unmount3D,
-// sesja z setPreset / setMorphs / setRecovery / refreshTheme.
-// Bez WebGL — działa na każdym telefonie, bez pobierania Three.js i modelu GLB.
+// MójTrening — interaktywny fotorealistyczny model ciała 360° (v51)
+// 36 klatek co 10° w jednym sprite sheecie WebP + 36-klatkowa mapa stref mięśniowych 3D.
+// Płynny obrót palcem/myszką 360° z bezwładnością, kolorowanie mięśni pod każdym kątem
+// bez barwienia spodenek, butów ani głowy, oraz klikanie partii mięśniowych w 360°.
 
 const BASE = "./assets/body-model/";
-const VER = "?v=48";
+const VER = "?v=51";
 
-const FRONT_GROUPS = ["barki", "klatka", "biceps", "brzuch", "czworoglowe", "lydki"];
-const BACK_GROUPS = ["plecy", "barki", "triceps", "biceps", "dwuglowe", "lydki"];
+const FRAMES = 36;
+const COLS = 9;
+const ROWS = 4;
+const FW = 256;
+const FH = 720;
+const ZW = 128;
+const ZH = 360;
 
-// Klucze mięśni ćwiczeń -> grupa maski
+// ID strefy w turntable_zones.webp (R = id * 25) -> klucz grupy mięśniowej
+const ID_TO_GROUP = [
+  null,
+  "klatka",      // 1
+  "barki",       // 2
+  "biceps",      // 3
+  "triceps",     // 4
+  "brzuch",      // 5
+  "plecy",       // 6
+  "czworoglowe", // 7
+  "dwuglowe",    // 8
+  "lydki",       // 9
+];
+const GROUP_TO_ID = {};
+for (let i = 1; i < ID_TO_GROUP.length; i++) GROUP_TO_ID[ID_TO_GROUP[i]] = i;
+
+// Klucze mięśni ćwiczeń -> grupa strefy
 const KEY_TO_GROUP = {
   klatka: "klatka",
   barki: "barki",
@@ -26,9 +46,16 @@ const KEY_TO_GROUP = {
   lydki: "lydki",
 };
 
-const GROUP_SIDE = {
-  klatka: "front", barki: "front", biceps: "front", brzuch: "front", czworoglowe: "front",
-  plecy: "back", triceps: "back", dwuglowe: "back", lydki: "back",
+const GROUP_ANGLE = {
+  klatka: 0,
+  barki: 20,
+  biceps: 15,
+  brzuch: 0,
+  czworoglowe: 0,
+  plecy: 180,
+  triceps: 160,
+  dwuglowe: 180,
+  lydki: 180,
 };
 
 const imgCache = new Map();
@@ -45,89 +72,36 @@ function loadImg(src) {
   return p;
 }
 
+let decodedZonesPromise = null;
+function loadAssets() {
+  if (!decodedZonesPromise) {
+    decodedZonesPromise = Promise.all([
+      loadImg(BASE + "turntable_360.webp" + VER),
+      loadImg(BASE + "turntable_zones.webp" + VER),
+    ]).then(([sheet, zImg]) => {
+      const zc = document.createElement("canvas");
+      zc.width = zImg.naturalWidth;
+      zc.height = zImg.naturalHeight;
+      const zx = zc.getContext("2d", { willReadFrequently: true });
+      zx.drawImage(zImg, 0, 0);
+      const zd = zx.getImageData(0, 0, zc.width, zc.height).data;
+      const zoneIds = new Uint8Array(zc.width * zc.height);
+      for (let i = 0, j = 0; i < zd.length; i += 4, j++) {
+        if (zd[i + 3] < 128) continue;
+        const id = Math.round(zd[i] / 25);
+        if (id >= 1 && id < ID_TO_GROUP.length) zoneIds[j] = id;
+      }
+      return { sheet, zoneIds, zSheetW: zc.width };
+    }).catch((err) => {
+      decodedZonesPromise = null;
+      throw err;
+    });
+  }
+  return decodedZonesPromise;
+}
+
 export function isWebGLAvailable() { return true; }
-
-export function preloadModel() {
-  const jobs = [loadImg(BASE + "front.webp" + VER), loadImg(BASE + "back.webp" + VER)];
-  FRONT_GROUPS.forEach((g) => jobs.push(loadImg(BASE + "mask-front-" + g + ".webp" + VER)));
-  BACK_GROUPS.forEach((g) => jobs.push(loadImg(BASE + "mask-back-" + g + ".webp" + VER)));
-  return Promise.all(jobs);
-}
-
-
-// Maska ubrania (czarne szorty + buty): kolorowanie zmęczenia/mięśni tylko na skórze,
-// szorty i buty zostają w naturalnym kolorze. Liczona raz z pikseli zdjęcia modelu.
-const clothCache = new Map();
-function clothMask(img, side) {
-  if (clothCache.has(side)) return clothCache.get(side);
-  const w = img.naturalWidth, h = img.naturalHeight;
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, w, h).data;
-  const raw = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) {
-    for (let xx = 0; xx < w; xx++) {
-      const i = (y * w + xx) * 4;
-      if (d[i + 3] < 100) continue;
-      if (y >= 946) { raw[y * w + xx] = 1; continue; } // buty i skarpetki
-      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-      if (y > 425 && y < 700 && xx > 74 && xx < 306 && lum < 72) raw[y * w + xx] = 1; // szorty
-    }
-  }
-  // domknięcie morfologiczne (wypełnia jaśniejsze przeszycia i fałdy tkaniny)
-  const morph = (src, rad, isMax) => {
-    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-      let v = isMax ? 0 : 1;
-      for (let k = -rad; k <= rad; k++) {
-        const q = xx + k; if (q < 0 || q >= w) continue;
-        const s = src[y * w + q];
-        v = isMax ? Math.max(v, s) : Math.min(v, s);
-      }
-      tmp[y * w + xx] = v;
-    }
-    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-      let v = isMax ? 0 : 1;
-      for (let k = -rad; k <= rad; k++) {
-        const q = y + k; if (q < 0 || q >= h) continue;
-        const s = tmp[q * w + xx];
-        v = isMax ? Math.max(v, s) : Math.min(v, s);
-      }
-      out[y * w + xx] = v;
-    }
-    return out;
-  };
-  let m = morph(raw, 3, true);
-  m = morph(m, 3, false);
-  // lekkie rozmycie krawędzi
-  const bl = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-    let s = 0, n = 0;
-    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
-      const q = y + j, p = xx + k;
-      if (q < 0 || q >= h || p < 0 || p >= w) continue;
-      s += m[q * w + p]; n++;
-    }
-    bl[y * w + xx] = s / n;
-  }
-  const out = document.createElement("canvas");
-  out.width = w; out.height = h;
-  const ox = out.getContext("2d", { willReadFrequently: true });
-  const id = ox.createImageData(w, h);
-  for (let k = 0; k < w * h; k++) {
-    const y = Math.floor(k / w);
-    let v = bl[k];
-    if (y <= 420 || (y >= 740 && y < 946)) v = 0;
-    if (y >= 946) v = d[k * 4 + 3] >= 100 ? 1 : 0;
-    id.data[k * 4] = 255; id.data[k * 4 + 1] = 255; id.data[k * 4 + 2] = 255;
-    id.data[k * 4 + 3] = Math.round(Math.max(0, Math.min(1, v)) * 255);
-  }
-  ox.putImageData(id, 0, 0);
-  clothCache.set(side, out);
-  return out;
-}
+export function preloadModel() { return loadAssets(); }
 
 let activeSession = null;
 
@@ -136,6 +110,22 @@ export function unmount3D() {
   const s = activeSession;
   activeSession = null;
   try { s.destroy(); } catch (e) {}
+}
+
+function normDeg(deg) {
+  return ((deg % 360) + 360) % 360;
+}
+
+function angleToSide(deg) {
+  const a = normDeg(deg);
+  return (a >= 90 && a <= 270) ? "back" : "front";
+}
+
+function angleToSector(deg) {
+  const a = normDeg(deg);
+  if (a < 45 || a >= 315) return "front";
+  if (a >= 135 && a < 225) return "back";
+  return "side";
 }
 
 function hexToRgb(h) {
@@ -153,33 +143,29 @@ function recoveryStyle(pct) {
 function morphScaleX(morphs) {
   const m = morphs || {};
   const som = m.somatotype || "mezomorfik";
-  let sx = som === "ektomorfik" ? 0.93 : som === "endomorfik" ? 1.08 : 1;
-  return sx;
+  return som === "ektomorfik" ? 0.93 : som === "endomorfik" ? 1.08 : 1;
 }
 
 export async function mountAvatar3D(container, opts = {}) {
   if (!container) return null;
   unmount3D();
-  const mountToken = Symbol("mtbody");
+  const mountToken = Symbol("mtbody360");
   container._mt3dToken = mountToken;
 
   let loaderEl = container.querySelector(".mt3d-loading");
   if (!loaderEl) {
     loaderEl = document.createElement("div");
     loaderEl.className = "mt3d-loading";
-    loaderEl.textContent = "Ładowanie modelu…";
+    loaderEl.textContent = "Ładowanie modelu 360°…";
     container.appendChild(loaderEl);
   }
 
   let assets;
   try {
-    const all = await preloadModel();
-    assets = { front: all[0], back: all[1], masks: { front: {}, back: {} } };
-    FRONT_GROUPS.forEach((g, i) => { assets.masks.front[g] = all[2 + i]; });
-    BACK_GROUPS.forEach((g, i) => { assets.masks.back[g] = all[2 + FRONT_GROUPS.length + i]; });
+    assets = await loadAssets();
   } catch (err) {
     if (loaderEl) loaderEl.textContent = "Nie udało się załadować modelu.";
-    console.error("[MTBody] load error:", err);
+    console.error("[MTBody360] load error:", err);
     return null;
   }
   if (container._mt3dToken !== mountToken || !container.isConnected) return null;
@@ -190,242 +176,449 @@ export async function mountAvatar3D(container, opts = {}) {
   canvas.style.width = "100%";
   canvas.style.height = "100%";
   canvas.style.display = "block";
-  canvas.style.touchAction = "pan-y";
+  canvas.style.touchAction = "none";
+  canvas.style.cursor = "grab";
+  canvas.style.userSelect = "none";
+  canvas.style.webkitUserSelect = "none";
   container.appendChild(canvas);
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const ctx = canvas.getContext("2d");
 
   const mode = opts.mode || "avatar";
   let currentOpts = { ...opts };
-  let side = opts.initialSide || "front";
-  if (!opts.initialSide) {
+  let angle = 0;
+  if (typeof opts.initialAngle === "number" && Number.isFinite(opts.initialAngle)) {
+    angle = normDeg(opts.initialAngle);
+  } else if (opts.initialSide === "back") {
+    angle = 180;
+  } else if (!opts.initialSide) {
     if (mode === "exercise") {
       const k = (opts.primary && opts.primary[0]) || "";
       const g = KEY_TO_GROUP[k];
-      if (g && GROUP_SIDE[g] === "back") side = "back";
-    } else if (mode === "recovery" && opts.selectedGroup && GROUP_SIDE[opts.selectedGroup]) {
-      side = GROUP_SIDE[opts.selectedGroup];
+      if (g && typeof GROUP_ANGLE[g] === "number") angle = GROUP_ANGLE[g];
+    } else if (mode === "recovery" && opts.selectedGroup && typeof GROUP_ANGLE[opts.selectedGroup] === "number") {
+      angle = GROUP_ANGLE[opts.selectedGroup];
     }
   }
   let scaleX = morphScaleX(opts.morphs);
-  let view = null; // {dx, dy, dw, dh, W, H}
-  const tintCache = new Map();
+  let view = null; // { dx, dy, dw, dh }
+  let destroyed = false;
 
-  function tinted(maskImg, color) {
-    const key = maskImg.src + "|" + color;
-    if (tintCache.has(key)) return tintCache.get(key);
-    const c = document.createElement("canvas");
-    c.width = maskImg.naturalWidth; c.height = maskImg.naturalHeight;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(maskImg, 0, 0);
-    x.globalCompositeOperation = "source-in";
-    x.fillStyle = color;
-    x.fillRect(0, 0, c.width, c.height);
-    tintCache.set(key, c);
-    return c;
-  }
+  // Offscreen reusable buffers for fast 60fps compositing
+  const frameCanvas = document.createElement("canvas");
+  frameCanvas.width = FW;
+  frameCanvas.height = FH;
+  const frameCtx = frameCanvas.getContext("2d");
 
-  // Zwraca listę {group, color, alpha, selected}
-  function overlays() {
-    const list = [];
-    const groups = side === "back" ? BACK_GROUPS : FRONT_GROUPS;
+  const tintCanvas = document.createElement("canvas");
+  tintCanvas.width = ZW;
+  tintCanvas.height = ZH;
+  const tintCtx = tintCanvas.getContext("2d");
+  const tintImgData = tintCtx.createImageData(ZW, ZH);
+
+  // Per-frame cache keyed by frameIndex, invalidated when overlay signature or theme changes
+  let cacheSig = "";
+  const frameCache = new Map();
+
+  function buildOverlayLUT() {
+    // Returns { lut: Array[10] of {r,g,b,a} | null, selectedId: number, sig: string, hasAny: boolean }
+    const lut = new Array(ID_TO_GROUP.length).fill(null);
+    let selectedId = 0;
+    let hasAny = false;
+    const parts = [];
+
     if (mode === "recovery") {
       const rec = currentOpts.recovery || {};
-      groups.forEach((g) => {
+      for (let id = 1; id < ID_TO_GROUP.length; id++) {
+        const g = ID_TO_GROUP[id];
         const info = rec[g];
         const pct = info && typeof info.pct === "number" ? info.pct : (typeof info === "number" ? info : 100);
         const st = recoveryStyle(pct);
         const sel = currentOpts.selectedGroup === g;
-        if (st) list.push({ group: g, color: st.color, alpha: sel ? Math.min(0.85, st.alpha + 0.14) : st.alpha, selected: sel });
-        else if (sel) list.push({ group: g, color: "#2DD4BF", alpha: 0.42, selected: true });
-      });
+        if (sel) selectedId = id;
+        if (st) {
+          const [r, gr, b] = hexToRgb(st.color);
+          const a = sel ? Math.min(0.84, st.alpha + 0.14) : st.alpha;
+          lut[id] = { r, g: gr, b, a };
+          hasAny = true;
+          parts.push(id + ":" + st.color + ":" + a.toFixed(2));
+        } else if (sel) {
+          const [r, gr, b] = hexToRgb("#2DD4BF");
+          lut[id] = { r, g: gr, b, a: 0.42 };
+          hasAny = true;
+          parts.push(id + ":#2DD4BF:0.42");
+        }
+      }
     } else if (mode === "exercise") {
       const pri = new Set((currentOpts.primary || []).map((k) => KEY_TO_GROUP[k]).filter(Boolean));
       const sec = new Set((currentOpts.secondary || []).map((k) => KEY_TO_GROUP[k]).filter(Boolean));
-      groups.forEach((g) => {
-        if (pri.has(g)) list.push({ group: g, color: "#DC2626", alpha: 0.7 });
-        else if (sec.has(g)) list.push({ group: g, color: "#FB923C", alpha: 0.55 });
-      });
+      for (let id = 1; id < ID_TO_GROUP.length; id++) {
+        const g = ID_TO_GROUP[id];
+        if (pri.has(g)) {
+          const [r, gr, b] = hexToRgb("#DC2626");
+          lut[id] = { r, g: gr, b, a: 0.70 };
+          hasAny = true;
+          parts.push(id + ":P");
+        } else if (sec.has(g)) {
+          const [r, gr, b] = hexToRgb("#FB923C");
+          lut[id] = { r, g: gr, b, a: 0.54 };
+          hasAny = true;
+          parts.push(id + ":S");
+        }
+      }
     }
-    return list;
+    const theme = document.documentElement.getAttribute("data-theme") || "sw";
+    const sig = theme + "|" + selectedId + "|" + parts.join(",");
+    return { lut, selectedId, sig, hasAny };
+  }
+
+  function getCompositedFrame(fi, ovInfo) {
+    if (ovInfo.sig !== cacheSig) {
+      cacheSig = ovInfo.sig;
+      frameCache.clear();
+    }
+    const cached = frameCache.get(fi);
+    if (cached) return cached;
+
+    const col = fi % COLS;
+    const row = Math.floor(fi / COLS);
+    const sx = col * FW;
+    const sy = row * FH;
+
+    const out = document.createElement("canvas");
+    out.width = FW;
+    out.height = FH;
+    const ox = out.getContext("2d");
+    ox.drawImage(assets.sheet, sx, sy, FW, FH, 0, 0, FW, FH);
+
+    if (ovInfo.hasAny) {
+      // Build 128x360 multiply tint map: white (255,255,255) = identity, colored = lerp(255, rgb, alpha)
+      const td = tintImgData.data;
+      const zIds = assets.zoneIds;
+      const zW = assets.zSheetW;
+      const zx0 = col * ZW;
+      const zy0 = row * ZH;
+      const lut = ovInfo.lut;
+
+      for (let y = 0; y < ZH; y++) {
+        const zRowOff = (zy0 + y) * zW + zx0;
+        const tRowOff = y * ZW * 4;
+        for (let x = 0; x < ZW; x++) {
+          const id = zIds[zRowOff + x];
+          const p = tRowOff + x * 4;
+          const c = id ? lut[id] : null;
+          if (c) {
+            const inv = 1 - c.a;
+            td[p] = Math.round(255 * inv + c.r * c.a);
+            td[p + 1] = Math.round(255 * inv + c.g * c.a);
+            td[p + 2] = Math.round(255 * inv + c.b * c.a);
+            td[p + 3] = 255;
+          } else {
+            td[p] = 255;
+            td[p + 1] = 255;
+            td[p + 2] = 255;
+            td[p + 3] = 255;
+          }
+        }
+      }
+      tintCtx.putImageData(tintImgData, 0, 0);
+
+      // Multiply onto model (smooth bilinear upscale = soft anti-aliased muscle borders!)
+      ox.save();
+      ox.imageSmoothingEnabled = true;
+      ox.imageSmoothingQuality = "high";
+      ox.globalCompositeOperation = "multiply";
+      ox.filter = "blur(3.5px)";
+      ox.drawImage(tintCanvas, 0, 0, FW, FH);
+      ox.filter = "none";
+      // Re-clip strictly to model alpha
+      ox.globalCompositeOperation = "destination-in";
+      ox.drawImage(assets.sheet, sx, sy, FW, FH, 0, 0, FW, FH);
+      ox.restore();
+
+      // Subtle teal outline around selected muscle group in recovery mode
+      if (ovInfo.selectedId > 0) {
+        const selId = ovInfo.selectedId;
+        const isLight = document.documentElement.getAttribute("data-theme") === "jasny";
+        const [or, og, ob] = hexToRgb(isLight ? "#0F766E" : "#5EEAD4");
+        for (let y = 0; y < ZH; y++) {
+          const zRowOff = (zy0 + y) * zW + zx0;
+          const tRowOff = y * ZW * 4;
+          for (let x = 0; x < ZW; x++) {
+            const p = tRowOff + x * 4;
+            const id = zIds[zRowOff + x];
+            let edge = false;
+            if (id === selId) {
+              if (
+                (x > 0 && zIds[zRowOff + x - 1] !== selId) ||
+                (x + 1 < ZW && zIds[zRowOff + x + 1] !== selId) ||
+                (y > 0 && zIds[zRowOff - zW + x] !== selId) ||
+                (y + 1 < ZH && zIds[zRowOff + zW + x] !== selId)
+              ) edge = true;
+            }
+            if (edge) {
+              td[p] = or; td[p + 1] = og; td[p + 2] = ob; td[p + 3] = 220;
+            } else {
+              td[p] = 0; td[p + 1] = 0; td[p + 2] = 0; td[p + 3] = 0;
+            }
+          }
+        }
+        tintCtx.putImageData(tintImgData, 0, 0);
+        ox.save();
+        ox.imageSmoothingEnabled = true;
+        ox.drawImage(tintCanvas, 0, 0, FW, FH);
+        ox.restore();
+      }
+    }
+
+    // Keep cache bounded to 36 frames max
+    if (frameCache.size > FRAMES) frameCache.clear();
+    frameCache.set(fi, out);
+    return out;
+  }
+
+  function currentFrameIndex() {
+    return Math.round(normDeg(angle) / (360 / FRAMES)) % FRAMES;
+  }
+
+  let lastNotifiedSide = angleToSide(angle);
+  let lastNotifiedSector = angleToSector(angle);
+  function notifyAngle() {
+    const a = normDeg(angle);
+    const side = angleToSide(a);
+    const sector = angleToSector(a);
+    if (typeof currentOpts.onAngleChange === "function") {
+      currentOpts.onAngleChange(a, sector, side);
+    }
+    if (side !== lastNotifiedSide || sector !== lastNotifiedSector) {
+      lastNotifiedSide = side;
+      lastNotifiedSector = sector;
+      if (typeof currentOpts.onSideChange === "function") {
+        currentOpts.onSideChange(side, a, sector);
+      }
+    }
   }
 
   function draw() {
-    const cw = Math.max(120, container.clientWidth || 320);
+    if (destroyed) return;
+    const cw = Math.max(110, container.clientWidth || 300);
     const ch = Math.max(160, container.clientHeight || 340);
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
+    const pw = Math.round(cw * dpr);
+    const ph = Math.round(ch * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
-    const img = assets[side];
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const pad = mode === "recovery" ? 4 : 10;
-    const fit = Math.min((cw - pad * 2) / (iw * Math.max(1, scaleX)), (ch - pad * 2) / ih);
-    const dh = ih * fit;
-    const dw = iw * fit * scaleX;
+
+    const pad = mode === "recovery" ? 2 : 8;
+    const fit = Math.min((cw - pad * 2) / (FW * Math.max(1, scaleX)), (ch - pad * 2) / FH);
+    const dh = FH * fit;
+    const dw = FW * fit * scaleX;
     const dx = (cw - dw) / 2;
     const dy = (ch - dh) / 2;
-    view = { dx, dy, dw, dh, iw, ih };
+    view = { dx, dy, dw, dh };
+
+    const fi = currentFrameIndex();
+    const ovInfo = buildOverlayLUT();
+    const img = getCompositedFrame(fi, ovInfo);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, dx, dy, dw, dh);
-
-    const ov = overlays();
-    if (ov.length) {
-      // Kompozycja pikselowa: na skórze multiply (zachowuje definicję mięśni),
-      // na ciemnych szortach zwykłe mieszanie (multiply na czerni nic nie daje).
-      const W = canvas.width, H = canvas.height;
-      const base = ctx.getImageData(0, 0, W, H);
-      const bd = base.data;
-      const cc = document.createElement("canvas");
-      cc.width = W; cc.height = H;
-      const cx = cc.getContext("2d", { willReadFrequently: true });
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx.drawImage(clothMask(assets[side], side), dx, dy, dw, dh);
-      const cd = cx.getImageData(0, 0, W, H).data;
-      ov.forEach((o) => {
-        const mask = assets.masks[side][o.group];
-        if (!mask) return;
-        const mc = document.createElement("canvas");
-        mc.width = W; mc.height = H;
-        const mx = mc.getContext("2d", { willReadFrequently: true });
-        mx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        mx.drawImage(mask, dx, dy, dw, dh);
-        const md = mx.getImageData(0, 0, W, H).data;
-        const [cr, cg, cb] = hexToRgb(o.color);
-        for (let i = 0; i < bd.length; i += 4) {
-          const m = md[i + 3] / 255;
-          if (m < 0.01 || bd[i + 3] < 8) continue;
-          const r = bd[i], g = bd[i + 1], b = bd[i + 2];
-          const cloth = cd ? cd[i + 3] / 255 : 0;
-          if (cloth > 0.99) continue; // szorty/buty bez kolorowania
-          const a = o.alpha * m * (1 - cloth);
-          // multiply — zachowuje definicję mięśni
-          const mr = r * (cr / 255), mg = g * (cg / 255), mb = b * (cb / 255);
-          bd[i] = r * (1 - a) + mr * a;
-          bd[i + 1] = g * (1 - a) + mg * a;
-          bd[i + 2] = b * (1 - a) + mb * a;
-        }
-      });
-      ctx.putImageData(base, 0, 0);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ov.forEach((o) => {
-        if (!o.selected) return;
-        const mask = assets.masks[side][o.group];
-        if (mask) drawOutline(mask, dx, dy, dw, dh);
-      });
-    }
   }
 
-  function skinOnlyMask(mask) {
-    // maska bez szortów i butów — obrys zaznaczenia tylko na widocznych mięśniach
-    const c = document.createElement("canvas");
-    c.width = mask.naturalWidth; c.height = mask.naturalHeight;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(mask, 0, 0);
-    x.globalCompositeOperation = "destination-out";
-    x.drawImage(clothMask(assets[side], side), 0, 0);
-    return c;
+  // Smooth animation loop (inertia + programmatic spins)
+  let rafId = 0;
+  let velocity = 0; // deg per ms
+  let animTarget = null; // { start, delta, t0, dur }
+  let lastTs = 0;
+
+  function stopAnim() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    velocity = 0;
+    animTarget = null;
   }
 
-  function drawOutline(maskIn, dx, dy, dw, dh) {
-    // Obrys liczony z pełnej maski partii, a dopiero potem wycinany z szortów i butów.
-    // Gdyby najpierw wyciąć ubranie, obrys biegłby wzdłuż krawędzi szortów.
-    const mask = maskIn;
-    const w = mask.naturalWidth || mask.width, h = mask.naturalHeight || mask.height;
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    const r = 3;
-    for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2;
-      x.drawImage(mask, Math.cos(ang) * r, Math.sin(ang) * r);
-    }
-    x.globalCompositeOperation = "destination-out";
-    x.drawImage(mask, 0, 0);
-    x.globalCompositeOperation = "source-in";
-    const light = document.documentElement.getAttribute("data-theme") === "jasny";
-    x.fillStyle = light ? "#0F766E" : "#5EEAD4";
-    x.fillRect(0, 0, w, h);
-    x.globalCompositeOperation = "destination-out";
-    const cloth = clothMask(assets[side], side);
-    // poszerzona maska ubrania: obrys nie może biec tuż przy krawędzi szortów ani butów
-    const grow = r + 4;
-    for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2;
-      x.drawImage(cloth, Math.cos(ang) * grow, Math.sin(ang) * grow);
-    }
-    x.drawImage(cloth, 0, 0);
-    ctx.drawImage(c, dx, dy, dw, dh);
-  }
+  function tick(ts) {
+    if (destroyed) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(48, Math.max(1, ts - lastTs));
+    lastTs = ts;
 
-  function resize() { draw(); }
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null;
-  if (ro) ro.observe(container);
-
-  // Dotknięcie partii mięśniowej na Regeneracji (działa jak kliknięcie pozycji na liście)
-  let downPt = null;
-  function onDown(e) { downPt = { x: e.clientX, y: e.clientY }; }
-  function onUp(e) {
-    if (!downPt || mode !== "recovery") { downPt = null; return; }
-    const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
-    downPt = null;
-    if (moved > 10 || !view) return;
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    const ix = ((px - view.dx) / view.dw) * view.iw;
-    const iy = ((py - view.dy) / view.dh) * view.ih;
-    if (ix < 0 || iy < 0 || ix >= view.iw || iy >= view.ih) return;
-    const groups = side === "back" ? BACK_GROUPS : FRONT_GROUPS;
-    let best = null, bestA = 0.35;
-    groups.forEach((g) => {
-      const mask = assets.masks[side][g];
-      if (!mask) return;
-      const c = document.createElement("canvas");
-      c.width = 1; c.height = 1;
-      const x = c.getContext("2d", { willReadFrequently: true });
-      x.drawImage(mask, -Math.floor(ix), -Math.floor(iy));
-      const a = x.getImageData(0, 0, 1, 1).data[3] / 255;
-      if (a > bestA) { bestA = a; best = g; }
-    });
-    if (!best) return;
-    if (typeof currentOpts.onPick === "function") { currentOpts.onPick(best); return; }
-    const listBtn = document.querySelector('[data-recg="' + best + '"]');
-    if (listBtn) listBtn.click();
-  }
-  if (mode === "recovery") {
-    canvas.style.cursor = "pointer";
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointerup", onUp);
-  }
-
-  // Przesunięcie palcem w bok przełącza przód/tył
-  let swipe = null;
-  canvas.addEventListener("pointerdown", (e) => { swipe = { x: e.clientX, y: e.clientY }; });
-  canvas.addEventListener("pointerup", (e) => {
-    if (!swipe) return;
-    const ddx = e.clientX - swipe.x, ddy = e.clientY - swipe.y;
-    swipe = null;
-    if (Math.abs(ddx) > 50 && Math.abs(ddx) > Math.abs(ddy) * 1.5) {
-      side = side === "front" ? "back" : "front";
+    if (animTarget) {
+      const p = Math.min(1, (ts - animTarget.t0) / animTarget.dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      angle = normDeg(animTarget.start + animTarget.delta * ease);
       draw();
-      if (typeof currentOpts.onSideChange === "function") currentOpts.onSideChange(side);
+      notifyAngle();
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        animTarget = null;
+        rafId = 0;
+      }
+      return;
     }
-  });
+
+    if (Math.abs(velocity) > 0.015) {
+      angle = normDeg(angle + velocity * dt);
+      velocity *= Math.pow(0.91, dt / 16.67);
+      draw();
+      notifyAngle();
+      rafId = requestAnimationFrame(tick);
+    } else {
+      velocity = 0;
+      rafId = 0;
+    }
+  }
+
+  function animateTo(targetDeg, dur = 380) {
+    stopAnim();
+    const start = normDeg(angle);
+    let delta = normDeg(targetDeg) - start;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    if (Math.abs(delta) < 0.5) {
+      angle = normDeg(targetDeg);
+      draw();
+      notifyAngle();
+      return;
+    }
+    animTarget = { start, delta, t0: performance.now(), dur };
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function spinBy(deltaDeg, dur = 480) {
+    stopAnim();
+    animTarget = { start: normDeg(angle), delta: deltaDeg, t0: performance.now(), dur };
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Pointer drag 360° + tap muscle hit-testing
+  let drag = null;
+
+  function onPointerDown(e) {
+    if (e.button && e.button !== 0) return;
+    stopAnim();
+    drag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      moved: 0,
+      vel: 0,
+    };
+    canvas.style.cursor = "grabbing";
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  function onPointerMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const now = performance.now();
+    const dx = e.clientX - drag.lastX;
+    const dt = Math.max(4, now - drag.lastT);
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY));
+    drag.lastX = e.clientX;
+    drag.lastT = now;
+
+    // Surface sticks naturally to finger: drag right (+dx) turns front toward right (-angle)
+    const span = Math.max(150, Math.min(280, (canvas.clientWidth || 200) * 1.25));
+    const dAngle = -(dx / span) * 360;
+    angle = normDeg(angle + dAngle);
+    const instVel = dAngle / dt;
+    drag.vel = drag.vel * 0.55 + instVel * 0.45;
+    draw();
+    notifyAngle();
+  }
+
+  function hitTestMuscle(clientX, clientY) {
+    if (!view) return null;
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const fx = ((px - view.dx) / view.dw) * ZW;
+    const fy = ((py - view.dy) / view.dh) * ZH;
+    if (fx < 0 || fy < 0 || fx >= ZW || fy >= ZH) return null;
+    const fi = currentFrameIndex();
+    const col = fi % COLS;
+    const row = Math.floor(fi / COLS);
+    const zx = col * ZW + Math.floor(fx);
+    const zy = row * ZH + Math.floor(fy);
+    const id = assets.zoneIds[zy * assets.zSheetW + zx];
+    return id ? ID_TO_GROUP[id] : null;
+  }
+
+  function onPointerUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    canvas.style.cursor = "grab";
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (d.moved <= 8) {
+      // Tap on muscle in recovery mode
+      if (mode === "recovery") {
+        const picked = hitTestMuscle(e.clientX, e.clientY);
+        if (picked) {
+          if (typeof currentOpts.onPick === "function") { currentOpts.onPick(picked); return; }
+          const listBtn = document.querySelector('[data-recg="' + picked + '"]');
+          if (listBtn) listBtn.click();
+        }
+      }
+      return;
+    }
+
+    // Launch inertia spin if flicked
+    if (Math.abs(d.vel) > 0.04) {
+      velocity = Math.max(-1.6, Math.min(1.6, d.vel));
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerUp);
+
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => draw()) : null;
+  if (ro) ro.observe(container);
 
   const session = {
     canvas,
     destroy() {
+      destroyed = true;
+      stopAnim();
       if (ro) try { ro.disconnect(); } catch (e) {}
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointercancel", onPointerUp);
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     },
-    getSide() { return side; },
+    getAngle() { return normDeg(angle); },
+    getSide() { return angleToSide(angle); },
+    setAngle(deg, animate = false) {
+      if (animate) animateTo(deg);
+      else {
+        stopAnim();
+        angle = normDeg(deg);
+        draw();
+        notifyAngle();
+      }
+    },
+    spinBy(deltaDeg, dur = 480) {
+      spinBy(deltaDeg, dur);
+    },
     setPreset(s) {
-      side = s === "back" ? "back" : "front";
-      draw();
-      if (typeof currentOpts.onSideChange === "function") currentOpts.onSideChange(side);
+      if (s === "spin360") { spinBy(360, 1400); return; }
+      if (s === "flip") { spinBy(180, 420); return; }
+      const target = s === "back" ? 180 : 0;
+      animateTo(target, 380);
     },
     setMorphs(morphState) {
       scaleX = morphScaleX(morphState);
@@ -434,13 +627,21 @@ export async function mountAvatar3D(container, opts = {}) {
     setRecovery(recMap, selectedGroup) {
       currentOpts.recovery = recMap;
       currentOpts.selectedGroup = selectedGroup || null;
-      if (selectedGroup && GROUP_SIDE[selectedGroup]) side = GROUP_SIDE[selectedGroup];
+      if (selectedGroup && typeof GROUP_ANGLE[selectedGroup] === "number") {
+        animateTo(GROUP_ANGLE[selectedGroup], 340);
+      } else {
+        draw();
+      }
+    },
+    refreshTheme() {
+      cacheSig = "";
+      frameCache.clear();
       draw();
     },
-    refreshTheme() { draw(); },
   };
   activeSession = session;
   draw();
+  notifyAngle();
   return session;
 }
 
