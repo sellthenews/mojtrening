@@ -1,0 +1,3 @@
+- Fixed critical launch crash (NullPointerException in PhoneWindow.getInsetsController before setContentView on Android 11–16)
+- Added fallback error diagnostics screen and automatic WebView renderer recovery
+- Improved offline asset serving and Back button handling

@@ -15,10 +15,14 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -27,12 +31,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -40,47 +47,56 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
 
+    private static final String TAG = "MojTrening";
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final int BG_DARK = Color.parseColor("#081016");
+    private static final int FG_LIGHT = Color.parseColor("#E6F1F5");
 
     private WebView webView;
+    private FrameLayout root;
     private ValueCallback<Uri[]> filePathCallback;
-    private OnBackInvokedCallback backInvokedCallback;
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            startApp(savedInstanceState);
+        } catch (Throwable t) {
+            // Never close silently: show the exact error so it can be reported.
+            Log.e(TAG, "Startup failed", t);
+            showErrorScreen(t);
+        }
+    }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private void startApp(Bundle savedInstanceState) {
         Window window = getWindow();
-        window.setStatusBarColor(BG_DARK);
-        window.setNavigationBarColor(BG_DARK);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowInsetsController controller = window.getInsetsController();
-            if (controller != null) {
-                controller.setSystemBarsAppearance(0,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-            }
+        try {
+            window.setStatusBarColor(BG_DARK);
+            window.setNavigationBarColor(BG_DARK);
+        } catch (Throwable ignored) {
         }
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(BG_DARK);
 
-        // Ensure edge-to-edge on Android 15 (targetSdk 35) never overlaps status bar or gesture bar
+        // Ensure edge-to-edge on Android 15+ (targetSdk 35) never overlaps status bar or gesture bar
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                android.graphics.Insets bars = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            } else {
-                v.setPadding(
-                        insets.getSystemWindowInsetLeft(),
-                        insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(),
-                        insets.getSystemWindowInsetBottom());
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    android.graphics.Insets bars = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                } else {
+                    v.setPadding(
+                            insets.getSystemWindowInsetLeft(),
+                            insets.getSystemWindowInsetTop(),
+                            insets.getSystemWindowInsetRight(),
+                            insets.getSystemWindowInsetBottom());
+                }
+            } catch (Throwable ignored) {
             }
             return insets;
         });
@@ -128,17 +144,10 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            backInvokedCallback = () -> {
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    finish();
-                }
-            };
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backInvokedCallback);
-        }
+        // v1.0.55 fix: the DecorView does not exist before setContentView(), so
+        // Window.getInsetsController() threw NullPointerException here in v1.0.54
+        // and the app closed immediately on launch. Call it only after the content view exists.
+        applySystemBarAppearance();
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -147,11 +156,66 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void applySystemBarAppearance() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return;
+        }
+        try {
+            Window window = getWindow();
+            WindowInsetsController controller = null;
+            View decor = window.peekDecorView();
+            if (decor != null) {
+                controller = decor.getWindowInsetsController();
+            }
+            if (controller == null) {
+                controller = window.getInsetsController();
+            }
+            if (controller != null) {
+                controller.setSystemBarsAppearance(0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "System bar appearance not applied", t);
+        }
+    }
+
+    private void showErrorScreen(Throwable t) {
+        try {
+            StringWriter sw = new StringWriter();
+            t.printStackTrace(new PrintWriter(sw));
+            String message = "MójTrening — błąd startu / startup error\n\n"
+                    + "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + "), "
+                    + Build.MANUFACTURER + " " + Build.MODEL + "\n\n"
+                    + sw.toString();
+
+            TextView tv = new TextView(this);
+            tv.setText(message);
+            tv.setTextColor(FG_LIGHT);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            tv.setTextIsSelectable(true);
+            int pad = (int) (16 * getResources().getDisplayMetrics().density);
+            tv.setPadding(pad, pad, pad, pad);
+            tv.setGravity(Gravity.START);
+
+            ScrollView scroll = new ScrollView(this);
+            scroll.setBackgroundColor(BG_DARK);
+            scroll.addView(tv);
+            setContentView(scroll);
+            applySystemBarAppearance();
+        } catch (Throwable ignored) {
+            // If even the fallback fails, there is nothing more we can show.
+        }
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (webView != null) {
-            webView.saveState(outState);
+            try {
+                webView.saveState(outState);
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -194,9 +258,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backInvokedCallback != null) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback);
-        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -208,6 +269,15 @@ public class MainActivity extends Activity {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            try {
+                return serveAsset(request);
+            } catch (Throwable t) {
+                Log.w(TAG, "Asset request failed", t);
+                return notFound();
+            }
+        }
+
+        private WebResourceResponse serveAsset(WebResourceRequest request) throws IOException {
             Uri uri = request.getUrl();
             if (uri == null || !"https".equals(uri.getScheme()) || !APP_HOST.equals(uri.getHost())) {
                 return null;
@@ -229,17 +299,105 @@ public class MainActivity extends Activity {
                 path = "assets/3d-anim/" + path.substring("assets/3d-anim-light/".length());
             }
 
-            try {
-                InputStream stream = getAssets().open("www/" + path);
-                String mime = guessMimeType(path);
-                String encoding = isTextMime(mime) ? "UTF-8" : null;
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
-                headers.put("Cache-Control", "public, max-age=31536000");
-                return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
+            byte[] data;
+            try (InputStream stream = getAssets().open("www/" + path)) {
+                data = readAll(stream);
             } catch (IOException e) {
                 return notFound();
             }
+
+            String mime = guessMimeType(path);
+            String encoding = isTextMime(mime) ? "UTF-8" : null;
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
+            headers.put("Cache-Control", "public, max-age=31536000");
+            headers.put("Accept-Ranges", "bytes");
+
+            // Honour Range requests (media elements) with 206 Partial Content
+            String range = null;
+            Map<String, String> reqHeaders = request.getRequestHeaders();
+            if (reqHeaders != null) {
+                for (Map.Entry<String, String> e : reqHeaders.entrySet()) {
+                    if ("range".equalsIgnoreCase(e.getKey())) {
+                        range = e.getValue();
+                    }
+                }
+            }
+            if (range != null && range.startsWith("bytes=") && data.length > 0) {
+                long[] se = parseRange(range.substring(6), data.length);
+                if (se == null) {
+                    headers.put("Content-Range", "bytes */" + data.length);
+                    return new WebResourceResponse(mime, encoding, 416, "Range Not Satisfiable",
+                            headers, new ByteArrayInputStream(new byte[0]));
+                }
+                int start = (int) se[0];
+                int end = (int) se[1];
+                byte[] part = new byte[end - start + 1];
+                System.arraycopy(data, start, part, 0, part.length);
+                headers.put("Content-Range", "bytes " + start + "-" + end + "/" + data.length);
+                return new WebResourceResponse(mime, encoding, 206, "Partial Content",
+                        headers, new ByteArrayInputStream(part));
+            }
+
+            return new WebResourceResponse(mime, encoding, 200, "OK", headers,
+                    new ByteArrayInputStream(data));
+        }
+
+        /** Returns [start, end] inclusive, or null if unsatisfiable. Only the first range is used. */
+        private long[] parseRange(String spec, int length) {
+            try {
+                int comma = spec.indexOf(',');
+                if (comma >= 0) spec = spec.substring(0, comma);
+                spec = spec.trim();
+                int dash = spec.indexOf('-');
+                if (dash < 0) return null;
+                String a = spec.substring(0, dash).trim();
+                String b = spec.substring(dash + 1).trim();
+                long start;
+                long end;
+                if (a.isEmpty()) {
+                    // suffix range: last N bytes
+                    long n = Long.parseLong(b);
+                    if (n <= 0) return null;
+                    start = Math.max(0, length - n);
+                    end = length - 1;
+                } else {
+                    start = Long.parseLong(a);
+                    end = b.isEmpty() ? length - 1 : Math.min(Long.parseLong(b), length - 1);
+                }
+                if (start < 0 || start >= length || end < start) return null;
+                return new long[]{start, end};
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        private byte[] readAll(InputStream in) throws IOException {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            // Keep the app alive if the WebView renderer dies; reload the UI instead.
+            try {
+                if (root != null && view != null) {
+                    root.removeView(view);
+                    view.destroy();
+                }
+                if (view == webView) {
+                    webView = null;
+                }
+                startApp(null);
+            } catch (Throwable t) {
+                showErrorScreen(t);
+            }
+            return true;
         }
 
         @Override
