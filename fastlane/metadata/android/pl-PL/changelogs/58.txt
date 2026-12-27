@@ -1,0 +1,5 @@
+- Kopia zapasowa .json, kalendarz .ics i grafika wyniku zapisują się w folderze Pobrane
+- W aplikacji ukryto logowanie „Link na e-mail”, które otwierało stronę w przeglądarce
+- Linki zewnętrzne (np. Postaw kawę) otwierają się w przeglądarce telefonu
+- Dodano pasek „Dostępna nowa wersja” z przyciskiem Aktualizuj oraz sprawdzanie aktualizacji w Koncie
+- Poprawiono podsumowanie treningu, przełączniki SW i wybór godziny w formacie 24 h

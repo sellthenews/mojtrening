@@ -974,10 +974,26 @@
     "Uklęknij przed wyciągiem górnym i przytrzymaj końce sznura przy skroniach.": "Kneel in front of the high pulley and hold the rope ends beside your temples.",
     "Zrób skłon tułowia w dół, zaokrąglając odcinek piersiowy i mocno spinając brzuch.": "Crunch your torso downward, rounding your upper spine and squeezing your abs hard.",
     "Wróć płynnie do góry, nie siadając na piętach.": "Return smoothly to the top without sitting back on your heels.",
+    'Nie udało się zapisać pliku': 'Could not save the file',
+    'Dostępna nowa wersja': 'New version available',
+    'Aktualizuj': 'Update',
+    'Zamknij powiadomienie o aktualizacji': 'Dismiss update notice',
+    '📲 Wersja aplikacji': '📲 App version',
+    'Wersja aplikacji': 'App version',
+    'Sprawdź aktualizacje': 'Check for updates',
+    'Masz najnowszą wersję': 'You have the latest version',
+    'Nie udało się sprawdzić aktualizacji': 'Could not check for updates',
+    'Aplikacja sama sprawdza, czy na GitHubie jest nowsza wersja, i pokazuje pasek „Dostępna aktualizacja”.': 'The app checks GitHub for a newer version and shows an “Update available” banner.',
+    'Podoba Ci się aplikacja? Wyślij link znajomemu na siłowni — darmowy dziennik treningowy z animacjami 3D, bez reklam i bez konta.': 'Like the app? Send the link to a gym buddy — a free workout log with 3D animations, no ads and no account needed.',
+    '☕ Postaw kawę twórcy (BLIK / karta)': '☕ Buy the creator a coffee (BLIK / card)',
+    'Godzina': 'Hour',
+    'Minuty': 'Minutes',
   };
 
   // Ordered pattern replacements for dynamic Polish sentences (proper regex escapes!)
   const PATTERNS_EN = [
+    [/^Dostępna nowa wersja v(.+)$/, (_, v) => 'New version v' + v + ' available'],
+    [/^Zapisano w Pobranych: (.+)$/, (_, f) => 'Saved to Downloads: ' + f],
     // v54 dynamic patterns
     [/^Etap (\d+)\/(\d+) · (.+)$/, (_, a, b, lbl) => 'Stage ' + a + '/' + b + ' · ' + (EXACT_EN[lbl.trim()] || lbl.trim())],
     [/^Podgląd · Etap (\d+)\/(\d+)$/, 'Preview · Stage $1/$2'],

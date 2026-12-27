@@ -1,0 +1,5 @@
+- JSON backup, .ics calendar and result image are now saved to the Downloads folder
+- Hid “Email link” login in the app, which opened the website in the browser
+- External links (e.g. Buy me a coffee) open in the phone browser
+- Added a “New version available” banner with an Update button and an update check in Account
+- Fixed the workout summary, SW switches and 24-hour time selection

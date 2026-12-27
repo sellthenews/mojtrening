@@ -26,6 +26,13 @@ import android.view.WindowInsetsController;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebView.WebViewTransport;
+import android.os.Message;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.os.Environment;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -120,6 +127,9 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // v1.0.58: target="_blank" links open a new window -> routed to the system browser below.
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
         webView.setWebViewClient(new LocalAssetWebViewClient());
         webView.addJavascriptInterface(new ReminderBridge(), "AndroidReminders");
@@ -141,6 +151,50 @@ public class MainActivity extends Activity {
                     return true;
                 } catch (Exception e) {
                     filePathCallback = null;
+                    return false;
+                }
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                try {
+                    // target="_blank" / window.open: capture the URL with a throwaway WebView
+                    // and hand it to the phone's browser instead of navigating inside the app.
+                    final WebView probe = new WebView(view.getContext());
+                    probe.setWebViewClient(new WebViewClient() {
+                        private boolean handled = false;
+                        private void route(String url) {
+                            if (handled || url == null) return;
+                            String lower = url.toLowerCase(Locale.ROOT);
+                            if (!lower.startsWith("https://") && !lower.startsWith("http://")) return;
+                            handled = true;
+                            openExternalUrlInternal(url);
+                            view.post(() -> {
+                                try { probe.destroy(); } catch (Throwable ignored) { }
+                            });
+                        }
+                        @Override
+                        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                            route(request != null && request.getUrl() != null ? request.getUrl().toString() : null);
+                            return true;
+                        }
+                        @Override
+                        @SuppressWarnings("deprecation")
+                        public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                            route(url);
+                            return true;
+                        }
+                        @Override
+                        public void onPageStarted(WebView v, String url, android.graphics.Bitmap favicon) {
+                            route(url);
+                        }
+                    });
+                    WebViewTransport transport = (WebViewTransport) resultMsg.obj;
+                    transport.setWebView(probe);
+                    resultMsg.sendToTarget();
+                    return true;
+                } catch (Throwable t) {
+                    Log.w(TAG, "onCreateWindow failed", t);
                     return false;
                 }
             }
@@ -208,6 +262,21 @@ public class MainActivity extends Activity {
     }
 
     private final class ReminderBridge {
+        @JavascriptInterface
+        public int getAppVersionCode() {
+            return BuildConfig.VERSION_CODE;
+        }
+
+        @JavascriptInterface
+        public String getAppVersionName() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            openExternalUrlInternal(url);
+        }
+
         @JavascriptInterface
         public void syncSchedules(String json) {
             try {
@@ -331,6 +400,157 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 Log.w(TAG, "Share image failed", t);
             }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            openExternalUrlInternal(url);
+        }
+
+        /**
+         * v1.0.58: saves a text file (JSON backup, .ics calendar) to the public Downloads folder.
+         * Android 10+ uses MediaStore.Downloads (no storage permission). Older Android, or if
+         * MediaStore fails, falls back to the system share sheet via the app's content provider.
+         * Returns true only when the file was written or the share sheet was opened.
+         */
+        @JavascriptInterface
+        public boolean saveTextFile(String filename, String mimeType, String content) {
+            try {
+                byte[] bytes = (content == null ? "" : content).getBytes(StandardCharsets.UTF_8);
+                return saveBytesToDownloadsOrShare(filename, mimeType, bytes);
+            } catch (Throwable t) {
+                Log.w(TAG, "saveTextFile failed", t);
+                return false;
+            }
+        }
+
+        /** v1.0.58: same as saveTextFile, for binary data (PNG result card) passed as base64. */
+        @JavascriptInterface
+        public boolean saveBase64File(String filename, String mimeType, String base64Data) {
+            try {
+                if (base64Data == null || base64Data.isEmpty()) return false;
+                String payload = base64Data;
+                int comma = payload.indexOf(',');
+                if (payload.startsWith("data:") && comma > 0) payload = payload.substring(comma + 1);
+                byte[] bytes = android.util.Base64.decode(payload, android.util.Base64.DEFAULT);
+                return saveBytesToDownloadsOrShare(filename, mimeType, bytes);
+            } catch (Throwable t) {
+                Log.w(TAG, "saveBase64File failed", t);
+                return false;
+            }
+        }
+    }
+
+    private static String safeFileName(String filename) {
+        String name = filename == null ? "" : filename.trim();
+        name = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+        while (name.startsWith(".")) name = name.substring(1);
+        if (name.isEmpty()) name = "mojtrening-plik";
+        if (name.length() > 120) name = name.substring(name.length() - 120);
+        return name;
+    }
+
+    private static String safeMime(String mimeType, String name) {
+        String mime = mimeType == null ? "" : mimeType.split(";")[0].trim().toLowerCase(Locale.ROOT);
+        if (mime.matches("[a-z0-9.+-]+/[a-z0-9.+-]+") && !mime.equals("application/octet-stream")) return mime;
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".ics")) return "text/calendar";
+        if (lower.endsWith(".png")) return "image/png";
+        return "application/octet-stream";
+    }
+
+    private boolean saveBytesToDownloadsOrShare(String filename, String mimeType, byte[] bytes) {
+        final String name = safeFileName(filename);
+        final String mime = safeMime(mimeType, name);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Uri item = null;
+            try {
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                values.put(MediaStore.Downloads.MIME_TYPE, mime);
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                item = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (item != null) {
+                    try (OutputStream out = resolver.openOutputStream(item, "w")) {
+                        if (out == null) throw new IOException("no output stream");
+                        out.write(bytes);
+                        out.flush();
+                    }
+                    ContentValues done = new ContentValues();
+                    done.put(MediaStore.Downloads.IS_PENDING, 0);
+                    resolver.update(item, done, null, null);
+                    return true;
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "MediaStore download save failed, falling back to share sheet", t);
+                if (item != null) {
+                    try { getContentResolver().delete(item, null, null); } catch (Throwable ignored) { }
+                }
+            }
+        }
+        return shareFileFallback(name, mime, bytes);
+    }
+
+    private boolean shareFileFallback(String name, String mime, byte[] bytes) {
+        try {
+            File dir = new File(getCacheDir(), "share");
+            if (!dir.exists() && !dir.mkdirs()) return false;
+            File out = new File(dir, name);
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                fos.write(bytes);
+            }
+            final Uri uri = Uri.parse("content://" + ShareImageProvider.AUTHORITY + "/" + Uri.encode(name));
+            final Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_TITLE, name);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            final Intent chooser = Intent.createChooser(send, name);
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            final boolean[] ok = {false};
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(chooser);
+                    ok[0] = true;
+                } catch (Throwable t) {
+                    Log.w(TAG, "Share fallback failed", t);
+                } finally {
+                    latch.countDown();
+                }
+            });
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS);
+            return ok[0];
+        } catch (Throwable t) {
+            Log.w(TAG, "Share fallback failed", t);
+            return false;
+        }
+    }
+
+
+    /** Opens http(s) links in the phone's default browser. Only http/https are allowed. */
+    private void openExternalUrlInternal(String url) {
+        try {
+            if (url == null) return;
+            final Uri uri = Uri.parse(url.trim());
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if (!scheme.equals("https") && !scheme.equals("http")) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Throwable t) {
+                    Log.w(TAG, "Cannot open external url", t);
+                }
+            });
+        } catch (Throwable t) {
+            Log.w(TAG, "Bad external url", t);
         }
     }
 
