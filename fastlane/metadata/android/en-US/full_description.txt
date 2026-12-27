@@ -1,0 +1,14 @@
+MójTrening is a free, open-source, offline-first workout tracker for gym and home training.
+
+Key features:
+• Works 100% offline with zero ads, zero trackers, and no account required
+• Ready-made workout plans for gym, home (dumbbells & adjustable bench), and bodyweight
+• Clean, no-scroll active workout screen with animated 3D exercise demonstrations, set logging, RPE, and rest timer
+• Interactive 360° photorealistic body model with per-muscle recovery tracking and muscle group filtering
+• 3 progressive 360° physique stages (Start, Athletic, Advanced) that evolve as you log workouts
+• Full exercise library with muscle heatmaps, custom exercises, body measurements, PRs, and training calendar
+• Dual theme switcher: SW Dark Teal and Light theme
+• English and Polish interface
+• Local JSON backup export/import plus optional cloud sync
+
+Source code is licensed under GNU AGPL-3.0; 3D character and exercise animations are licensed under CC BY-NC-SA 4.0.

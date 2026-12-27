@@ -1,0 +1,5 @@
+• Pierwsze oficjalne wydanie Android APK (v1.0.54)
+• Wersja w 100% offline bez Google Play Services i bez trackerów
+• Pełne wsparcie języka polskiego i angielskiego
+• 3 fotorealistyczne etapy sylwetki 360° (Start, Atletyczny, Zaawansowany)
+• Nowe ekrany aktywnego treningu i regeneracji bez przewijania oraz 39 animacji ćwiczeń

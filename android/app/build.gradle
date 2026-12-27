@@ -1,0 +1,93 @@
+plugins {
+    id("com.android.application")
+}
+
+def repoRoot = rootProject.projectDir.parentFile
+def wwwDir = file("src/main/assets/www")
+
+tasks.register("syncWebAssets") {
+    description = "Copies MójTrening web assets from repository root into Android APK assets (single copy, no 3d-anim-light duplication)"
+    doLast {
+        delete(wwwDir)
+        wwwDir.mkdirs()
+
+        copy {
+            from(repoRoot) {
+                include("index.html")
+                include("manifest.json")
+                include("manifest.webmanifest")
+                include("favicon.svg")
+                include("icon.svg")
+                include("icon-192.png")
+                include("icon-512.png")
+                include("icon-512-maskable.png")
+                include("apple-touch-icon.png")
+            }
+            into(wwwDir)
+        }
+
+        copy {
+            from(new File(repoRoot, "assets")) {
+                include("i18n.js")
+                include("supabase.min.js")
+                include("3d/mojtrening-3d.js")
+                include("body-model/**")
+                include("3d-thumbs/**")
+                include("repdb/**")
+                include("3d-anim/*.webp")
+            }
+            into(new File(wwwDir, "assets"))
+        }
+    }
+}
+
+android {
+    namespace = "io.github.sellthenews.mojtrening"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "io.github.sellthenews.mojtrening"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 54
+        versionName = "1.0.54"
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            shrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn("syncWebAssets")
+}
+
+// Zero third-party runtime dependencies: pure Android SDK WebView, 100% FOSS.
+dependencies {
+}

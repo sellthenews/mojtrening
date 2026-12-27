@@ -1,0 +1,12 @@
+# Android build artifacts & generated assets (synced from repo root at build time)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+android/.idea/
+
+# Signing keys & secrets (never commit)
+*.jks
+*.keystore
+keystore.properties

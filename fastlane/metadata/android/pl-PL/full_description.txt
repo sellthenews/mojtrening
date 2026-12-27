@@ -1,0 +1,14 @@
+MójTrening to darmowy, otwartoźródłowy dziennik treningowy działający w 100% offline — na siłownię i do domu.
+
+Najważniejsze funkcje:
+• Działa w pełni offline — zero reklam, zero trackerów, bez wymaganego konta
+• Gotowe plany treningowe na siłownię, do domu (hantle i ławka regulowana) oraz z masą własnego ciała
+• Czytelny ekran aktywnego treningu bez przewijania z animacjami ćwiczeń 3D, logowaniem serii i timerem odpoczynku
+• Interaktywny, fotorealistyczny model ciała 360° ze śledzeniem regeneracji i kolorowaniem partii mięśniowych
+• 3 etapy sylwetki 360° (Start, Atletyczny, Zaawansowany), które rozwijają się wraz z Twoimi treningami
+• Baza ćwiczeń z mapami mięśni, własne ćwiczenia, pomiary ciała, rekordy (PR) i kalendarz treningowy
+• Dwa motywy: ciemny SW i Jasny
+• Interfejs po polsku i angielsku
+• Lokalny eksport/import kopii JSON oraz opcjonalna synchronizacja w chmurze
+
+Kod źródłowy dostępny na licencji GNU AGPL-3.0; model 3D i animacje ćwiczeń na licencji CC BY-NC-SA 4.0.

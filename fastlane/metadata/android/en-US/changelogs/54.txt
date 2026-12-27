@@ -1,0 +1,5 @@
+• First official Android APK release (v1.0.54)
+• 100% offline-first build with zero Google Play Services or trackers
+• Complete English and Polish interface
+• 3 progressive photorealistic 360° body model stages (Start, Athletic, Advanced)
+• Clean no-scroll Active Workout and Recovery tabs with 39 animated exercises

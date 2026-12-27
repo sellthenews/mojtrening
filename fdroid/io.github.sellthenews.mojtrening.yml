@@ -1,0 +1,31 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: 3D character model and exercise animations are licensed under CC BY-NC-SA 4.0 (non-commercial).
+
+Categories:
+  - Sports & Health
+
+License: AGPL-3.0-only
+AuthorName: Mateusz Płaszczyński
+WebSite: https://sellthenews.github.io/mojtrening/
+SourceCode: https://github.com/sellthenews/mojtrening
+IssueTracker: https://github.com/sellthenews/mojtrening/issues
+Changelog: https://github.com/sellthenews/mojtrening/releases
+
+AutoName: MójTrening
+
+RepoType: git
+Repo: https://github.com/sellthenews/mojtrening.git
+
+Builds:
+  - versionName: 1.0.54
+    versionCode: 54
+    commit: v1.0.54
+    subdir: android/app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.54
+CurrentVersionCode: 54
