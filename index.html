@@ -87,24 +87,26 @@ html[data-theme="jasny"]{
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{
-  overflow-x:clip;
-  overscroll-behavior-y:none;
+  height:100%;
+  height:100dvh;
+  overflow:hidden;
+  overscroll-behavior:none;
 }
 html,body{touch-action:pan-x pan-y;margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;font-size:var(--text-md);line-height:1.45;letter-spacing:-0.011em}
-body{min-height:100vh;min-height:100dvh;overflow-x:clip;overscroll-behavior-y:none}
-body.mt-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body.mt-lock main#main{overflow:hidden !important}
 button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
 input,select,textarea{font-size:var(--text-base)}
 button{border:0;cursor:pointer}
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-header{position:sticky;top:0;z-index:30;padding:calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);background:var(--hdr-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.app{max-width:480px;margin:0 auto;height:100%;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{flex:0 0 auto;position:relative;z-index:30;padding:calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);background:var(--hdr-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:var(--space-3);min-width:0;flex:1 1 auto}
 .brand-dot{width:34px;height:34px;border-radius:var(--radius-sm);background:#0B111A;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,184,166,0.28);flex-shrink:0;overflow:hidden}
 .brand-dot svg{width:100%;height:100%;display:block}
 h1{font-size:var(--text-xl);font-weight:800;margin:0;letter-spacing:-0.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 h2{font-size:var(--text-lg);font-weight:750;margin:0 0 var(--space-3);letter-spacing:-0.025em}
 h3{font-size:var(--text-md);font-weight:700;margin:0 0 var(--space-2);letter-spacing:-0.02em}
-main{flex:1;padding:var(--space-3) var(--space-4) calc(calc(var(--space-1) * 31) + env(safe-area-inset-bottom));width:100%;max-width:100%;overflow-x:clip}
+main{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:var(--space-3) var(--space-4) var(--space-6);width:100%;max-width:100%}
 .hdr-pill{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-full);padding:var(--space-2) var(--space-3);font-size:var(--text-sm);font-weight:700;color:var(--txt);white-space:nowrap;flex-shrink:0;max-width:118px;overflow:hidden}
 .hdr-actions{display:flex;align-items:center;gap:var(--space-2);flex-shrink:0}
 .theme-sw{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-full);padding:var(--space-1);gap:var(--space-1)}
@@ -113,8 +115,8 @@ main{flex:1;padding:var(--space-3) var(--space-4) calc(calc(var(--space-1) * 31)
 .hdr-pill .av{width:20px;height:20px;border-radius:50%;background:var(--brand-grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:var(--text-xs);font-weight:800}
 
 /* 5-Tab Bottom Navigation */
-nav{position:fixed;left:0;right:0;bottom:0;background:transparent;display:flex;justify-content:center;padding:0 var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));padding-left:max(var(--space-3), env(safe-area-inset-left));padding-right:max(var(--space-3), env(safe-area-inset-right));z-index:25;pointer-events:none}
-nav .inner{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:456px;pointer-events:auto;background:var(--nav-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:var(--radius-xl);box-shadow:var(--elev);padding:var(--space-1)}
+nav{flex:0 0 auto;position:relative;background:var(--bg);display:flex;justify-content:center;padding:var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));z-index:25}
+nav .inner{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:456px;background:var(--nav-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:var(--radius-xl);box-shadow:var(--elev);padding:var(--space-1)}
 nav button{background:none;color:var(--mut);padding:var(--space-2) 2px var(--space-2);min-height:54px;font-size:var(--text-xs);font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);min-width:0;position:relative;transition:color .18s,transform .12s,background .18s;white-space:nowrap;border-radius:var(--radius-lg)}
 @media (max-width:375px){nav button{font-size:var(--text-xs)}}
 nav button .ic{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);transition:background .18s,color .18s}
@@ -838,7 +840,7 @@ body.aw-mode header,body.aw-mode nav{display:none !important}
 body.aw-mode main#main{flex:1 1 0;min-height:0;height:100%;padding:0 !important;overflow:hidden;display:flex;flex-direction:column}
 
 .aw-screen{display:flex;flex-direction:column;height:100%;width:100%;overflow:hidden;background:var(--bg)}
-.aw-top{flex:0 0 auto;min-height:52px;padding:calc(var(--space-2) + env(safe-area-inset-top)) var(--space-3) var(--space-2);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+.aw-top{flex:0 0 auto;min-height:52px;padding:max(12px, env(safe-area-inset-top)) var(--space-3) var(--space-2);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
 .aw-top-l,.aw-top-r{display:flex;align-items:center;gap:var(--space-2);min-width:0}
 .aw-icon-btn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:var(--radius-full);background:var(--card);border:1px solid var(--line2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;padding:0;transition:background .15s,transform .12s}
 .aw-icon-btn:active{transform:scale(0.95)}
@@ -850,10 +852,10 @@ body.aw-mode main#main{flex:1 1 0;min-height:0;height:100%;padding:0 !important;
 .aw-finish:active{transform:scale(0.96)}
 html[data-theme="jasny"] .aw-finish{color:#0F766E;background:rgba(13,148,136,0.12);border-color:rgba(13,148,136,0.34)}
 
-.aw-stage{flex:0 0 34%;min-height:200px;max-height:300px;position:relative;overflow:hidden;border-radius:0 0 20px 20px;background:#0E1117;border-bottom:1px solid var(--line)}
-.aw-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px 60px 4px 12px}
-.aw-media .repdb-stage{width:100%;height:100%;max-height:100%;aspect-ratio:auto !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;margin:0 !important;display:flex;align-items:center;justify-content:center}
-.aw-media video.anim-media,.aw-media img.anim-media,.aw-media img.repdb-a,.aw-media img.repdb-b{width:100%;height:100%;object-fit:contain;display:block;position:static !important;max-height:100%}
+.aw-stage{flex:0 0 34%;min-height:200px;max-height:300px;position:relative;overflow:hidden;border-radius:0 0 20px 20px;background:var(--studio);border-bottom:1px solid var(--line)}
+.aw-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px 60px 4px 12px;overflow:hidden}
+.aw-media .repdb-stage,.aw-media .repdb-stage.repdb-inline,.aw-media .repdb-stage.is-anim3d,.aw-media .repdb-stage.repdb-inline.is-anim3d{width:100% !important;height:100% !important;max-width:100% !important;max-height:100% !important;aspect-ratio:auto !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;margin:0 !important;padding:0 !important;overflow:hidden !important;display:flex;align-items:center;justify-content:center}
+.aw-media video.anim-media,.aw-media img.anim-media,.aw-media img.repdb-a,.aw-media img.repdb-b{width:100% !important;height:100% !important;max-width:100% !important;max-height:100% !important;object-fit:contain !important;object-position:center center !important;display:block !important;position:static !important;padding:0 !important;background:transparent !important}
 .aw-media .repdb-stage:not(.is-anim3d) img.repdb-a,.aw-media .repdb-stage:not(.is-anim3d) img.repdb-b{position:absolute !important;inset:0;object-fit:contain}
 .aw-media-empty{color:var(--mut);font-size:13px;text-align:center;padding:16px}
 
@@ -943,7 +945,7 @@ body.rec-mode header{position:relative;flex:0 0 auto}
 body.rec-mode main#main{flex:1 1 0;min-height:0;height:100%;padding:0 !important;overflow:hidden;display:flex;flex-direction:column}
 body.rec-mode .installbar{display:none !important}
 
-.rec-shell{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;width:100%;overflow:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.rec-shell{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;width:100%;overflow:hidden;padding-bottom:0}
 .rec-split{flex:1 1 0;min-height:0;display:grid;grid-template-columns:56% 44%;overflow:hidden;border-bottom:1px solid var(--line)}
 
 /* Left pinned model column */
@@ -1048,6 +1050,12 @@ html[data-theme="jasny"] .rec-cta-btn{background:linear-gradient(135deg,#0F766E,
   .rec-cta-btn{min-height:44px;font-size:14px}
 }
 
+/* ---------- v52: In-App Confirm Dialog (replaces native browser dialogs) ---------- */
+.mt-dlg-overlay{position:fixed;inset:0;z-index:120;background:rgba(4,9,20,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px}
+.mt-dlg-card{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-xl);padding:20px;box-shadow:var(--elev);display:flex;flex-direction:column;gap:16px}
+.mt-dlg-msg{font-size:15px;line-height:1.45;color:var(--txt);white-space:pre-line;font-weight:600}
+.mt-dlg-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt-dlg-actions .btn{min-height:44px;font-size:14px;padding:10px 14px;border-radius:var(--radius-md)}
 </style>
 </head>
 <body>
@@ -3403,7 +3411,8 @@ function shareApp() {
   } else if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(() => toast(isEn ? 'Share link copied to clipboard!' : 'Skopiowano link do udostępnienia!')).catch(() => toast(url));
   } else {
-    prompt(isEn ? 'Copy link:' : 'Skopiuj link:', url);
+    copyTextFallback(url);
+    toast(isEn ? 'Share link copied to clipboard!' : 'Skopiowano link do udostępnienia!');
   }
 }
 function settings() {
@@ -3626,10 +3635,18 @@ let navInitialized = false;
 function navViewState(scrollY) {
   return { mtNav: true, kind: 'view', tab, kontoSub, kontoProfTab, scrollY: typeof scrollY === 'number' ? scrollY : 0 };
 }
+function appScrollY() {
+  const m = document.getElementById('main');
+  return m ? m.scrollTop : 0;
+}
+function appScrollTo(y) {
+  const m = document.getElementById('main');
+  if (m) m.scrollTop = y || 0;
+}
 function navSaveScroll() {
   try {
     if (history.state && history.state.mtNav && history.state.kind === 'view') {
-      history.replaceState({ ...history.state, scrollY: window.scrollY || 0 }, '');
+      history.replaceState({ ...history.state, scrollY: appScrollY() }, '');
     }
   } catch (e) {}
 }
@@ -3650,7 +3667,7 @@ function navGoView(nextTab, nextKontoSub, nextKontoProfTab, resetScroll) {
   tab = t2; kontoSub = ks2; kontoProfTab = kp2;
   if (changed) navPushView();
   render();
-  if (resetScroll) window.scrollTo(0, 0);
+  if (resetScroll) appScrollTo(0);
 }
 function navPushModal(modalId) {
   try {
@@ -3665,7 +3682,7 @@ function navPushModal(modalId) {
       prevTab: tab,
       prevKontoSub: kontoSub,
       prevKontoProfTab: kontoProfTab,
-      prevScrollY: window.scrollY || 0
+      prevScrollY: appScrollY()
     }, '');
   } catch (e) {}
 }
@@ -3687,7 +3704,7 @@ window.addEventListener('popstate', (e) => {
     if (navModalDepth > 0) navModalDepth--;
     renderFinishOverlay();
     const sy = (st && typeof st.scrollY === 'number') ? st.scrollY : 0;
-    requestAnimationFrame(() => window.scrollTo(0, sy));
+    requestAnimationFrame(() => appScrollTo(sy));
     return;
   }
   if (hasModal) {
@@ -3695,7 +3712,7 @@ window.addEventListener('popstate', (e) => {
     cloudModalOpen = false;
     closeModal(true);
     const sy = (st && typeof st.scrollY === 'number') ? st.scrollY : 0;
-    requestAnimationFrame(() => window.scrollTo(0, sy));
+    requestAnimationFrame(() => appScrollTo(sy));
     return;
   }
   if (st && st.mtNav && st.kind === 'view') {
@@ -3704,14 +3721,14 @@ window.addEventListener('popstate', (e) => {
     kontoProfTab = st.kontoProfTab || 'avatar';
     render();
     const sy = typeof st.scrollY === 'number' ? st.scrollY : 0;
-    requestAnimationFrame(() => window.scrollTo(0, sy));
+    requestAnimationFrame(() => appScrollTo(sy));
     return;
   }
   if (!st || (st.mtNav && st.kind === 'base')) {
     const now = Date.now();
     if (now - navLastExitBack > 2000) {
       navLastExitBack = now;
-      try { history.pushState(navViewState(window.scrollY || 0), ''); } catch (err) {}
+      try { history.pushState(navViewState(appScrollY()), ''); } catch (err) {}
       toast('Naciśnij Wstecz jeszcze raz, aby wyjść');
     }
   }
@@ -3727,17 +3744,51 @@ function shouldLockScroll() {
 }
 function syncBodyScrollLock() {
   const lock = shouldLockScroll();
-  if (lock) {
-    if (!document.body.classList.contains('mt-lock')) {
-      mtScrollLockY = window.scrollY || window.pageYOffset || 0;
-      document.body.classList.add('mt-lock');
-      document.body.style.top = '-' + mtScrollLockY + 'px';
-    }
-  } else if (document.body.classList.contains('mt-lock')) {
-    document.body.classList.remove('mt-lock');
-    document.body.style.top = '';
-    window.scrollTo(0, mtScrollLockY);
-  }
+  document.body.classList.toggle('mt-lock', lock);
+}
+
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    return true;
+  } catch (e) { return false; }
+}
+
+function mtConfirm(msg, onOk, opts) {
+  const old = document.getElementById('mtDlgOverlay');
+  if (old) old.remove();
+  const o = opts || {};
+  const t = (s) => window.MT_I18N ? window.MT_I18N.t(s) : s;
+  const text = t(msg);
+  const okLbl = t(o.okLabel || (o.danger ? 'Usuń' : 'Potwierdź'));
+  const cancelLbl = t(o.cancelLabel || 'Anuluj');
+  const wrap = document.createElement('div');
+  wrap.id = 'mtDlgOverlay';
+  wrap.className = 'mt-dlg-overlay';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.innerHTML =
+    '<div class="mt-dlg-card">' +
+      '<div class="mt-dlg-msg">' + esc(text) + '</div>' +
+      '<div class="mt-dlg-actions">' +
+        '<button type="button" class="btn ghost" id="mtDlgCancel">' + esc(cancelLbl) + '</button>' +
+        '<button type="button" class="btn ' + (o.danger ? 'danger' : 'pri') + '" id="mtDlgOk">' + esc(okLbl) + '</button>' +
+      '</div>' +
+    '</div>';
+  const close = () => { wrap.remove(); };
+  wrap.addEventListener('click', (ev) => {
+    if (ev.target === wrap || ev.target.closest('#mtDlgCancel')) { close(); return; }
+    if (ev.target.closest('#mtDlgOk')) { close(); if (typeof onOk === 'function') onOk(); }
+  });
+  document.body.appendChild(wrap);
 }
 
 function toast(msg) {
@@ -4171,14 +4222,15 @@ function refreshHowtoIfOpen(name) {
 function deleteCustomExercise(name) {
   if (!cxIsListed(name)) return;
   const msg = 'Usunąć własne ćwiczenie „' + name + '”? Zapisana historia treningów zostanie zachowana.';
-  if (!confirm(window.MT_I18N ? window.MT_I18N.t(msg) : msg)) return;
-  db.custom = (db.custom || []).filter(n => n !== name);
-  const d = cxDef(name);
-  if (d) d.archived = true; // definicja zostaje dla historii, rekordów i regeneracji
-  save();
-  if ($('#modal .howtoOverlay')) closeModal();
-  render();
-  toast('Usunięto własne ćwiczenie: ' + name);
+  mtConfirm(msg, () => {
+    db.custom = (db.custom || []).filter(n => n !== name);
+    const d = cxDef(name);
+    if (d) d.archived = true; // definicja zostaje dla historii, rekordów i regeneracji
+    save();
+    if ($('#modal .howtoOverlay')) closeModal();
+    render();
+    toast('Usunięto własne ćwiczenie: ' + name);
+  }, { danger: true, okLabel: 'Usuń' });
 }
 async function sendAnimationRequest(name) {
   const d = cxDef(name) || {};
@@ -4959,7 +5011,8 @@ async function shareExercise(name) {
       return;
     }
   } catch (e) {}
-  prompt(isEn ? 'Copy:' : 'Skopiuj:', payload);
+  copyTextFallback(payload);
+  toast(isEn ? 'Exercise link copied' : 'Skopiowano opis ćwiczenia i link');
 }
 function startWorkoutWithExercise(name) {
   if (db.active) {
@@ -5331,32 +5384,32 @@ function starterNextDay(plan) {
   const idx = plan.days.findIndex(d => d.name === prog.last);
   return idx < 0 ? 0 : (idx + 1) % plan.days.length;
 }
-function confirmReplaceActive() {
-  if (!db.active) return true;
-  const msg = 'Masz aktywny trening. Zastąpić go nowym? Obecny postęp nie zostanie zapisany.';
-  return confirm(window.MT_I18N ? window.MT_I18N.t(msg) : msg);
+function withConfirmReplaceActive(onProceed) {
+  if (!db.active) { onProceed(); return; }
+  mtConfirm('Masz aktywny trening. Zastąpić go nowym? Obecny postęp nie zostanie zapisany.', onProceed, { okLabel: 'Zastąp' });
 }
 function startStarterDay(planId, dayIdx) {
   const plan = STARTER_PLANS.find(p => p.id === planId);
   if (!plan) return;
-  if (!confirmReplaceActive()) return;
-  const day = plan.days[dayIdx] || plan.days[0];
-  db.active = {
-    id: uid(), startedAt: Date.now(),
-    starter: { plan: plan.id, title: plan.title, day: day.name },
-    exercises: day.ex.map(([name, setsCount, repsHint]) => {
-      const l = lastOf(name);
-      const sets = [];
-      for (let i = 0; i < setsCount; i++) {
-        const ps = l && (l.e.sets[i] || l.e.sets[l.e.sets.length - 1]);
-        sets.push({ kg: ps ? ps.kg : '', reps: ps ? ps.reps : '', done: false });
-      }
-      return { name, target: setsCount + ' × ' + repsHint, sets };
-    })
-  };
-  activeExIdx = 0;
-  inlineOpen = { 0: true };
-  save(); tab = 'trening'; render(); toast('Rozpoczęto: ' + day.name);
+  withConfirmReplaceActive(() => {
+    const day = plan.days[dayIdx] || plan.days[0];
+    db.active = {
+      id: uid(), startedAt: Date.now(),
+      starter: { plan: plan.id, title: plan.title, day: day.name },
+      exercises: day.ex.map(([name, setsCount, repsHint]) => {
+        const l = lastOf(name);
+        const sets = [];
+        for (let i = 0; i < setsCount; i++) {
+          const ps = l && (l.e.sets[i] || l.e.sets[l.e.sets.length - 1]);
+          sets.push({ kg: ps ? ps.kg : '', reps: ps ? ps.reps : '', done: false });
+        }
+        return { name, target: setsCount + ' × ' + repsHint, sets };
+      })
+    };
+    activeExIdx = 0;
+    inlineOpen = { 0: true };
+    save(); tab = 'trening'; render(); toast('Rozpoczęto: ' + day.name);
+  });
 }
 function saveStarterToMyPlans(planId, dayIdx) {
   const plan = STARTER_PLANS.find(p => p.id === planId);
@@ -5464,24 +5517,25 @@ function validateBackup(d) {
 }
 function importBackupText(txt) {
   let obj;
-  try { obj = JSON.parse(txt); } catch (e) { alert('Nie można wgrać kopii: to nie jest poprawny plik JSON.'); return false; }
+  try { obj = JSON.parse(txt); } catch (e) { toast('Nie można wgrać kopii: to nie jest poprawny plik JSON.'); return false; }
   const v = validateBackup(obj);
-  if (v.err) { alert('Nie można wgrać kopii: ' + v.err); return false; }
+  if (v.err) { toast('Nie można wgrać kopii: ' + v.err); return false; }
   const d = v.data;
   const info = plForm(d.workouts.length, 'trening', 'treningi', 'treningów') + ', ' +
     plForm(d.plans.length, 'plan', 'plany', 'planów') + ', ' +
     plForm(d.measurements.length, 'pomiar', 'pomiary', 'pomiarów') + ', ' +
     plForm(d.profiles.length, 'profil', 'profile', 'profili');
   const backupMsg = 'Wgrać kopię zapasową?\n\nW pliku: ' + info + '.\nObecne dane zostaną zastąpione.' + (db.active ? '\nAktywny trening również zostanie zastąpiony.' : '');
-  if (!confirm(window.MT_I18N ? window.MT_I18N.t(backupMsg) : backupMsg)) return false;
-  db = Object.assign({
-    workouts: [], active: null, custom: [], customEq: {}, plans: [],
-    settings: { rest: 60, mute: false, autoRest: true },
-    reminders: { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
-    starterProg: {}, measurements: [], profiles: [], activeProfileId: null, loggedOut: false
-  }, d);
-  save(); stopRest(); render(); toast('Kopia wgrana ✓');
-  applyTheme(settings().theme, false); try { localStorage.setItem(THEME_KEY, settings().theme); } catch(e) {}
+  mtConfirm(backupMsg, () => {
+    db = Object.assign({
+      workouts: [], active: null, custom: [], customEq: {}, plans: [],
+      settings: { rest: 60, mute: false, autoRest: true },
+      reminders: { on: false, mode: 'interval', interval: 2, days: [1, 3, 5], time: '18:00', lastNotified: '' },
+      starterProg: {}, measurements: [], profiles: [], activeProfileId: null, loggedOut: false
+    }, d);
+    save(); stopRest(); render(); toast('Kopia wgrana ✓');
+    applyTheme(settings().theme, false); try { localStorage.setItem(THEME_KEY, settings().theme); } catch(e) {}
+  }, { okLabel: 'Wgraj' });
   return true;
 }
 
@@ -6828,25 +6882,26 @@ function addExerciseToActive(name) {
 }
 
 function startWorkoutFromNames(names) {
-  if (!confirmReplaceActive()) return;
-  db.active = {
-    id: uid(), startedAt: Date.now(),
-    exercises: (names || []).map(name => {
-      const l = lastOf(name);
-      const sets = l ? l.e.sets.map(s => ({ kg: s.kg, reps: s.reps, done: false })) : [{ kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }];
-      return { name, sets };
-    })
-  };
-  activeExIdx = 0;
-  inlineOpen = names && names.length ? { 0: true } : {};
-  save(); closeModal(); tab = 'trening'; render();
+  withConfirmReplaceActive(() => {
+    db.active = {
+      id: uid(), startedAt: Date.now(),
+      exercises: (names || []).map(name => {
+        const l = lastOf(name);
+        const sets = l ? l.e.sets.map(s => ({ kg: s.kg, reps: s.reps, done: false })) : [{ kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }];
+        return { name, sets };
+      })
+    };
+    activeExIdx = 0;
+    inlineOpen = names && names.length ? { 0: true } : {};
+    save(); closeModal(); tab = 'trening'; render();
+  });
 }
 
 function finishWorkout() {
   const a = db.active; if (!a) return;
   a.exercises.forEach(e => { e.sets = e.sets.filter(s => s.kg !== '' || s.reps !== '' || s.done); });
   a.exercises = a.exercises.filter(e => e.sets.length);
-  if (!a.exercises.length) { alert('Dodaj przynajmniej jedną serię z ciężarem lub powtórzeniami.'); return; }
+  if (!a.exercises.length) { toast('Dodaj przynajmniej jedną serię z ciężarem lub powtórzeniami.'); return; }
   a.endedAt = Date.now();
   if (a.starter && a.starter.plan) starterProg()[a.starter.plan] = { last: a.starter.day, at: a.endedAt };
   db.workouts.push(a);
@@ -7060,22 +7115,25 @@ document.addEventListener('click', e => {
     const gen = generateEquipmentPlan();
     const day = gen.days[dayIdx];
     if (!day) return;
-    if (db.active && !confirm('Masz aktywny trening. Zastąpić go wybranym planem?')) return;
-    db.active = {
-      id: uid(),
-      startedAt: Date.now(),
-      starter: { planId: 'eq_gen', dayIdx, title: gen.title, day: day.name },
-      exercises: day.ex.map(([name, setsN, repsTxt]) => ({
-        name,
-        target: setsN + '×' + repsTxt,
-        sets: Array.from({ length: setsN }, () => ({ kg: '', reps: '', done: false }))
-      }))
+    const runStartGen = () => {
+      db.active = {
+        id: uid(),
+        startedAt: Date.now(),
+        starter: { planId: 'eq_gen', dayIdx, title: gen.title, day: day.name },
+        exercises: day.ex.map(([name, setsN, repsTxt]) => ({
+          name,
+          target: setsN + '×' + repsTxt,
+          sets: Array.from({ length: setsN }, () => ({ kg: '', reps: '', done: false }))
+        }))
+      };
+      activeExIdx = 0;
+      inlineOpen = {};
+      tab = 'trening';
+      save(); render(); appScrollTo(0);
+      toast('Rozpoczęto: ' + day.name);
     };
-    activeExIdx = 0;
-    inlineOpen = {};
-    tab = 'trening';
-    save(); render(); window.scrollTo(0, 0);
-    toast('Rozpoczęto: ' + day.name);
+    if (db.active) mtConfirm('Masz aktywny trening. Zastąpić go wybranym planem?', runStartGen, { okLabel: 'Zastąp' });
+    else runStartGen();
     return;
   }
 
@@ -7176,7 +7234,9 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.closest('#cancelBtn')) {
-    if (confirm('Anulować bieżący trening bez zapisywania?')) { db.active = null; rest = null; inlineOpen = {}; save(); renderRestHost(); render(); }
+    mtConfirm('Anulować bieżący trening bez zapisywania?', () => {
+      db.active = null; rest = null; inlineOpen = {}; save(); renderRestHost(); render();
+    }, { danger: true, okLabel: 'Anuluj trening', cancelLabel: 'Wróć' });
     return;
   }
 
@@ -7232,7 +7292,8 @@ document.addEventListener('click', e => {
   }
   const dw = t.closest('[data-delw]');
   if (dw) {
-    if (confirm('Usunąć ten trening z historii?')) { db.workouts = db.workouts.filter(x => x.id !== dw.dataset.delw); save(); render(); }
+    const id = dw.dataset.delw;
+    mtConfirm('Usunąć ten trening z historii?', () => { db.workouts = db.workouts.filter(x => x.id !== id); save(); render(); }, { danger: true, okLabel: 'Usuń' });
     return;
   }
 
@@ -7247,7 +7308,11 @@ document.addEventListener('click', e => {
   const sp = t.closest('[data-startplan]');
   if (sp) { const pl = plans().find(x => x.id === sp.dataset.startplan); if (pl) startWorkoutFromNames(pl.exercises); return; }
   const dp = t.closest('[data-delplan]');
-  if (dp) { if (confirm('Usunąć tę rutynę?')) { db.plans = plans().filter(x => x.id !== dp.dataset.delplan); save(); render(); } return; }
+  if (dp) {
+    const id = dp.dataset.delplan;
+    mtConfirm('Usunąć tę rutynę?', () => { db.plans = plans().filter(x => x.id !== id); save(); render(); }, { danger: true, okLabel: 'Usuń' });
+    return;
+  }
 
   // Pre-picker & Add-exercise picker
   const pt = t.closest('[data-pretog]');
@@ -7269,7 +7334,7 @@ document.addEventListener('click', e => {
   if (t.id === 'startEmptyBtn') { startWorkoutFromNames([]); return; }
   if (t.id === 'clearPreSelBtn') { preSel = []; updatePrePickerSelection(); return; }
   if (t.id === 'saveAsRoutineBtn' || t.id === 'routineNextStepBtn') {
-    if (!preSel.length) { alert('Wybierz co najmniej jedno ćwiczenie.'); return; }
+    if (!preSel.length) { toast('Wybierz co najmniej jedno ćwiczenie.'); return; }
     openRoutineModal(rtDraft ? rtDraft.id : null, preSel);
     return;
   }
@@ -7322,7 +7387,7 @@ document.addEventListener('click', e => {
     const tmEl = document.getElementById('rtTime');
     const nm = (nmEl && nmEl.value.trim()) || ('Moja rutyna #' + (plans().length + 1));
     const time = (tmEl && tmEl.value) || '18:00';
-    if (!rtDraft.exercises.length) { alert('Wybierz co najmniej jedno ćwiczenie.'); return; }
+    if (!rtDraft.exercises.length) { toast('Wybierz co najmniej jedno ćwiczenie.'); return; }
     const schedule = {
       mode: rtDraft.mode === 'interval' ? 'interval' : 'days',
       days: [...rtDraft.days],
@@ -7470,15 +7535,15 @@ document.addEventListener('click', e => {
       db.activeProfileId = p.id; db.loggedOut = false;
       applySnapshot(p.data); save(); closeModal(); render(); toast('Zalogowano jako ' + p.name);
     } else {
-      alert('Nieprawidłowy PIN.');
+      toast('Nieprawidłowy PIN.');
     }
     return;
   }
   if (t.id === 'saveProfileBtn') {
     const name = ($('#pfName').value || '').trim();
-    if (!name) { alert('Podaj swoje imię.'); return; }
+    if (!name) { toast('Podaj swoje imię.'); return; }
     const pin = ($('#pfPin').value || '').trim();
-    if (pin && !/^\d{4}$/.test(pin)) { alert('PIN musi mieć dokładnie 4 cyfry (albo zostaw puste).'); return; }
+    if (pin && !/^\d{4}$/.test(pin)) { toast('PIN musi mieć dokładnie 4 cyfry (albo zostaw puste).'); return; }
     const age = $('#pfAge').value ? +$('#pfAge').value : '';
     const height = $('#pfHeight').value ? +$('#pfHeight').value : '';
     const startWeight = $('#pfWeight').value ? num($('#pfWeight').value) : '';
@@ -7531,7 +7596,7 @@ document.addEventListener('click', e => {
         if (v > 0) { entry[m.key] = v; count++; }
       }
     });
-    if (!count) { alert('Wpisz co najmniej jeden pomiar (np. wagę lub biceps).'); return; }
+    if (!count) { toast('Wpisz co najmniej jeden pomiar (np. wagę lub biceps).'); return; }
     measurements().push(entry);
     measReminders().snoozedUntil = 0;
     save(); closeModal(); render(); toast('Pomiar zapisany ✓'); return;
@@ -7542,7 +7607,8 @@ document.addEventListener('click', e => {
   if (mc) { measMetric = mc.dataset.meascard; render(); return; }
   const dmBtn = t.closest('[data-delmeas]');
   if (dmBtn) {
-    if (confirm('Usunąć ten pomiar?')) { db.measurements = measurements().filter(x => x.id !== dmBtn.dataset.delmeas); save(); render(); }
+    const id = dmBtn.dataset.delmeas;
+    mtConfirm('Usunąć ten pomiar?', () => { db.measurements = measurements().filter(x => x.id !== id); save(); render(); }, { danger: true, okLabel: 'Usuń' });
     return;
   }
 
@@ -7652,7 +7718,7 @@ document.addEventListener('click', e => {
     save(); render(); return;
   }
   if (t.id === 'remNotifBtn') {
-    if (!('Notification' in window)) { alert('Twoja przeglądarka nie obsługuje powiadomień. Użyj eksportu .ics do kalendarza.'); return; }
+    if (!('Notification' in window)) { toast('Twoja przeglądarka nie obsługuje powiadomień. Użyj eksportu .ics do kalendarza.'); return; }
     Notification.requestPermission().then(p => toast(p === 'granted' ? 'Powiadomienia włączone ✓' : 'Brak zgody na powiadomienia'));
     return;
   }
