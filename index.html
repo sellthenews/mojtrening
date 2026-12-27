@@ -4059,7 +4059,7 @@ function isLightTheme() {
 }
 function animAssetUrl(slug, ext) {
   const dir = (ext === 'mp4' && isLightTheme()) ? './assets/3d-anim-light/' : './assets/3d-anim/';
-  const ver = (slug === 'push-up' || slug === 'dumbbell-curl') ? '44' : ANIM_VER;
+  const ver = slug === 'dumbbell-curl' ? '46' : slug === 'push-up' ? '44' : ANIM_VER;
   return dir + slug + '.' + ext + '?v=' + ver;
 }
 function refreshAnimMediaTheme() {
