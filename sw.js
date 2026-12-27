@@ -1,5 +1,5 @@
 /* MójTrening (v30-flagship-ui-smooth-anim) — Service Worker (offline + GitHub Pages subpath + assets cache) */
-const CACHE = 'mojtrening-v47';
+const CACHE = 'mojtrening-v48';
 const PRECACHE = [
   './',
   './index.html',
@@ -14,6 +14,29 @@ const PRECACHE = [
   './assets/i18n.js',
   './assets/supabase.min.js',
   './assets/3d/mojtrening-3d.js',
+  './assets/body-model/back.webp',
+  './assets/body-model/front.webp',
+  './assets/body-model/mask-back-barki.webp',
+  './assets/body-model/mask-back-biceps.webp',
+  './assets/body-model/mask-back-dwuglowe.webp',
+  './assets/body-model/mask-back-lydki.webp',
+  './assets/body-model/mask-back-plecy.webp',
+  './assets/body-model/mask-back-triceps.webp',
+  './assets/body-model/mask-front-barki.webp',
+  './assets/body-model/mask-front-biceps.webp',
+  './assets/body-model/mask-front-brzuch.webp',
+  './assets/body-model/mask-front-czworoglowe.webp',
+  './assets/body-model/mask-front-klatka.webp',
+  './assets/body-model/mask-front-lydki.webp',
+  './assets/3d-thumbs/plan-fbw.webp',
+  './assets/3d-thumbs/plan-home.webp',
+  './assets/3d-thumbs/plan-legs.webp',
+  './assets/3d-thumbs/plan-lower.webp',
+  './assets/3d-thumbs/plan-ppl.webp',
+  './assets/3d-thumbs/plan-pull.webp',
+  './assets/3d-thumbs/plan-push.webp',
+  './assets/3d-thumbs/plan-upper-lower.webp',
+  './assets/3d-thumbs/plan-upper.webp',
   './assets/3d/three-bundle.js',
   './assets/3d/draco/draco_decoder.wasm',
   './assets/3d/draco/draco_wasm_wrapper.js',
@@ -38,6 +61,7 @@ self.addEventListener('message', (e) => {
 function isRuntimeAsset(url) {
   return url.pathname.includes('/assets/3d/')
     || url.pathname.includes('/assets/3d-thumbs/')
+    || url.pathname.includes('/assets/body-model/')
     || url.pathname.includes('/assets/3d-anim/')
     || url.pathname.includes('/assets/3d-anim-light/')
     || url.pathname.includes('/assets/repdb/');

@@ -2364,7 +2364,7 @@ function planThumbForMuscles(mSet) {
   return 'plan-fbw';
 }
 function planThumbHtml(key, label) {
-  return '<img class="plan-3d-thumb" src="./assets/3d-thumbs/' + key + '.webp?v=22" alt="' + esc(label || 'Model 3D mięśni') + '" width="440" height="520" loading="lazy" decoding="async">';
+  return '<img class="plan-3d-thumb" src="./assets/3d-thumbs/' + key + '.webp?v=48" alt="' + esc(label || 'Model 3D mięśni') + '" width="440" height="520" loading="lazy" decoding="async">';
 }
 
 function planMuscleSet(exNames) {
@@ -3629,7 +3629,7 @@ const ANIM3D_MAP = {
   'Allahy na wyciągu': 'cable-crunch',
 };
 
-const ANIM_VER = '47';
+const ANIM_VER = '48';
 
 /* ===== v38: Własne ćwiczenia (bez limitu) + auto-dobór animacji 3D + prośby o animację ===== */
 const CX_MUSCLE_KEYS = ['klatka','plecy','czworoboczny','barki','biceps','triceps','przedramiona','brzuch','czworoglowe','dwuglowe','posladki','lydki'];
@@ -4059,7 +4059,7 @@ function isLightTheme() {
 }
 function animAssetUrl(slug, ext) {
   const dir = (ext === 'mp4' && isLightTheme()) ? './assets/3d-anim-light/' : './assets/3d-anim/';
-  const ver = slug === 'dumbbell-curl' ? '46' : slug === 'push-up' ? '44' : ANIM_VER;
+  const ver = slug === 'dumbbell-curl' ? '46' : ANIM_VER;
   return dir + slug + '.' + ext + '?v=' + ver;
 }
 function refreshAnimMediaTheme() {

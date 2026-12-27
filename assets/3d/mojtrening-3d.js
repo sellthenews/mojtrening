@@ -1,467 +1,443 @@
-// MójTrening 3D Écorché Avatar Engine (v16)
-// Single Shared WebGLRenderer, 9 Morph Targets (Shape Keys), 12 Muscle Materials
-// Self-hosted Three.js (MIT) + Draco (Apache 2.0) + CC0 Anatomical Écorché Model
-import * as THREE from "./three-bundle.js";
-import {
-  GLTFLoader,
-  DRACOLoader,
-  OrbitControls,
-  RoomEnvironment,
-} from "./three-bundle.js";
+// MójTrening — fotorealistyczny model ciała (v48)
+// Zastępuje dawny manekin 3D écorché (WebGL) zdjęciami studyjnymi nowego modelu (przód + tył)
+// z maskami partii mięśniowych. Zachowuje dotychczasowe API: mountAvatar3D / unmount3D,
+// sesja z setPreset / setMorphs / setRecovery / refreshTheme.
+// Bez WebGL — działa na każdym telefonie, bez pobierania Three.js i modelu GLB.
 
-const GLB_URL = "./assets/3d/athlete-anatomy.glb?v=22";
-const DRACO_PATH = "./assets/3d/draco/";
+const BASE = "./assets/body-model/";
+const VER = "?v=48";
 
-// Map Polish muscle keys -> GLB material names
-const MUSCLE_KEY_TO_MATS = {
-  klatka:       ["chest"],
-  barki:        ["shoulders"],
-  biceps:       ["biceps"],
-  triceps:      ["triceps"],
-  przedramiona: ["forearms"],
-  brzuch:       ["abs"],
-  czworoboczny: ["traps"],
-  plecy:        ["lats_back", "traps"],
-  posladki:     ["glutes"],
-  czworoglowe:  ["quads"],
-  dwuglowe:     ["hamstrings"],
-  lydki:        ["calves"],
+const FRONT_GROUPS = ["barki", "klatka", "biceps", "brzuch", "czworoglowe", "lydki"];
+const BACK_GROUPS = ["plecy", "barki", "triceps", "biceps", "dwuglowe", "lydki"];
+
+// Klucze mięśni ćwiczeń -> grupa maski
+const KEY_TO_GROUP = {
+  klatka: "klatka",
+  barki: "barki",
+  biceps: "biceps",
+  przedramiona: "biceps",
+  triceps: "triceps",
+  brzuch: "brzuch",
+  plecy: "plecy",
+  czworoboczny: "plecy",
+  czworoglowe: "czworoglowe",
+  dwuglowe: "dwuglowe",
+  posladki: "dwuglowe",
+  lydki: "lydki",
 };
 
-const ALL_MUSCLE_MATS = new Set([
-  "chest", "shoulders", "biceps", "triceps", "forearms", "abs",
-  "traps", "lats_back", "glutes", "quads", "hamstrings", "calves",
-]);
-
-const BACK_MUSCLES = new Set([
-  "plecy", "czworoboczny", "triceps", "posladki", "dwuglowe", "lydki",
-]);
-
-const REC_GROUP_TO_MATS = {
-  klatka:      { mats: ["chest"], side: "front" },
-  plecy:       { mats: ["lats_back", "traps"], side: "back" },
-  barki:       { mats: ["shoulders"], side: "front" },
-  biceps:      { mats: ["biceps", "forearms"], side: "front" },
-  triceps:     { mats: ["triceps"], side: "back" },
-  brzuch:      { mats: ["abs"], side: "front" },
-  czworoglowe: { mats: ["quads"], side: "front" },
-  dwuglowe:    { mats: ["hamstrings", "glutes"], side: "back" },
-  lydki:       { mats: ["calves"], side: "back" },
+const GROUP_SIDE = {
+  klatka: "front", barki: "front", biceps: "front", brzuch: "front", czworoglowe: "front",
+  plecy: "back", triceps: "back", dwuglowe: "back", lydki: "back",
 };
 
-// Shared singleton state (strictly 1 WebGL context for mobile browser stability)
-let sharedRenderer = null;
-let sharedEnvTex = null;
-let cachedGltf = null;
-let gltfPromise = null;
-let activeSession = null;
-let webglSupported = null;
-
-export function isWebGLAvailable() {
-  if (webglSupported !== null) return webglSupported;
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl");
-    webglSupported = !!gl;
-  } catch (e) {
-    webglSupported = false;
-  }
-  return webglSupported;
+const imgCache = new Map();
+function loadImg(src) {
+  if (imgCache.has(src)) return imgCache.get(src);
+  const p = new Promise((resolve, reject) => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => resolve(im);
+    im.onerror = () => { imgCache.delete(src); reject(new Error("load " + src)); };
+    im.src = src;
+  });
+  imgCache.set(src, p);
+  return p;
 }
 
-function getSharedRenderer() {
-  if (!sharedRenderer) {
-    sharedRenderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: false,
-      failIfMajorPerformanceCaveat: false,
-    });
-    sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    sharedRenderer.domElement.addEventListener("webglcontextlost", (ev) => {
-      ev.preventDefault();
-    }, false);
-    sharedRenderer.outputColorSpace = THREE.SRGBColorSpace;
-    sharedRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    sharedRenderer.toneMappingExposure = 1.08;
-
-    const pmrem = new THREE.PMREMGenerator(sharedRenderer);
-    sharedEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-  }
-  return sharedRenderer;
-}
+export function isWebGLAvailable() { return true; }
 
 export function preloadModel() {
-  if (cachedGltf) return Promise.resolve(cachedGltf);
-  if (gltfPromise) return gltfPromise;
-  gltfPromise = new Promise((resolve, reject) => {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath(DRACO_PATH);
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(draco);
-    loader.load(
-      GLB_URL,
-      (gltf) => {
-        cachedGltf = gltf;
-        resolve(gltf);
-      },
-      undefined,
-      (err) => {
-        gltfPromise = null;
-        reject(err);
-      }
-    );
-  });
-  return gltfPromise;
+  const jobs = [loadImg(BASE + "front.webp" + VER), loadImg(BASE + "back.webp" + VER)];
+  FRONT_GROUPS.forEach((g) => jobs.push(loadImg(BASE + "mask-front-" + g + ".webp" + VER)));
+  BACK_GROUPS.forEach((g) => jobs.push(loadImg(BASE + "mask-back-" + g + ".webp" + VER)));
+  return Promise.all(jobs);
 }
+
+
+// Maska ubrania (czarne szorty + buty): kolorowanie zmęczenia/mięśni tylko na skórze,
+// szorty i buty zostają w naturalnym kolorze. Liczona raz z pikseli zdjęcia modelu.
+const clothCache = new Map();
+function clothMask(img, side) {
+  if (clothCache.has(side)) return clothCache.get(side);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, w, h).data;
+  const raw = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let xx = 0; xx < w; xx++) {
+      const i = (y * w + xx) * 4;
+      if (d[i + 3] < 100) continue;
+      if (y >= 946) { raw[y * w + xx] = 1; continue; } // buty i skarpetki
+      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      if (y > 425 && y < 700 && xx > 74 && xx < 306 && lum < 72) raw[y * w + xx] = 1; // szorty
+    }
+  }
+  // domknięcie morfologiczne (wypełnia jaśniejsze przeszycia i fałdy tkaniny)
+  const morph = (src, rad, isMax) => {
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+      let v = isMax ? 0 : 1;
+      for (let k = -rad; k <= rad; k++) {
+        const q = xx + k; if (q < 0 || q >= w) continue;
+        const s = src[y * w + q];
+        v = isMax ? Math.max(v, s) : Math.min(v, s);
+      }
+      tmp[y * w + xx] = v;
+    }
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+      let v = isMax ? 0 : 1;
+      for (let k = -rad; k <= rad; k++) {
+        const q = y + k; if (q < 0 || q >= h) continue;
+        const s = tmp[q * w + xx];
+        v = isMax ? Math.max(v, s) : Math.min(v, s);
+      }
+      out[y * w + xx] = v;
+    }
+    return out;
+  };
+  let m = morph(raw, 3, true);
+  m = morph(m, 3, false);
+  // lekkie rozmycie krawędzi
+  const bl = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+    let s = 0, n = 0;
+    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      const q = y + j, p = xx + k;
+      if (q < 0 || q >= h || p < 0 || p >= w) continue;
+      s += m[q * w + p]; n++;
+    }
+    bl[y * w + xx] = s / n;
+  }
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  const ox = out.getContext("2d", { willReadFrequently: true });
+  const id = ox.createImageData(w, h);
+  for (let k = 0; k < w * h; k++) {
+    const y = Math.floor(k / w);
+    let v = bl[k];
+    if (y <= 420 || (y >= 740 && y < 946)) v = 0;
+    if (y >= 946) v = d[k * 4 + 3] >= 100 ? 1 : 0;
+    id.data[k * 4] = 255; id.data[k * 4 + 1] = 255; id.data[k * 4 + 2] = 255;
+    id.data[k * 4 + 3] = Math.round(Math.max(0, Math.min(1, v)) * 255);
+  }
+  ox.putImageData(id, 0, 0);
+  clothCache.set(side, out);
+  return out;
+}
+
+let activeSession = null;
 
 export function unmount3D() {
   if (!activeSession) return;
   const s = activeSession;
   activeSession = null;
-  if (s.rafId) cancelAnimationFrame(s.rafId);
-  if (s.ro) try { s.ro.disconnect(); } catch (e) {}
-  if (s.controls) try { s.controls.dispose(); } catch (e) {}
-  if (s.clonedMaterials) {
-    s.clonedMaterials.forEach((m) => { try { m.dispose(); } catch (e) {} });
-  }
-  if (s.canvas && s.canvas.parentNode) {
-    s.canvas.parentNode.removeChild(s.canvas);
-  }
+  try { s.destroy(); } catch (e) {}
 }
 
-function normalizeMorphWeights(morphState) {
-  const m = morphState || {};
+function hexToRgb(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// recovery: 90–100% gotowe = naturalny wygląd (bez nakładki), 50–89% pomarańcz, <50% czerwień
+function recoveryStyle(pct) {
+  if (pct >= 90) return null;
+  if (pct >= 50) return { color: "#FB923C", alpha: 0.58 };
+  return { color: "#EF4444", alpha: 0.66 };
+}
+
+function morphScaleX(morphs) {
+  const m = morphs || {};
   const som = m.somatotype || "mezomorfik";
-  const mus = m.muscles || {};
-  const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
-  return {
-    somatotype_ecto: som === "ektomorfik" ? 1 : 0,
-    somatotype_endo: som === "endomorfik" ? 1 : 0,
-    waist_fat: clamp(m.waistFat),
-    muscle_chest: clamp(mus.chest),
-    muscle_shoulders: clamp(mus.shoulders),
-    muscle_arms: clamp(mus.arms),
-    muscle_back: clamp(mus.back),
-    muscle_abs: clamp(mus.abs),
-    muscle_legs: clamp(mus.legs),
-  };
-}
-
-function applyMorphsToMeshes(morphMeshes, weights, lerpFactor = 1) {
-  let moving = false;
-  for (const mesh of morphMeshes) {
-    const dict = mesh.morphTargetDictionary;
-    const infl = mesh.morphTargetInfluences;
-    if (!dict || !infl) continue;
-    for (const [k, targetVal] of Object.entries(weights)) {
-      const idx = dict[k];
-      if (idx === undefined) continue;
-      if (lerpFactor >= 1) {
-        infl[idx] = targetVal;
-      } else {
-        const diff = targetVal - infl[idx];
-        if (Math.abs(diff) > 0.002) {
-          infl[idx] += diff * lerpFactor;
-          moving = true;
-        } else {
-          infl[idx] = targetVal;
-        }
-      }
-    }
-  }
-  return moving;
-}
-
-function colorForRecoveryPct(pct) {
-  // v18: rested muscles keep the natural écorché look (white tint = untouched fibers & tendons)
-  if (pct >= 90) return { color: 0xffffff, emissive: 0x000000, intensity: 0.0 };
-  if (pct >= 50) return { color: 0xf87171, emissive: 0x7f1d1d, intensity: 0.14 };
-  return { color: 0xdc2626, emissive: 0x991b1b, intensity: 0.40 };
-}
-
-function cloneSceneWithUniqueMaterials(srcScene) {
-  const root = srcScene.clone(true);
-  const matsByName = new Map();
-  const clonedMaterials = [];
-  const morphMeshes = [];
-
-  root.traverse((obj) => {
-    if (!obj.isMesh) return;
-    if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
-      morphMeshes.push(obj);
-    }
-    const cloneMat = (orig) => {
-      if (!orig) return orig;
-      const key = orig.name || orig.uuid;
-      if (matsByName.has(key)) return matsByName.get(key);
-      const c = orig.clone();
-      c.userData = {
-        origColor: c.color ? c.color.clone() : new THREE.Color(0xffffff),
-        origRoughness: c.roughness !== undefined ? c.roughness : 0.55,
-      };
-      matsByName.set(key, c);
-      clonedMaterials.push(c);
-      return c;
-    };
-    if (Array.isArray(obj.material)) {
-      obj.material = obj.material.map(cloneMat);
-    } else {
-      obj.material = cloneMat(obj.material);
-    }
-  });
-
-  return { root, matsByName, clonedMaterials, morphMeshes };
-}
-
-function styleMaterials(matsByName, opts) {
-  const mode = opts.mode || "avatar";
-  const isLight = document.documentElement.getAttribute("data-theme") === "jasny";
-
-  // Reset all muscle materials to base écorché look first
-  for (const [name, mat] of matsByName.entries()) {
-    if (!mat || !mat.color) continue;
-    if (name === "shorts") {
-      mat.color.setHex(isLight ? 0x263248 : 0x1e293b);
-      if (mat.emissive) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
-      continue;
-    }
-    if (!ALL_MUSCLE_MATS.has(name)) {
-      mat.color.copy(mat.userData.origColor || new THREE.Color(0xffffff));
-      if (mat.emissive) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
-      continue;
-    }
-    if (mode === "avatar") {
-      mat.color.setHex(0xffffff);
-      if (mat.emissive) { mat.emissive.setHex(0x2a0a0a); mat.emissiveIntensity = 0.06; }
-    } else if (mode === "exercise") {
-      // Muted anatomical slate so working red muscles pop while fibers/tendons stay crisp
-      mat.color.setHex(0x9ea5b1);
-      if (mat.emissive) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
-    } else if (mode === "recovery") {
-      mat.color.setHex(0xb8c0cc);
-      if (mat.emissive) { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
-    }
-  }
-
-  if (mode === "exercise") {
-    const primary = Array.isArray(opts.primary) ? opts.primary : [];
-    const secondary = Array.isArray(opts.secondary) ? opts.secondary : [];
-    const secMats = new Set();
-    const priMats = new Set();
-    secondary.forEach((k) => (MUSCLE_KEY_TO_MATS[k] || []).forEach((m) => secMats.add(m)));
-    primary.forEach((k) => (MUSCLE_KEY_TO_MATS[k] || []).forEach((m) => priMats.add(m)));
-
-    secMats.forEach((mName) => {
-      const mat = matsByName.get(mName);
-      if (!mat) return;
-      mat.color.setHex(0xf87171);
-      if (mat.emissive) { mat.emissive.setHex(0x991b1b); mat.emissiveIntensity = 0.24; }
-    });
-    priMats.forEach((mName) => {
-      const mat = matsByName.get(mName);
-      if (!mat) return;
-      mat.color.setHex(0xdc2626);
-      if (mat.emissive) { mat.emissive.setHex(0x991b1b); mat.emissiveIntensity = 0.44; }
-    });
-  } else if (mode === "recovery") {
-    const recMap = opts.recovery || {};
-    const selId = opts.selectedGroup || null;
-    for (const [gid, meta] of Object.entries(REC_GROUP_TO_MATS)) {
-      const info = recMap[gid];
-      const pct = info ? info.pct : 100;
-      const st = colorForRecoveryPct(pct);
-      const isSel = selId === gid;
-      meta.mats.forEach((mName) => {
-        const mat = matsByName.get(mName);
-        if (!mat) return;
-        mat.color.setHex(st.color);
-        if (mat.emissive) {
-          mat.emissive.setHex(st.emissive);
-          mat.emissiveIntensity = isSel ? st.intensity + 0.30 : st.intensity;
-        }
-      });
-    }
-  }
+  let sx = som === "ektomorfik" ? 0.93 : som === "endomorfik" ? 1.08 : 1;
+  return sx;
 }
 
 export async function mountAvatar3D(container, opts = {}) {
-  if (!container || !isWebGLAvailable()) return null;
+  if (!container) return null;
   unmount3D();
-
-  const mountToken = Symbol("mt3d");
+  const mountToken = Symbol("mtbody");
   container._mt3dToken = mountToken;
 
-  // Lightweight loading indicator
   let loaderEl = container.querySelector(".mt3d-loading");
   if (!loaderEl) {
     loaderEl = document.createElement("div");
     loaderEl.className = "mt3d-loading";
-    loaderEl.textContent = "Ładowanie modelu 3D…";
+    loaderEl.textContent = "Ładowanie modelu…";
     container.appendChild(loaderEl);
   }
 
-  let gltf;
+  let assets;
   try {
-    gltf = await preloadModel();
+    const all = await preloadModel();
+    assets = { front: all[0], back: all[1], masks: { front: {}, back: {} } };
+    FRONT_GROUPS.forEach((g, i) => { assets.masks.front[g] = all[2 + i]; });
+    BACK_GROUPS.forEach((g, i) => { assets.masks.back[g] = all[2 + FRONT_GROUPS.length + i]; });
   } catch (err) {
-    if (loaderEl) loaderEl.textContent = "Nie udało się załadować modelu 3D.";
-    console.error("[MT3D] load error:", err);
+    if (loaderEl) loaderEl.textContent = "Nie udało się załadować modelu.";
+    console.error("[MTBody] load error:", err);
     return null;
   }
-
-  // Bail if container was replaced or another mount started while loading
   if (container._mt3dToken !== mountToken || !container.isConnected) return null;
   if (loaderEl && loaderEl.parentNode) loaderEl.parentNode.removeChild(loaderEl);
 
-  const renderer = getSharedRenderer();
-  const canvas = renderer.domElement;
+  const canvas = document.createElement("canvas");
+  canvas.className = "mt-body-canvas";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
   canvas.style.display = "block";
-  canvas.style.touchAction = "none";
+  canvas.style.touchAction = "pan-y";
   container.appendChild(canvas);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-  const scene = new THREE.Scene();
-  if (sharedEnvTex) scene.environment = sharedEnvTex;
-
-  // Studio 3-point lighting tailored for écorché muscle fibers & tendons
-  const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.95);
-  scene.add(hemi);
-
-  const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
-  keyLight.position.set(2.2, 3.0, 2.8);
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.72);
-  fillLight.position.set(-2.5, 1.6, 2.0);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.DirectionalLight(0xffffff, 0.85);
-  rimLight.position.set(0.0, 2.4, -3.0);
-  scene.add(rimLight);
-
-  const { root, matsByName, clonedMaterials, morphMeshes } = cloneSceneWithUniqueMaterials(gltf.scene);
-  scene.add(root);
-
-  // Fix any off-origin eye nodes and frame strictly around the centered body mesh (0..1.80m)
-  root.traverse((obj) => {
-    if (obj.isMesh && obj.name && obj.name.toLowerCase().includes("eye") && Math.abs(obj.position.x) > 0.5) {
-      obj.position.x = obj.name.endsWith("L") ? 0.0297 : -0.0297;
+  const mode = opts.mode || "avatar";
+  let currentOpts = { ...opts };
+  let side = opts.initialSide || "front";
+  if (!opts.initialSide) {
+    if (mode === "exercise") {
+      const k = (opts.primary && opts.primary[0]) || "";
+      const g = KEY_TO_GROUP[k];
+      if (g && GROUP_SIDE[g] === "back") side = "back";
+    } else if (mode === "recovery" && opts.selectedGroup && GROUP_SIDE[opts.selectedGroup]) {
+      side = GROUP_SIDE[opts.selectedGroup];
     }
-  });
-  const target = new THREE.Vector3(0, 0.92, 0);
-  const defaultDist = 3.05;
+  }
+  let scaleX = morphScaleX(opts.morphs);
+  let view = null; // {dx, dy, dw, dh, W, H}
+  const tintCache = new Map();
 
-  const w = Math.max(120, container.clientWidth || 320);
-  const h = Math.max(160, container.clientHeight || 340);
-  const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 25);
-
-  // Determine ideal initial side (front vs back)
-  let initialSide = opts.initialSide || "front";
-  if (opts.mode === "exercise" && !opts.initialSide) {
-    const firstPri = (opts.primary && opts.primary[0]) || "";
-    if (BACK_MUSCLES.has(firstPri)) initialSide = "back";
-  } else if (opts.mode === "recovery" && opts.selectedGroup && REC_GROUP_TO_MATS[opts.selectedGroup]) {
-    initialSide = REC_GROUP_TO_MATS[opts.selectedGroup].side;
+  function tinted(maskImg, color) {
+    const key = maskImg.src + "|" + color;
+    if (tintCache.has(key)) return tintCache.get(key);
+    const c = document.createElement("canvas");
+    c.width = maskImg.naturalWidth; c.height = maskImg.naturalHeight;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(maskImg, 0, 0);
+    x.globalCompositeOperation = "source-in";
+    x.fillStyle = color;
+    x.fillRect(0, 0, c.width, c.height);
+    tintCache.set(key, c);
+    return c;
   }
 
-  const presetPos = (side) => {
-    if (side === "back") return new THREE.Vector3(0, target.y + 0.05, -defaultDist);
-    return new THREE.Vector3(0, target.y + 0.05, defaultDist);
-  };
+  // Zwraca listę {group, color, alpha, selected}
+  function overlays() {
+    const list = [];
+    const groups = side === "back" ? BACK_GROUPS : FRONT_GROUPS;
+    if (mode === "recovery") {
+      const rec = currentOpts.recovery || {};
+      groups.forEach((g) => {
+        const info = rec[g];
+        const pct = info && typeof info.pct === "number" ? info.pct : (typeof info === "number" ? info : 100);
+        const st = recoveryStyle(pct);
+        const sel = currentOpts.selectedGroup === g;
+        if (st) list.push({ group: g, color: st.color, alpha: sel ? Math.min(0.85, st.alpha + 0.14) : st.alpha, selected: sel });
+        else if (sel) list.push({ group: g, color: "#2DD4BF", alpha: 0.42, selected: true });
+      });
+    } else if (mode === "exercise") {
+      const pri = new Set((currentOpts.primary || []).map((k) => KEY_TO_GROUP[k]).filter(Boolean));
+      const sec = new Set((currentOpts.secondary || []).map((k) => KEY_TO_GROUP[k]).filter(Boolean));
+      groups.forEach((g) => {
+        if (pri.has(g)) list.push({ group: g, color: "#DC2626", alpha: 0.7 });
+        else if (sec.has(g)) list.push({ group: g, color: "#FB923C", alpha: 0.55 });
+      });
+    }
+    return list;
+  }
 
-  camera.position.copy(presetPos(initialSide));
-  camera.lookAt(target);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.copy(target);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.enablePan = false;
-  controls.minDistance = 1.35;
-  controls.maxDistance = 3.85;
-  controls.minPolarAngle = 0.35;
-  controls.maxPolarAngle = Math.PI - 0.35;
-  controls.update();
-
-  // Apply initial morphs immediately (frame 0) + style materials
-  let targetMorphs = normalizeMorphWeights(opts.morphs);
-  applyMorphsToMeshes(morphMeshes, targetMorphs, 1);
-  let currentOpts = { ...opts };
-  styleMaterials(matsByName, currentOpts);
-
-  let desiredCamPos = null;
-
-  function resize() {
+  function draw() {
     const cw = Math.max(120, container.clientWidth || 320);
     const ch = Math.max(160, container.clientHeight || 340);
-    camera.aspect = cw / ch;
-    camera.updateProjectionMatrix();
-    renderer.setSize(cw, ch, false);
-  }
-  resize();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    const img = assets[side];
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const pad = 10;
+    const fit = Math.min((cw - pad * 2) / (iw * Math.max(1, scaleX)), (ch - pad * 2) / ih);
+    const dh = ih * fit;
+    const dw = iw * fit * scaleX;
+    const dx = (cw - dw) / 2;
+    const dy = (ch - dh) / 2;
+    view = { dx, dy, dw, dh, iw, ih };
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, dx, dy, dw, dh);
 
+    const ov = overlays();
+    if (ov.length) {
+      // Kompozycja pikselowa: na skórze multiply (zachowuje definicję mięśni),
+      // na ciemnych szortach zwykłe mieszanie (multiply na czerni nic nie daje).
+      const W = canvas.width, H = canvas.height;
+      const base = ctx.getImageData(0, 0, W, H);
+      const bd = base.data;
+      const cc = document.createElement("canvas");
+      cc.width = W; cc.height = H;
+      const cx = cc.getContext("2d", { willReadFrequently: true });
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.drawImage(clothMask(assets[side], side), dx, dy, dw, dh);
+      const cd = cx.getImageData(0, 0, W, H).data;
+      ov.forEach((o) => {
+        const mask = assets.masks[side][o.group];
+        if (!mask) return;
+        const mc = document.createElement("canvas");
+        mc.width = W; mc.height = H;
+        const mx = mc.getContext("2d", { willReadFrequently: true });
+        mx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mx.drawImage(mask, dx, dy, dw, dh);
+        const md = mx.getImageData(0, 0, W, H).data;
+        const [cr, cg, cb] = hexToRgb(o.color);
+        for (let i = 0; i < bd.length; i += 4) {
+          const m = md[i + 3] / 255;
+          if (m < 0.01 || bd[i + 3] < 8) continue;
+          const r = bd[i], g = bd[i + 1], b = bd[i + 2];
+          const cloth = cd ? cd[i + 3] / 255 : 0;
+          if (cloth > 0.99) continue; // szorty/buty bez kolorowania
+          const a = o.alpha * m * (1 - cloth);
+          // multiply — zachowuje definicję mięśni
+          const mr = r * (cr / 255), mg = g * (cg / 255), mb = b * (cb / 255);
+          bd[i] = r * (1 - a) + mr * a;
+          bd[i + 1] = g * (1 - a) + mg * a;
+          bd[i + 2] = b * (1 - a) + mb * a;
+        }
+      });
+      ctx.putImageData(base, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ov.forEach((o) => {
+        if (!o.selected) return;
+        const mask = assets.masks[side][o.group];
+        if (mask) drawOutline(mask, dx, dy, dw, dh);
+      });
+    }
+  }
+
+  function skinOnlyMask(mask) {
+    // maska bez szortów i butów — obrys zaznaczenia tylko na widocznych mięśniach
+    const c = document.createElement("canvas");
+    c.width = mask.naturalWidth; c.height = mask.naturalHeight;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(mask, 0, 0);
+    x.globalCompositeOperation = "destination-out";
+    x.drawImage(clothMask(assets[side], side), 0, 0);
+    return c;
+  }
+
+  function drawOutline(maskIn, dx, dy, dw, dh) {
+    // Obrys liczony z pełnej maski partii, a dopiero potem wycinany z szortów i butów.
+    // Gdyby najpierw wyciąć ubranie, obrys biegłby wzdłuż krawędzi szortów.
+    const mask = maskIn;
+    const w = mask.naturalWidth || mask.width, h = mask.naturalHeight || mask.height;
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    const r = 3;
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      x.drawImage(mask, Math.cos(ang) * r, Math.sin(ang) * r);
+    }
+    x.globalCompositeOperation = "destination-out";
+    x.drawImage(mask, 0, 0);
+    x.globalCompositeOperation = "source-in";
+    const light = document.documentElement.getAttribute("data-theme") === "jasny";
+    x.fillStyle = light ? "#0F766E" : "#5EEAD4";
+    x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "destination-out";
+    const cloth = clothMask(assets[side], side);
+    // poszerzona maska ubrania: obrys nie może biec tuż przy krawędzi szortów ani butów
+    const grow = r + 4;
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      x.drawImage(cloth, Math.cos(ang) * grow, Math.sin(ang) * grow);
+    }
+    x.drawImage(cloth, 0, 0);
+    ctx.drawImage(c, dx, dy, dw, dh);
+  }
+
+  function resize() { draw(); }
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null;
   if (ro) ro.observe(container);
 
-  // Cancel smooth camera preset glide if user starts dragging
-  controls.addEventListener("start", () => { desiredCamPos = null; });
+  // Dotknięcie partii mięśniowej na Regeneracji (działa jak kliknięcie pozycji na liście)
+  let downPt = null;
+  function onDown(e) { downPt = { x: e.clientX, y: e.clientY }; }
+  function onUp(e) {
+    if (!downPt || mode !== "recovery") { downPt = null; return; }
+    const moved = Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y);
+    downPt = null;
+    if (moved > 10 || !view) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const ix = ((px - view.dx) / view.dw) * view.iw;
+    const iy = ((py - view.dy) / view.dh) * view.ih;
+    if (ix < 0 || iy < 0 || ix >= view.iw || iy >= view.ih) return;
+    const groups = side === "back" ? BACK_GROUPS : FRONT_GROUPS;
+    let best = null, bestA = 0.35;
+    groups.forEach((g) => {
+      const mask = assets.masks[side][g];
+      if (!mask) return;
+      const c = document.createElement("canvas");
+      c.width = 1; c.height = 1;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(mask, -Math.floor(ix), -Math.floor(iy));
+      const a = x.getImageData(0, 0, 1, 1).data[3] / 255;
+      if (a > bestA) { bestA = a; best = g; }
+    });
+    if (!best) return;
+    const listBtn = document.querySelector('[data-recg="' + best + '"]');
+    if (listBtn) listBtn.click();
+  }
+  if (mode === "recovery") {
+    canvas.style.cursor = "pointer";
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+  }
+
+  // Przesunięcie palcem w bok przełącza przód/tył
+  let swipe = null;
+  canvas.addEventListener("pointerdown", (e) => { swipe = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!swipe) return;
+    const ddx = e.clientX - swipe.x, ddy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(ddx) > 50 && Math.abs(ddx) > Math.abs(ddy) * 1.5) {
+      side = side === "front" ? "back" : "front";
+      draw();
+    }
+  });
 
   const session = {
-    rafId: 0,
-    ro,
-    controls,
-    clonedMaterials,
     canvas,
-    setPreset(side) {
-      const s = side === "back" ? "back" : "front";
-      desiredCamPos = presetPos(s);
-      controls.target.copy(target);
+    destroy() {
+      if (ro) try { ro.disconnect(); } catch (e) {}
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     },
-    setMorphs(morphState, instant = false) {
-      targetMorphs = normalizeMorphWeights(morphState);
-      if (instant) {
-        applyMorphsToMeshes(morphMeshes, targetMorphs, 1);
-        renderer.render(scene, camera);
-      }
+    setPreset(s) {
+      side = s === "back" ? "back" : "front";
+      draw();
+    },
+    setMorphs(morphState) {
+      scaleX = morphScaleX(morphState);
+      draw();
     },
     setRecovery(recMap, selectedGroup) {
       currentOpts.recovery = recMap;
       currentOpts.selectedGroup = selectedGroup || null;
-      styleMaterials(matsByName, currentOpts);
-      if (selectedGroup && REC_GROUP_TO_MATS[selectedGroup]) {
-        desiredCamPos = presetPos(REC_GROUP_TO_MATS[selectedGroup].side);
-      }
+      if (selectedGroup && GROUP_SIDE[selectedGroup]) side = GROUP_SIDE[selectedGroup];
+      draw();
     },
-    refreshTheme() {
-      styleMaterials(matsByName, currentOpts);
-    },
+    refreshTheme() { draw(); },
   };
   activeSession = session;
-
-  function tick() {
-    if (activeSession !== session) return;
-    applyMorphsToMeshes(morphMeshes, targetMorphs, 0.18);
-    if (desiredCamPos) {
-      camera.position.lerp(desiredCamPos, 0.14);
-      if (camera.position.distanceTo(desiredCamPos) < 0.015) {
-        camera.position.copy(desiredCamPos);
-        desiredCamPos = null;
-      }
-    }
-    controls.update();
-    renderer.render(scene, camera);
-    session.rafId = requestAnimationFrame(tick);
-  }
-
-  // Render frame 0 immediately so canvas is never blank
-  renderer.render(scene, camera);
-  session.rafId = requestAnimationFrame(tick);
+  draw();
   return session;
 }
 
-// Backwards-compatible aliases if anything checks old exports
 export { mountAvatar3D as mountRecovery3D };
