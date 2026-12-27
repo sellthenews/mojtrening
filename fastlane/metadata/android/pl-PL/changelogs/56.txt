@@ -1,0 +1,6 @@
+- Karta „Następny trening” w zakładce Trening: najbliższy plan, lista ćwiczeń z miniaturami 3D i partiami mięśni
+- Wizualne karty zestawów z dniami, przypomnieniem, partiami i miniaturami ćwiczeń
+- Prosty harmonogram: dni tygodnia, godzina i automatyczne przypomnienie
+- Lokalne przypomnienia w aplikacji Android (bez Firebase i bez trackerów)
+- Udostępnianie wyniku treningu jako grafika PNG
+- Dyskretny odnośnik „Postaw kawę” pod listą zestawów

@@ -1,0 +1,6 @@
+- “Next workout” card on the Training tab: nearest plan, exercise list with 3D thumbnails and muscle groups
+- Visual plan cards with days, reminder, muscle groups and exercise thumbnails
+- Simple schedule: weekdays, time and automatic reminder
+- Local reminders in the Android app (no Firebase, no trackers)
+- Share a workout result as a PNG image
+- Subtle “Buy me a coffee” link under the plan list

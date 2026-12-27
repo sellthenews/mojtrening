@@ -1065,6 +1065,100 @@ html[data-theme="jasny"] .rec-cta-btn{background:linear-gradient(135deg,#0F766E,
 .mt-dlg-msg{font-size:15px;line-height:1.45;color:var(--txt);white-space:pre-line;font-weight:600}
 .mt-dlg-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mt-dlg-actions .btn{min-height:44px;font-size:14px;padding:10px 14px;border-radius:var(--radius-md)}
+
+/* ===== v1.0.56: Następny trening, karty zestawów, harmonogram, udostępnianie wyniku ===== */
+.nx-card{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-xl);padding:var(--space-4);margin-bottom:var(--space-3);box-shadow:var(--elev-sm)}
+.nx-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-3)}
+.nx-eyebrow{font-size:var(--text-xs);font-weight:800;letter-spacing:.08em;color:var(--badge-txt);text-transform:uppercase}
+.nx-head-actions{display:flex;align-items:center;gap:var(--space-2);flex-shrink:0}
+.nx-plans{min-height:var(--touch);min-width:var(--touch);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--badge-bdr);background:var(--acc2);color:var(--badge-txt);font-weight:800;font-size:var(--text-sm);display:inline-flex;align-items:center;gap:var(--space-1)}
+.nx-bell{width:var(--touch);height:var(--touch);border-radius:var(--radius-md);border:1px solid var(--line2);background:var(--card2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.nx-bell svg,.nx-plans svg,.zs-sched svg,.zs-more svg{width:20px;height:20px;display:block}
+.nx-title{font-size:var(--text-xl);line-height:1.3;font-weight:800;margin:0;color:var(--txt);overflow-wrap:anywhere}
+.nx-sub{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 var(--space-3);color:var(--mut);font-size:var(--text-sm);font-weight:650}
+.nx-when{display:inline-flex;align-items:center;min-height:28px;padding:var(--space-1) var(--space-2);border-radius:var(--radius-full);border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-weight:800}
+.nx-when.today{background:var(--acc2);border-color:var(--badge-bdr);color:var(--badge-txt)}
+.nx-list{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4)}
+.nx-ex{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;gap:var(--space-3);align-items:center;padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card2)}
+.nx-thumb,.zs-thumb{width:64px;height:64px;border-radius:var(--radius-md);overflow:hidden;background:var(--studio);border:1px solid var(--line2);flex-shrink:0}
+.nx-thumb img,.zs-thumb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.nx-name{display:block;font-size:var(--text-md);line-height:1.35;font-weight:750;color:var(--txt);overflow-wrap:normal;word-break:normal;hyphens:manual}
+.nx-sets{display:block;margin-top:var(--space-1);font-size:var(--text-sm);line-height:1.35;color:var(--mut);font-weight:650}
+.nx-mus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);min-width:0;text-align:center}
+.nx-mus svg,.zs-mus svg{width:36px;height:48px;display:block}
+.nx-mus span,.zs-mus span{font-size:var(--text-xs);line-height:1.25;font-weight:750;color:var(--txt);overflow-wrap:normal;word-break:normal}
+.nx-start{width:100%;min-height:52px;font-size:var(--text-base)}
+.zs-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-3)}
+.zs-top h2{margin:0;font-size:var(--text-xl)}
+.zs-top-actions{display:flex;gap:var(--space-2);flex-shrink:0}
+.zs-new{min-height:var(--touch);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--badge-bdr);background:var(--acc2);color:var(--badge-txt);font-weight:800;font-size:var(--text-sm);display:inline-flex;align-items:center;gap:var(--space-1);white-space:nowrap}
+.zs-card{position:relative;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-xl);padding:var(--space-4);margin-bottom:var(--space-3);box-shadow:var(--elev-sm)}
+.zs-card.today{border-color:var(--badge-bdr)}
+.zs-head{display:flex;align-items:flex-start;gap:var(--space-2)}
+.zs-head h3{margin:0;flex:1;min-width:0;font-size:var(--text-lg);line-height:1.3;font-weight:800;color:var(--txt);overflow-wrap:anywhere;padding-top:var(--space-2)}
+.zs-start{min-height:var(--touch);min-width:84px;padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);border:0;background:linear-gradient(135deg,var(--acc-strong),var(--acc-strong-hover));color:#fff;font-weight:800;font-size:var(--text-md);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1);flex-shrink:0}
+.zs-more{width:var(--touch);height:var(--touch);border-radius:var(--radius-md);border:1px solid var(--line2);background:var(--card2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;font-weight:800;line-height:1}
+.zs-menu{position:absolute;right:var(--space-3);top:60px;z-index:6;min-width:220px;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-lg);box-shadow:var(--elev);padding:var(--space-1);display:flex;flex-direction:column}
+.zs-menu button{min-height:var(--touch);text-align:left;padding:var(--space-2) var(--space-3);border:0;background:transparent;color:var(--txt);font-weight:700;font-size:var(--text-md);border-radius:var(--radius-md)}
+.zs-menu button.danger{color:var(--red)}
+.zs-sched{width:100%;margin-top:var(--space-3);min-height:var(--touch);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-weight:750;font-size:var(--text-sm);text-align:left}
+.zs-sched.set{border-color:var(--badge-bdr);background:var(--acc2);color:var(--badge-txt)}
+.zs-sched .zs-sched-txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.zs-muscles{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.zs-mus{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-width:56px;padding:var(--space-1) var(--space-1) var(--space-2);border-radius:var(--radius-md);background:var(--card2);border:1px solid var(--line)}
+.zs-strip{display:flex;gap:var(--space-2);overflow-x:auto;margin-top:var(--space-3);padding-bottom:var(--space-1);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.zs-thumb{width:72px;height:72px;scroll-snap-align:start}
+.zs-empty{margin-bottom:var(--space-3)}
+.mt-coffee-quiet{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--touch);margin:var(--space-2) 0 var(--space-4);padding:var(--space-2) var(--space-3);border-radius:var(--radius-full);border:1px solid var(--line2);background:transparent;color:var(--mut);font-size:var(--text-sm);font-weight:650;text-decoration:none;text-align:center}
+.mt-coffee-quiet b{color:var(--txt);font-weight:750}
+.sch-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1);margin:var(--space-2) 0 var(--space-4)}
+.sch-days button{min-height:48px;min-width:0;border-radius:var(--radius-md);border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-weight:800;font-size:var(--text-sm);padding:var(--space-1)}
+.sch-days button.on{background:var(--acc-strong);border-color:var(--acc-strong);color:#fff}
+.sch-time-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.sch-time-row label{font-weight:750;font-size:var(--text-md);color:var(--txt)}
+.sch-time-row input{width:132px;min-height:48px;border-radius:var(--radius-md);border:1px solid var(--line2);background:var(--inp-bg);color:var(--txt);font-weight:750;font-size:var(--text-base);padding:var(--space-2) var(--space-3)}
+.sch-toggle{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--radius-lg);border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-weight:750;font-size:var(--text-md);text-align:left}
+.sch-switch{width:48px;height:28px;border-radius:var(--radius-full);background:var(--line2);position:relative;flex-shrink:0;transition:background .15s}
+.sch-switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sch-toggle[aria-pressed="true"] .sch-switch{background:var(--acc-strong)}
+.sch-toggle[aria-pressed="true"] .sch-switch::after{transform:translateX(20px)}
+.sch-summary{margin:var(--space-3) 0 var(--space-4);padding:var(--space-3);border-radius:var(--radius-md);background:var(--acc2);border:1px solid var(--badge-bdr);color:var(--txt);font-size:var(--text-sm);line-height:1.45;font-weight:700}
+.share-preview{display:block;width:100%;max-width:280px;margin:0 auto var(--space-3);border-radius:var(--radius-lg);border:1px solid var(--line2);background:var(--studio)}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.hist-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+html[data-theme="jasny"] .nx-ex,html[data-theme="jasny"] .zs-mus,html[data-theme="jasny"] .zs-sched:not(.set){background:#F8FAFC}
+html[data-theme="jasny"] .nx-thumb,html[data-theme="jasny"] .zs-thumb{background:#F1F5F9}
+
+
+.nx-mus img,.zs-mus img{width:40px;height:52px;object-fit:contain;display:block;border-radius:8px}
+.nx-ex{grid-template-columns:56px minmax(0,1fr) 68px;padding:6px 8px;gap:8px}
+.nx-thumb{width:56px;height:56px}
+.nx-list{gap:6px;margin-bottom:12px}
+.nx-card{padding:12px}
+.zs-card{padding:12px}
+.zs-thumb{width:60px;height:60px}
+.zs-mus{min-width:52px;padding:4px}
+.zs-mus img{width:34px;height:46px}
+.sch-time-picks{display:flex;align-items:center;gap:4px;font-weight:800}
+.sch-time-picks select{min-height:48px;min-width:68px;border-radius:12px;border:1px solid var(--line2);background:var(--inp-bg);color:var(--txt);font-weight:800;font-size:16px;padding:8px}
+
+
+.zs-muscles{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:2px}
+.zs-mus{flex:0 0 auto}
+.zs-thumb{width:56px;height:56px}
+.zs-card{padding:12px;margin-bottom:8px}
+.zs-strip{margin-top:8px}
+.zs-muscles{margin-top:8px}
+.mt-coffee-quiet{margin-top:8px;margin-bottom:12px}
+
+.zs-muscles{flex-wrap:wrap;overflow-x:visible}
+.zs-mus span{white-space:nowrap}
+
+
+.zs-mus{flex-direction:row;align-items:center;gap:4px;min-width:0;padding:4px 8px 4px 4px}
+.zs-mus img{width:28px;height:36px}
+.zs-thumb{width:52px;height:52px}
+
 </style>
 </head>
 <body>
@@ -5669,6 +5763,7 @@ function renderFinishOverlay() {
         '<div class="small" style="font-weight:700">MójTrening jest w 100% darmowy bez reklam</div>' +
         '<a class="coffee-link" href="' + COFFEE_URL + '" target="_blank" rel="noopener" style="margin-top:var(--space-2);justify-content:center">☕ Postaw kawę twórcy (BLIK / karta) →</a>' +
       '</div>' +
+      '<button class="btn" data-share-result="finish" style="width:100%;margin-bottom:var(--space-2)">Udostępnij wynik</button>' +
       '<button class="btn" data-share-app="1" style="width:100%;margin-bottom:var(--space-2)">📤 Udostępnij znajomemu</button>' +
       '<div class="row" style="gap:var(--space-2)">' +
         '<button class="btn pri" id="finishSeeRec">Zobacz regenerację</button>' +
@@ -6946,10 +7041,11 @@ function addExerciseToActive(name) {
   save(); closeModal(); render(); toast('Dodano: ' + name);
 }
 
-function startWorkoutFromNames(names) {
+function startWorkoutFromNames(names, planName) {
   withConfirmReplaceActive(() => {
     db.active = {
       id: uid(), startedAt: Date.now(),
+      planName: planName || '',
       exercises: (names || []).map(name => {
         const l = lastOf(name);
         const sets = l ? l.e.sets.map(s => ({ kg: s.kg, reps: s.reps, done: false })) : [{ kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }, { kg: '', reps: '', done: false }];
@@ -7111,6 +7207,50 @@ function render() {
 /* ===== Delegacja zdarzeń ===== */
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t && t.closest) {
+    const plansBtn = t.closest('[data-v56-plans]');
+    if (plansBtn) { tab = 'zestawy'; render(); return; }
+    const schedBtn = t.closest('[data-v56-sched]');
+    if (schedBtn) { v56MenuPlanId = null; openScheduleModal(schedBtn.dataset.v56Sched); return; }
+    const menuBtn = t.closest('[data-v56-menu]');
+    if (menuBtn) { v56MenuPlanId = v56MenuPlanId === menuBtn.dataset.v56Menu ? null : menuBtn.dataset.v56Menu; render(); return; }
+    const dupBtn = t.closest('[data-v56-dup]');
+    if (dupBtn) {
+      const src = plans().find(x => x.id === dupBtn.dataset.v56Dup);
+      if (src) {
+        const copy = JSON.parse(JSON.stringify(src));
+        copy.id = uid();
+        copy.name = (src.name || 'Plan') + ' (kopia)';
+        copy.createdAt = Date.now();
+        plans().unshift(copy);
+        v56MenuPlanId = null;
+        save(); render(); toast('Zduplikowano: ' + copy.name);
+      }
+      return;
+    }
+    const dayBtn = t.closest('[data-schday]');
+    if (dayBtn && schDraft) {
+      schDraft.time = v56ReadTimeInputs();
+      const d = +dayBtn.dataset.schday;
+      if (schDraft.days.includes(d)) schDraft.days = schDraft.days.filter(x => x !== d);
+      else schDraft.days.push(d);
+      schDraft.mode = 'days';
+      renderScheduleModal();
+      return;
+    }
+    if (t.closest('#schReminderToggle') && schDraft) {
+      schDraft.time = v56ReadTimeInputs();
+      schDraft.reminder = !schDraft.reminder;
+      renderScheduleModal();
+      return;
+    }
+    if (t.closest('#schSaveBtn')) { saveScheduleDraft(); return; }
+    const shareBtn = t.closest('[data-share-result]');
+    if (shareBtn) { openShareResult(shareBtn.dataset.shareResult); return; }
+    if (t.closest('#shareResultBtn')) { shareResultNow(); return; }
+    if (t.closest('#downloadResultBtn')) { downloadResultNow(); return; }
+    if (v56MenuPlanId && !t.closest('.zs-menu') && !t.closest('[data-v56-menu]')) { v56MenuPlanId = null; render(); return; }
+  }
   // Nawigacja dolna
   const nb = t.closest('nav button[data-tab]');
   if (nb) { navGoView(nb.dataset.tab, undefined, undefined, true); return; }
@@ -7372,7 +7512,7 @@ document.addEventListener('click', e => {
   const er = t.closest('[data-editroutine]');
   if (er) { openRoutineModal(er.dataset.editroutine); return; }
   const sp = t.closest('[data-startplan]');
-  if (sp) { const pl = plans().find(x => x.id === sp.dataset.startplan); if (pl) startWorkoutFromNames(pl.exercises); return; }
+  if (sp) { const pl = plans().find(x => x.id === sp.dataset.startplan); if (pl) startWorkoutFromNames(pl.exercises, pl.name); return; }
   const dp = t.closest('[data-delplan]');
   if (dp) {
     const id = dp.dataset.delplan;
@@ -8267,9 +8407,583 @@ document.addEventListener('change', e => {
   }
 });
 
+
+/* ===== v1.0.56: Następny trening, karty zestawów, harmonogram, udostępnianie wyniku ===== */
+const V56_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const V56_PILL = { 1: 'Pn', 2: 'Wt', 3: 'Śr', 4: 'Cz', 5: 'Pt', 6: 'Sb', 0: 'Nd' };
+const V56_FULL = { 0: 'Niedziela', 1: 'Poniedziałek', 2: 'Wtorek', 3: 'Środa', 4: 'Czwartek', 5: 'Piątek', 6: 'Sobota' };
+const V56_MUS_SHORT = { klatka: 'Klatka', plecy: 'Plecy', barki: 'Barki', biceps: 'Biceps', triceps: 'Triceps', brzuch: 'Brzuch', czworoglowe: 'Czworogłowe', dwuglowe: 'Dwugłowe', lydki: 'Łydki' };
+let v56MenuPlanId = null;
+let schDraft = null;
+let shareCardState = null;
+
+function v56PlanExercises(pl) {
+  return (pl && Array.isArray(pl.exercises) ? pl.exercises : []).map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean);
+}
+function v56Hm(time) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(time || ''));
+  if (!m) return '18:00';
+  return String(+m[1]).padStart(2, '0') + ':' + m[2];
+}
+function v56ScheduleDays(sch) {
+  if (!sch || sch.mode === 'interval') return [];
+  return Array.isArray(sch.days) ? sch.days.map(Number).filter(d => d >= 0 && d <= 6) : [];
+}
+function v56HasSchedule(pl) {
+  const sch = pl && pl.schedule;
+  if (!sch || typeof sch !== 'object') return false;
+  if (sch.mode === 'interval') return true;
+  return v56ScheduleDays(sch).length > 0;
+}
+function v56NextOccurrence(pl, now) {
+  if (!v56HasSchedule(pl)) return null;
+  const sch = pl.schedule;
+  now = now || new Date();
+  const [hh, mm] = v56Hm(sch.time).split(':').map(Number);
+  if (sch.mode === 'interval') {
+    const n = Math.max(1, Math.min(7, +sch.interval || 2));
+    const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (cand.getTime() < now.getTime()) cand.setDate(cand.getDate() + n);
+    return cand;
+  }
+  const days = v56ScheduleDays(sch);
+  for (let offset = 0; offset <= 7; offset++) {
+    const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
+    if (days.includes(cand.getDay())) return cand;
+  }
+  return null;
+}
+function v56NearestPlan(now) {
+  now = now || new Date();
+  const list = plans();
+  if (!list.length) return null;
+  const scored = [];
+  list.forEach((pl, idx) => {
+    const date = v56NextOccurrence(pl, now);
+    if (date) scored.push({ plan: pl, date, idx });
+  });
+  if (!scored.length) return { plan: list[0], date: null, today: false, fallback: true };
+  scored.sort((a, b) => a.date - b.date || a.idx - b.idx);
+  const best = scored[0];
+  return { plan: best.plan, date: best.date, today: best.date.toDateString() === now.toDateString(), fallback: false };
+}
+function v56WhenLabel(info, now) {
+  now = now || new Date();
+  if (!info || !info.date) return 'Bez ustalonego dnia';
+  const time = v56Hm(info.plan.schedule && info.plan.schedule.time);
+  if (info.date.toDateString() === now.toDateString()) return 'Dzisiaj · ' + time;
+  const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (info.date.toDateString() === tmr.toDateString()) return 'Jutro · ' + time;
+  return V56_FULL[info.date.getDay()] + ' · ' + time;
+}
+function v56ExCountLabel(n) {
+  const mod10 = n % 10, mod100 = n % 100;
+  const word = n === 1 ? 'ćwiczenie' : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'ćwiczenia' : 'ćwiczeń');
+  return n + ' ' + word;
+}
+function v56SetsReps(name) {
+  const goal = typeof getGoalObj === 'function' ? getGoalObj() : { sets: 3, repTxt: '8–12' };
+  const last = typeof lastOf === 'function' ? lastOf(name) : null;
+  const sets = last && last.e && last.e.sets && last.e.sets.length ? last.e.sets.length : (goal.sets || 3);
+  const serie = sets === 1 ? 'seria' : (sets >= 2 && sets <= 4 ? 'serie' : 'serii');
+  return sets + ' ' + serie + ' × ' + (goal.repTxt || '8–12') + ' powt.';
+}
+function v56ThumbSrc(name) {
+  const urls = typeof repdbUrls === 'function' ? repdbUrls(name) : null;
+  if (urls && urls.peak) return urls.peak;
+  return '';
+}
+function v56ThumbHtml(name, cls) {
+  const src = v56ThumbSrc(name);
+  if (!src) return '<span class="' + cls + '" aria-hidden="true"></span>';
+  return '<span class="' + cls + '"><img src="' + src + '" alt="" loading="lazy" decoding="async"></span>';
+}
+function v56PrimaryGroup(name) {
+  const ms = typeof musclesFor === 'function' ? (musclesFor(name) || []) : [];
+  for (const k of ms) {
+    const gid = groupIdFromMuscleKey(k);
+    if (gid) return gid;
+  }
+  return 'klatka';
+}
+function v56MuscleSvg(gid) {
+  const key = V56_MUS_SHORT[gid] ? gid : 'klatka';
+  return '<img src="./assets/muscle-badges/' + key + '.webp?v=56" alt="" width="40" height="52" loading="lazy" decoding="async">';
+}
+function v56MuscleSvgLegacy(gid) {
+  const hi = '#F97316';
+  const body = '#94A3B8';
+  const back = gid === 'plecy' || gid === 'triceps' || gid === 'dwuglowe';
+  let marks = '';
+  if (gid === 'klatka') marks = '<ellipse cx="26" cy="30" rx="6.2" ry="4.4" fill="' + hi + '"/><ellipse cx="38" cy="30" rx="6.2" ry="4.4" fill="' + hi + '"/>';
+  else if (gid === 'barki') marks = '<ellipse cx="18" cy="27" rx="4.2" ry="3.6" fill="' + hi + '"/><ellipse cx="46" cy="27" rx="4.2" ry="3.6" fill="' + hi + '"/>';
+  else if (gid === 'biceps') marks = '<ellipse cx="15.5" cy="36" rx="3.2" ry="6" fill="' + hi + '"/><ellipse cx="48.5" cy="36" rx="3.2" ry="6" fill="' + hi + '"/>';
+  else if (gid === 'brzuch') marks = '<rect x="26" y="36" width="12" height="14" rx="3" fill="' + hi + '"/>';
+  else if (gid === 'czworoglowe') marks = '<ellipse cx="26" cy="62" rx="4.2" ry="8" fill="' + hi + '"/><ellipse cx="38" cy="62" rx="4.2" ry="8" fill="' + hi + '"/>';
+  else if (gid === 'lydki') marks = '<ellipse cx="26" cy="78" rx="3.4" ry="6" fill="' + hi + '"/><ellipse cx="38" cy="78" rx="3.4" ry="6" fill="' + hi + '"/>';
+  else if (gid === 'plecy') marks = '<path d="M22 28c4 2 6 8 6 14 0-6 2-12 6-14 3 6 4 12 2 18h-16c-2-6-1-12 2-18z" fill="' + hi + '"/>';
+  else if (gid === 'triceps') marks = '<ellipse cx="15.5" cy="36" rx="3.2" ry="6" fill="' + hi + '"/><ellipse cx="48.5" cy="36" rx="3.2" ry="6" fill="' + hi + '"/>';
+  else if (gid === 'dwuglowe') marks = '<ellipse cx="26" cy="58" rx="5" ry="5" fill="' + hi + '"/><ellipse cx="38" cy="58" rx="5" ry="5" fill="' + hi + '"/>';
+  return '<svg viewBox="0 0 64 96" aria-hidden="true" focusable="false">' +
+    '<circle cx="32" cy="10" r="7" fill="' + body + '"/>' +
+    '<path d="M22 20c-6 1-10 6-11 14l-2 16c0 2 2 3 3 2l4-12 2 8v8c-2 8-3 18-2 28 0 3 3 4 5 2l4-18 3-10 3 10 4 18c2 2 5 1 5-2 1-10 0-20-2-28v-8l2-8 4 12c1 1 3 0 3-2l-2-16c-1-8-5-13-11-14z" fill="' + body + '"/>' +
+    (back ? '<path d="M32 20v28" stroke="#64748B" stroke-width="1.2" fill="none"/>' : '') +
+    marks +
+  '</svg>';
+}
+function v56MuscleBadge(gid) {
+  const label = V56_MUS_SHORT[gid] || gid;
+  return '<span class="nx-mus">' + v56MuscleSvg(gid) + '<span>' + esc(label) + '</span></span>';
+}
+function v56PlanMuscleIds(exNames) {
+  const set = planMuscleSet(exNames);
+  const order = ['klatka', 'plecy', 'barki', 'biceps', 'triceps', 'brzuch', 'czworoglowe', 'dwuglowe', 'lydki'];
+  return order.filter(id => set.has(id));
+}
+function v56BellSvg() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+}
+function v56PlansSvg() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12"/><path d="M4 7h.01M4 12h.01M4 17h.01"/></svg>';
+}
+function v56ScheduleBarText(pl) {
+  const sch = pl && pl.schedule;
+  if (!v56HasSchedule(pl)) return 'Ustaw dni i przypomnienie';
+  const time = v56Hm(sch.time);
+  if (sch.mode === 'interval') {
+    const n = Math.max(1, Math.min(7, +sch.interval || 2));
+    return (n === 1 ? 'Codziennie' : 'Co ' + n + ' dni') + ' · ' + time;
+  }
+  const days = V56_DAY_ORDER.filter(d => v56ScheduleDays(sch).includes(d)).map(d => V56_PILL[d]);
+  return days.join(' · ') + ' · ' + time;
+}
+function coffeeQuietHtml() {
+  return '<a class="mt-coffee-quiet" href="' + COFFEE_URL + '" target="_blank" rel="noopener">☕ <span>Podoba Ci się MójTrening? <b>Postaw kawę</b></span></a>';
+}
+function nextWorkoutCardHtml() {
+  const info = v56NearestPlan(new Date());
+  if (!info) return '';
+  const pl = info.plan;
+  const exs = v56PlanExercises(pl);
+  const when = v56WhenLabel(info);
+  const rows = exs.map(name => {
+    const gid = v56PrimaryGroup(name);
+    return '<div class="nx-ex">' +
+      v56ThumbHtml(name, 'nx-thumb') +
+      '<span><span class="nx-name">' + esc(name) + '</span><span class="nx-sets">' + esc(v56SetsReps(name)) + '</span></span>' +
+      v56MuscleBadge(gid) +
+    '</div>';
+  }).join('');
+  return '<section class="nx-card" aria-label="Następny trening">' +
+    '<div class="nx-head">' +
+      '<div class="nx-eyebrow">Następny trening</div>' +
+      '<div class="nx-head-actions">' +
+        '<button type="button" class="nx-plans" data-v56-plans="1" aria-label="Plany">' + v56PlansSvg() + ' Plany</button>' +
+        '<button type="button" class="nx-bell" data-v56-sched="' + esc(pl.id) + '" aria-label="Harmonogram i przypomnienie">' + v56BellSvg() + '</button>' +
+      '</div>' +
+    '</div>' +
+    '<h2 class="nx-title">' + esc(pl.name) + '</h2>' +
+    '<div class="nx-sub"><span class="nx-when' + (info.today ? ' today' : '') + '">' + esc(when) + '</span><span>' + esc(v56ExCountLabel(exs.length)) + '</span></div>' +
+    '<button type="button" class="btn pri nx-start" data-startplan="' + esc(pl.id) + '" style="margin-bottom:var(--space-3)">▶ Start</button>' +
+    '<div class="nx-list">' + (rows || '<div class="card empty">Ten plan nie ma jeszcze ćwiczeń.</div>') + '</div>' +
+  '</section>';
+}
+function v56PlanCardHtml(pl, nextId) {
+  const exs = v56PlanExercises(pl);
+  const muscles = v56PlanMuscleIds(exs);
+  const scheduled = v56HasSchedule(pl);
+  const menuOpen = v56MenuPlanId === pl.id;
+  return '<article class="zs-card' + (nextId === pl.id ? ' today' : '') + '" data-plan-card="' + esc(pl.id) + '">' +
+    '<div class="zs-head">' +
+      '<h3>' + esc(pl.name) + '</h3>' +
+      '<button type="button" class="zs-start" data-startplan="' + esc(pl.id) + '">▶ Start</button>' +
+      '<button type="button" class="zs-more" data-v56-menu="' + esc(pl.id) + '" aria-label="Menu planu" aria-expanded="' + (menuOpen ? 'true' : 'false') + '">⋮</button>' +
+    '</div>' +
+    (menuOpen ? '<div class="zs-menu" role="menu">' +
+      '<button type="button" role="menuitem" data-editroutine="' + esc(pl.id) + '">Edytuj ćwiczenia</button>' +
+      '<button type="button" role="menuitem" data-v56-sched="' + esc(pl.id) + '">Harmonogram i przypomnienie</button>' +
+      '<button type="button" role="menuitem" data-v56-dup="' + esc(pl.id) + '">Duplikuj</button>' +
+      '<button type="button" role="menuitem" class="danger" data-delplan="' + esc(pl.id) + '">Usuń</button>' +
+    '</div>' : '') +
+    '<button type="button" class="zs-sched' + (scheduled ? ' set' : '') + '" data-v56-sched="' + esc(pl.id) + '">' +
+      v56BellSvg() + '<span class="zs-sched-txt">' + esc(v56ScheduleBarText(pl)) + '</span><span aria-hidden="true">›</span>' +
+    '</button>' +
+    (muscles.length ? '<div class="zs-muscles">' + muscles.map(gid => '<span class="zs-mus">' + v56MuscleSvg(gid) + '<span>' + esc(V56_MUS_SHORT[gid] || gid) + '</span></span>').join('') + '</div>' : '') +
+    (exs.length ? '<div class="zs-strip" aria-label="Ćwiczenia planu">' + exs.map(name => v56ThumbHtml(name, 'zs-thumb')).join('') + '</div>' : '<div class="xs-txt mut" style="margin-top:var(--space-3)">Brak ćwiczeń w tym planie.</div>') +
+  '</article>';
+}
+function v56SetsTopHtml() {
+  const myPlans = plans();
+  const next = v56NearestPlan(new Date());
+  let h = '<div class="zs-top"><h2>Moje zestawy</h2><div class="zs-top-actions">' +
+    '<button type="button" class="zs-new" id="newPlanBtn">+ Nowy zestaw</button>' +
+  '</div></div>';
+  if (!myPlans.length) {
+    h += '<div class="card empty zs-empty">Nie masz jeszcze zapisanych zestawów.<br>Kliknij <b>+ Nowy zestaw</b>, wybierz ćwiczenia i ustaw dni.</div>';
+  } else {
+    myPlans.forEach(pl => { h += v56PlanCardHtml(pl, next && next.plan ? next.plan.id : null); });
+  }
+  h += coffeeQuietHtml();
+  return h;
+}
+function schSummaryText(d) {
+  if (!d) return '';
+  const time = v56Hm(d.time);
+  const days = V56_DAY_ORDER.filter(x => d.days.includes(x));
+  if (!days.length) return d.reminder ? 'Wybierz dni tygodnia, aby ustawić przypomnienie.' : 'Nie wybrano dni tygodnia.';
+  const names = days.map(x => V56_FULL[x]).join(', ');
+  if (!d.reminder) return 'Bez automatycznego przypomnienia · ' + names + ' o ' + time;
+  return 'Przypomnienie w każdy: ' + names + ' o ' + time;
+}
+function openScheduleModal(planId) {
+  const pl = plans().find(x => x.id === planId);
+  if (!pl) return;
+  const sch = pl.schedule || {};
+  schDraft = {
+    id: pl.id,
+    days: v56ScheduleDays(sch),
+    time: v56Hm(sch.time || '17:00'),
+    reminder: sch.reminder === true || (sch.reminder !== false && v56HasSchedule(pl)),
+    interval: Math.max(1, Math.min(7, +sch.interval || 2)),
+    mode: sch.mode === 'interval' ? 'interval' : 'days'
+  };
+  if (sch.mode !== 'interval' && !schDraft.days.length && sch.reminder !== false) schDraft.reminder = true;
+  navPushModal('schedule');
+  renderScheduleModal();
+}
+function renderScheduleModal() {
+  if (!schDraft) return;
+  const pl = plans().find(x => x.id === schDraft.id);
+  $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Harmonogram i przypomnienie">' +
+    '<div class="row between" style="margin-bottom:var(--space-3);gap:var(--space-2)"><h2 style="margin:0">Harmonogram i przypomnienie</h2><button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
+    (pl ? '<div class="mut small" style="margin-bottom:var(--space-3)">' + esc(pl.name) + '</div>' : '') +
+    '<div class="small" style="font-weight:750;margin-bottom:var(--space-1)">Dni tygodnia</div>' +
+    '<div class="sch-days" role="group" aria-label="Dni tygodnia">' + V56_DAY_ORDER.map(d => '<button type="button" data-schday="' + d + '" class="' + (schDraft.days.includes(d) ? 'on' : '') + '" aria-pressed="' + (schDraft.days.includes(d) ? 'true' : 'false') + '">' + V56_PILL[d] + '</button>').join('') + '</div>' +
+    '<div class="sch-time-row"><label for="schHour">Godzina przypomnienia</label><span class="sch-time-picks"><select id="schHour" aria-label="Godzina">' + Array.from({length:24}, (_,h) => { const v=String(h).padStart(2,'0'); return '<option value="' + v + '"' + (v===schDraft.time.slice(0,2)?' selected':'') + '>' + v + '</option>'; }).join('') + '</select><span aria-hidden="true">:</span><select id="schMin" aria-label="Minuty">' + ['00','05','10','15','20','25','30','35','40','45','50','55'].concat(schDraft.time.slice(3,5)).filter((v,i,a)=>a.indexOf(v)===i).sort().map(v => '<option value="' + v + '"' + (v===schDraft.time.slice(3,5)?' selected':'') + '>' + v + '</option>').join('') + '</select></span></div>' +
+    '<button type="button" class="sch-toggle" id="schReminderToggle" aria-pressed="' + (schDraft.reminder ? 'true' : 'false') + '"><span>Automatyczne przypomnienie</span><span class="sch-switch" aria-hidden="true"></span></button>' +
+    '<div class="sch-summary" id="schSummary">' + esc(schSummaryText(schDraft)) + '</div>' +
+    '<button type="button" class="btn pri" id="schSaveBtn" style="width:100%">Zapisz</button>' +
+  '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+  syncBodyScrollLock();
+}
+function androidReminderPayload() {
+  return JSON.stringify(plans().map(pl => {
+    const sch = pl.schedule || {};
+    return {
+      id: String(pl.id || ''),
+      name: String(pl.name || 'Trening'),
+      mode: sch.mode === 'interval' ? 'interval' : 'days',
+      days: v56ScheduleDays(sch),
+      time: v56Hm(sch.time || '18:00'),
+      reminder: sch.reminder === true,
+      interval: Math.max(1, Math.min(7, +sch.interval || 2))
+    };
+  }));
+}
+function syncAndroidReminders(askPermission) {
+  try {
+    if (window.AndroidReminders && typeof window.AndroidReminders.syncSchedules === 'function') {
+      window.AndroidReminders.syncSchedules(androidReminderPayload());
+      if (askPermission && typeof window.AndroidReminders.requestPermission === 'function') window.AndroidReminders.requestPermission();
+    }
+  } catch (e) {}
+}
+function v56ReadTimeInputs() {
+  const h = document.getElementById('schHour');
+  const m = document.getElementById('schMin');
+  if (h && m) return v56Hm(h.value + ':' + m.value);
+  const timeEl = document.getElementById('schTime');
+  if (timeEl && timeEl.value) return v56Hm(timeEl.value);
+  return schDraft ? v56Hm(schDraft.time) : '17:00';
+}
+function saveScheduleDraft() {
+  if (!schDraft) return;
+  schDraft.time = v56ReadTimeInputs();
+  if (!schDraft.days.length) { toast('Wybierz co najmniej jeden dzień.'); return; }
+  const idx = plans().findIndex(x => x.id === schDraft.id);
+  if (idx < 0) return;
+  const prev = plans()[idx].schedule || {};
+  plans()[idx].schedule = {
+    mode: 'days',
+    days: V56_DAY_ORDER.filter(d => schDraft.days.includes(d)),
+    time: v56Hm(schDraft.time),
+    reminder: !!schDraft.reminder,
+    interval: Math.max(1, Math.min(7, +prev.interval || schDraft.interval || 2))
+  };
+  const ask = !!schDraft.reminder;
+  schDraft = null;
+  save();
+  syncAndroidReminders(ask);
+  closeModal();
+  render();
+  toast('Zapisano harmonogram');
+}
+function workoutShareTitle(w) {
+  if (!w) return 'Trening';
+  if (w.planName) return w.planName;
+  if (w.starter && (w.starter.day || w.starter.title)) return w.starter.day || w.starter.title;
+  return 'Trening';
+}
+function bestSetText(ex) {
+  const sets = (ex.sets || []).filter(s => s && (s.kg !== '' || s.reps));
+  if (!sets.length) return '—';
+  let best = sets[0];
+  let bestScore = -1;
+  sets.forEach(s => {
+    const score = num(s.kg) * 1000 + num(s.reps);
+    if (score > bestScore) { bestScore = score; best = s; }
+  });
+  const kg = best.kg !== '' && best.kg != null ? fmtKg(num(best.kg)) + ' kg' : '—';
+  return kg + ' × ' + (best.reps || 0);
+}
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function drawShareCard(w) {
+  const light = isLightTheme();
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const bg = light ? '#F1F5F9' : '#0B0F17';
+  const card = light ? '#FFFFFF' : '#121826';
+  const txt = light ? '#0F172A' : '#F8FAFC';
+  const mut = light ? '#475569' : '#94A3B8';
+  const line = light ? '#E2E8F0' : '#1F2937';
+  const acc = '#0F766E';
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = card;
+  roundRect(ctx, 48, 48, W - 96, H - 96, 40);
+  ctx.fill();
+  ctx.fillStyle = acc;
+  roundRect(ctx, 48, 48, W - 96, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = '#14B8A6';
+  ctx.font = '800 42px system-ui, sans-serif';
+  ctx.fillText('MójTrening', 96, 150);
+  ctx.fillStyle = mut;
+  ctx.font = '650 28px system-ui, sans-serif';
+  ctx.fillText('Wynik treningu', 96, 196);
+  ctx.fillStyle = txt;
+  ctx.font = '800 56px system-ui, sans-serif';
+  const title = workoutShareTitle(w);
+  wrapCanvasText(ctx, title, 96, 280, W - 192, 64, 2);
+  const date = new Date(w.startedAt || Date.now());
+  ctx.fillStyle = mut;
+  ctx.font = '650 30px system-ui, sans-serif';
+  ctx.fillText(date.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 96, 390);
+  const stats = [
+    [dur(w.startedAt, w.endedAt || w.startedAt), 'Czas'],
+    [String(nsets(w)), 'Serie'],
+    [fmtKg(vol(w)) + ' kg', 'Objętość']
+  ];
+  stats.forEach((st, i) => {
+    const x = 96 + i * 300;
+    ctx.fillStyle = light ? '#F8FAFC' : '#1A2234';
+    roundRect(ctx, x, 430, 276, 150, 24);
+    ctx.fill();
+    ctx.fillStyle = txt;
+    ctx.font = '800 40px system-ui, sans-serif';
+    ctx.fillText(st[0], x + 24, 500);
+    ctx.fillStyle = mut;
+    ctx.font = '650 26px system-ui, sans-serif';
+    ctx.fillText(st[1], x + 24, 546);
+  });
+  let y = 640;
+  ctx.fillStyle = txt;
+  ctx.font = '800 32px system-ui, sans-serif';
+  ctx.fillText('Ćwiczenia', 96, y);
+  y += 28;
+  (w.exercises || []).slice(0, 7).forEach(ex => {
+    y += 64;
+    ctx.fillStyle = txt;
+    ctx.font = '700 30px system-ui, sans-serif';
+    const name = ex.name || '';
+    ctx.fillText(name.length > 42 ? name.slice(0, 40) + '…' : name, 96, y);
+    ctx.fillStyle = mut;
+    ctx.font = '650 28px system-ui, sans-serif';
+    const best = bestSetText(ex);
+    const bw = ctx.measureText(best).width;
+    ctx.fillText(best, W - 96 - bw, y);
+    ctx.strokeStyle = line;
+    ctx.beginPath();
+    ctx.moveTo(96, y + 18);
+    ctx.lineTo(W - 96, y + 18);
+    ctx.stroke();
+  });
+  const muscles = v56PlanMuscleIds((w.exercises || []).map(e => e.name));
+  y += 70;
+  ctx.fillStyle = txt;
+  ctx.font = '800 32px system-ui, sans-serif';
+  ctx.fillText('Partie', 96, y);
+  y += 28;
+  let mx = 96;
+  muscles.forEach(gid => {
+    const label = V56_MUS_SHORT[gid] || gid;
+    ctx.font = '750 26px system-ui, sans-serif';
+    const tw = ctx.measureText(label).width + 36;
+    if (mx + tw > W - 96) { mx = 96; y += 64; }
+    ctx.fillStyle = light ? 'rgba(13,148,136,0.12)' : 'rgba(20,184,166,0.16)';
+    roundRect(ctx, mx, y, tw, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = light ? '#0F766E' : '#5EEAD4';
+    ctx.fillText(label, mx + 18, y + 32);
+    mx += tw + 12;
+  });
+  ctx.fillStyle = mut;
+  ctx.font = '650 26px system-ui, sans-serif';
+  ctx.fillText('sellthenews.github.io/mojtrening', 96, H - 96);
+  return c;
+}
+function wrapCanvasText(ctx, text, x, y, maxW, lh, maxLines) {
+  const words = String(text || '').split(/\s+/);
+  let line = '';
+  let lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, x, y);
+      lines++;
+      y += lh;
+      line = words[i];
+      if (lines >= maxLines - 1) {
+        const rest = [line].concat(words.slice(i + 1)).join(' ');
+        ctx.fillText(rest, x, y);
+        return;
+      }
+    } else line = test;
+  }
+  if (line) ctx.fillText(line, x, y);
+}
+function openShareResult(workoutId) {
+  let w = null;
+  if (workoutId === 'finish' && typeof finishWorkoutId !== 'undefined') w = (db.workouts || []).find(x => x.id === finishWorkoutId);
+  if (!w) w = (db.workouts || []).find(x => x.id === workoutId);
+  if (!w && workoutId === 'finish') w = [...(db.workouts || [])].sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0))[0];
+  if (!w) { toast('Nie znaleziono treningu.'); return; }
+  const canvas = drawShareCard(w);
+  const dataUrl = canvas.toDataURL('image/png');
+  shareCardState = { id: w.id, dataUrl, title: workoutShareTitle(w), text: 'MójTrening · ' + workoutShareTitle(w) + ' · ' + fmtKg(vol(w)) + ' kg' };
+  navPushModal('share-result');
+  $('#modal').innerHTML = '<div class="overlay center" id="mbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Udostępnij wynik">' +
+    '<div class="row between" style="margin-bottom:var(--space-3)"><h2 style="margin:0">Udostępnij wynik</h2><button class="x" id="mclose" aria-label="Zamknij">✕</button></div>' +
+    '<img class="share-preview" id="sharePreviewImg" alt="Karta wyniku treningu" src="' + dataUrl + '">' +
+    '<div class="share-actions">' +
+      '<button type="button" class="btn pri" id="shareResultBtn">Udostępnij</button>' +
+      '<button type="button" class="btn" id="downloadResultBtn">Pobierz grafikę</button>' +
+    '</div>' +
+  '</div></div>';
+  if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
+  syncBodyScrollLock();
+}
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: 'image/png' });
+}
+async function shareResultNow() {
+  if (!shareCardState) return;
+  const base64 = shareCardState.dataUrl.split(',')[1] || '';
+  try {
+    if (window.AndroidShare && typeof window.AndroidShare.shareImage === 'function') {
+      window.AndroidShare.shareImage(base64, shareCardState.text);
+      return;
+    }
+  } catch (e) {}
+  const blob = dataUrlToBlob(shareCardState.dataUrl);
+  const file = new File([blob], 'mojtrening-wynik.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      await navigator.share({ files: [file], title: shareCardState.title, text: shareCardState.text });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: shareCardState.title, text: shareCardState.text + '\nhttps://sellthenews.github.io/mojtrening/' });
+      return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  downloadResultNow();
+}
+function downloadResultNow() {
+  if (!shareCardState) return;
+  const a = document.createElement('a');
+  a.href = shareCardState.dataUrl;
+  a.download = 'mojtrening-wynik.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function v56DecorateWorkoutCards() {
+  // Buttons are injected in cardWorkout and finish overlay.
+}
+const _cardWorkoutV56 = cardWorkout;
+cardWorkout = function(w, allowDel) {
+  const html = _cardWorkoutV56(w, allowDel);
+  const btn = '<div class="hist-actions"><button type="button" class="btn xs" data-share-result="' + esc(w.id) + '">Udostępnij wynik</button></div>';
+  const repeat = '<button class="btn xs" style="margin-top:var(--space-2)" data-repeat=';
+  if (html.includes(repeat)) return html.replace(repeat, btn + '<button class="btn xs" data-repeat=');
+  return html.replace(/<\/div>\s*$/, btn + '</div>');
+};
+const _viewTreningStartV56 = viewTreningStart;
+viewTreningStart = function() {
+  const html = _viewTreningStartV56();
+  const card = nextWorkoutCardHtml();
+  if (!card) return html;
+  // Drop the older starter "Następny trening" hero so the scheduled plan is the one prominent card.
+  const stripped = html.replace(/<div class="card hero">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/, '');
+  const withoutUpcoming = stripped.replace(/<div class="card rt-upcoming"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/, '');
+  return card + withoutUpcoming;
+};
+const _viewZestawyV56 = viewZestawy;
+viewZestawy = function() {
+  let html = _viewZestawyV56();
+  html = html.replace(/<div class="row between" style="margin:var\(--space-5\) 0 var\(--space-3\);gap:var\(--space-2\)"><h2 style="margin:0">⭐ Moje rutyny \([\s\S]*?<\/div>\s*';/, '');
+  // Remove old "Moje rutyny" block by cutting from its heading to the end, then append templates label.
+  const marker = '⭐ Moje rutyny';
+  const at = html.indexOf(marker);
+  if (at >= 0) {
+    const h2 = html.lastIndexOf('<div class="row between"', at);
+    html = html.slice(0, h2 >= 0 ? h2 : at);
+  }
+  return v56SetsTopHtml() + '<div id="zsTemplates"><h2 style="margin-top:var(--space-2)">Gotowe szablony</h2></div>' + html;
+};
+const _startWorkoutFromNamesV56 = startWorkoutFromNames;
+startWorkoutFromNames = function(names, planName) {
+  const before = db.active;
+  _startWorkoutFromNamesV56(names);
+  if (planName && db.active && db.active !== before) db.active.planName = planName;
+  else if (planName && db.active && !before) db.active.planName = planName;
+};
+const _saveV56 = save;
+save = function() {
+  _saveV56();
+  syncAndroidReminders(false);
+};
+
 render();
 renderRestHost();
 checkRemindersOnOpen();
+syncAndroidReminders(false);
+document.addEventListener('change', e => {
+  if (e.target && (e.target.id === 'schHour' || e.target.id === 'schMin' || e.target.id === 'schTime') && schDraft) {
+    schDraft.time = v56ReadTimeInputs();
+    const sum = document.getElementById('schSummary');
+    if (sum) sum.textContent = schSummaryText(schDraft);
+  }
+});
 cloudInit();
 (function unlockOnFirstGesture() {
   const once = function () {

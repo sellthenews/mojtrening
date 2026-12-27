@@ -28,6 +28,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -40,6 +41,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -118,6 +121,9 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         webView.setWebViewClient(new LocalAssetWebViewClient());
+        webView.addJavascriptInterface(new ReminderBridge(), "AndroidReminders");
+        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
+        ReminderScheduler.ensureChannel(this);
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(
@@ -153,6 +159,71 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(START_URL);
+        }
+    }
+
+    private static final int NOTIF_PERMISSION_REQUEST = 5601;
+
+    private final class ReminderBridge {
+        @JavascriptInterface
+        public void syncSchedules(String json) {
+            try {
+                ReminderScheduler.saveAndSchedule(getApplicationContext(), json);
+            } catch (Throwable t) {
+                Log.w(TAG, "Reminder sync failed", t);
+            }
+        }
+
+        @JavascriptInterface
+        public void requestPermission() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIF_PERMISSION_REQUEST);
+                        }
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "Notification permission request failed", t);
+                }
+            });
+        }
+    }
+
+    private final class ShareBridge {
+        @JavascriptInterface
+        public void shareImage(String base64Png, String text) {
+            try {
+                if (base64Png == null || base64Png.isEmpty()) return;
+                String payload = base64Png;
+                int comma = payload.indexOf(',');
+                if (payload.startsWith("data:") && comma > 0) payload = payload.substring(comma + 1);
+                byte[] bytes = android.util.Base64.decode(payload, android.util.Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "share");
+                if (!dir.exists() && !dir.mkdirs()) return;
+                File out = new File(dir, "mojtrening-wynik.png");
+                try (FileOutputStream fos = new FileOutputStream(out)) {
+                    fos.write(bytes);
+                }
+                Uri uri = Uri.parse("content://" + ShareImageProvider.AUTHORITY + "/mojtrening-wynik.png");
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("image/png");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(send, "Udostępnij wynik");
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(chooser);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Share failed", t);
+                    }
+                });
+            } catch (Throwable t) {
+                Log.w(TAG, "Share image failed", t);
+            }
         }
     }
 
