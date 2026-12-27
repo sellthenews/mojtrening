@@ -1,0 +1,4 @@
+- Naprawiono przycisk „Włącz powiadomienia” w aplikacji Android: nie pokazuje już komunikatu o przeglądarce
+- Po zgodzie Androida aplikacja potwierdza włączenie powiadomień i zapisuje harmonogramy
+- Dodano przycisk testowego powiadomienia w Koncie
+- Przełącznik przypomnień w Koncie ma teraz wygląd przełącznika SW

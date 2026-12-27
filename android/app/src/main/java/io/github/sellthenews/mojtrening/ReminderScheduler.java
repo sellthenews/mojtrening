@@ -20,7 +20,7 @@ import java.util.Calendar;
 final class ReminderScheduler {
     static final String PREFS = "mojtrening_reminders";
     static final String KEY = "schedules";
-    static final String CHANNEL_ID = "mojtrening_workout_reminders";
+    static final String CHANNEL_ID = "workout_reminders";
     static final String ACTION_FIRE = "io.github.sellthenews.mojtrening.REMINDER_FIRE";
     static final String EXTRA_PLAN_ID = "planId";
     static final String EXTRA_PLAN_NAME = "planName";
@@ -54,7 +54,7 @@ final class ReminderScheduler {
             String name = plan.optString("name", "Trening");
             String mode = plan.optString("mode", "days");
             String time = plan.optString("time", "18:00");
-            int interval = Math.max(1, Math.min(7, plan.optInt("interval", 2)));
+            int interval = Math.max(1, Math.min(14, plan.optInt("interval", 2)));
             if ("interval".equals(mode)) {
                 scheduleOne(context, id, name, -1, "interval", interval, time, nextInterval(time, interval, false));
             } else {
@@ -206,8 +206,10 @@ final class ReminderScheduler {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Przypomnienia o treningu", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Przypomnienia o treningu", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("Lokalne przypomnienia o zaplanowanym treningu");
+        ch.enableVibration(true);
+        ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
     }
 }

@@ -10,6 +10,7 @@ package io.github.sellthenews.mojtrening;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -163,6 +164,48 @@ public class MainActivity extends Activity {
     }
 
     private static final int NOTIF_PERMISSION_REQUEST = 5601;
+    private boolean awaitingNotificationSettings = false;
+
+    private boolean notificationsAllowed() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null && !nm.areNotificationsEnabled()) return false;
+            if (Build.VERSION.SDK_INT >= 33) {
+                return checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void notifyJsPermission(boolean granted) {
+        if (webView == null) return;
+        final String js = "window.__onAndroidNotificationPermission && window.__onAndroidNotificationPermission(" + (granted ? "true" : "false") + ")";
+        webView.post(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    private void openNotificationSettings() {
+        try {
+            Intent intent = new Intent();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                intent.setAction(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            } else {
+                intent.setAction(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+            }
+            startActivity(intent);
+        } catch (Throwable t) {
+            Log.w(TAG, "Cannot open notification settings", t);
+        }
+    }
 
     private final class ReminderBridge {
         @JavascriptInterface
@@ -175,20 +218,84 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean hasPermission() {
+            return notificationsAllowed();
+        }
+
+        @JavascriptInterface
+        public boolean sendTestNotification() {
+            try {
+                if (!notificationsAllowed()) return false;
+                ReminderScheduler.ensureChannel(MainActivity.this);
+                Intent open = new Intent(MainActivity.this, MainActivity.class);
+                open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                android.app.PendingIntent content = android.app.PendingIntent.getActivity(
+                        MainActivity.this, 57, open,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+                android.app.Notification.Builder builder;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    builder = new android.app.Notification.Builder(MainActivity.this, ReminderScheduler.CHANNEL_ID);
+                } else {
+                    builder = new android.app.Notification.Builder(MainActivity.this);
+                }
+                builder.setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle("MójTrening")
+                        .setContentText("Powiadomienia działają")
+                        .setAutoCancel(true)
+                        .setContentIntent(content)
+                        .setDefaults(android.app.Notification.DEFAULT_ALL)
+                        .setPriority(android.app.Notification.PRIORITY_HIGH);
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm == null) return false;
+                nm.notify(5701, builder.build());
+                return true;
+            } catch (Throwable t) {
+                Log.w(TAG, "Test notification failed", t);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public void requestPermission() {
             runOnUiThread(() -> {
                 try {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIF_PERMISSION_REQUEST);
-                        }
+                    if (notificationsAllowed()) {
+                        notifyJsPermission(true);
+                        return;
                     }
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        android.content.SharedPreferences prefs = getSharedPreferences("mojtrening_reminders", MODE_PRIVATE);
+                        boolean asked = prefs.getBoolean("notif_asked", false);
+                        boolean rationale = shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS);
+                        if (asked && !rationale) {
+                            awaitingNotificationSettings = true;
+                            openNotificationSettings();
+                            return;
+                        }
+                        prefs.edit().putBoolean("notif_asked", true).apply();
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIF_PERMISSION_REQUEST);
+                        return;
+                    }
+                    // Permission granted at runtime, but notifications are disabled in system settings.
+                    awaitingNotificationSettings = true;
+                    openNotificationSettings();
                 } catch (Throwable t) {
                     Log.w(TAG, "Notification permission request failed", t);
                 }
             });
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != NOTIF_PERMISSION_REQUEST) return;
+        boolean granted = grantResults != null && grantResults.length > 0
+                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+                && notificationsAllowed();
+        notifyJsPermission(granted);
     }
 
     private final class ShareBridge {
@@ -316,6 +423,10 @@ public class MainActivity extends Activity {
         super.onResume();
         if (webView != null) {
             webView.onResume();
+            if (awaitingNotificationSettings) {
+                awaitingNotificationSettings = false;
+                notifyJsPermission(notificationsAllowed());
+            }
         }
     }
 

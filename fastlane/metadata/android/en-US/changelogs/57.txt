@@ -1,0 +1,4 @@
+- Fixed “Enable notifications” in the Android app so it no longer shows the browser warning
+- After Android permission is granted, the app confirms notifications and saves schedules
+- Added a test notification button in Account
+- The reminder switch in Account now uses the SW toggle style

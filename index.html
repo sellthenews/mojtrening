@@ -1159,6 +1159,12 @@ html[data-theme="jasny"] .nx-thumb,html[data-theme="jasny"] .zs-thumb{background
 .zs-mus img{width:28px;height:36px}
 .zs-thumb{width:52px;height:52px}
 
+
+.rem-pill{width:56px;height:44px;min-width:56px;min-height:44px;border:0;background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.rem-pill .sch-switch{pointer-events:none}
+.rem-pill[aria-pressed="true"] .sch-switch{background:var(--acc-strong)}
+.rem-pill[aria-pressed="true"] .sch-switch::after{transform:translateX(20px)}
+
 </style>
 </head>
 <body>
@@ -3306,6 +3312,7 @@ function renderSetupModal(isEdit) {
   '</div></div>';
   if (window.MT_I18N) window.MT_I18N.translateTree($('#modal'));
   syncBodyScrollLock();
+  if (typeof refreshAndroidReminderControls === "function") refreshAndroidReminderControls();
 }
 
 
@@ -5510,7 +5517,7 @@ function downloadText(filename, text, mime) {
 function checkRemindersOnOpen() {
   const r = rem(); if (!r.on) return;
   const st = scheduleStatus();
-  if (st.state === 'due' && 'Notification' in window && Notification.permission === 'granted') {
+  if (st.state === 'due' && !(window.AndroidReminders) && 'Notification' in window && Notification.permission === 'granted') {
     const today = todayIso();
     if (r.lastNotified !== today) {
       r.lastNotified = today; save();
@@ -6624,7 +6631,7 @@ function viewKontoUstawienia() {
       '<label class="row between small" style="cursor:pointer;padding-top:var(--space-1)"><span>Automatycznie włączaj po odhaczeniu serii</span><input type="checkbox" id="autoRestChk" ' + (s.autoRest ? 'checked' : '') + ' style="width:20px;height:20px"></label>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="row between"><b>🔔 Przypomnienia o treningu</b><input type="checkbox" id="remOnChk" ' + (r.on ? 'checked' : '') + ' style="width:20px;height:20px"></div>' +
+      '<div class="row between"><b>🔔 Przypomnienia o treningu</b><button type="button" class="rem-pill" id="remOnChk" aria-pressed="' + (r.on ? 'true' : 'false') + '" aria-label="Przypomnienia o treningu"><span class="sch-switch" aria-hidden="true"></span></button></div>' +
       '<div class="chips" style="margin-top:var(--space-3)">' +
         '<button data-remmode="interval" class="' + (r.mode === 'interval' ? 'on' : '') + '">Co N dni</button>' +
         '<button data-remmode="weekdays" class="' + (r.mode === 'weekdays' ? 'on' : '') + '">Dni tygodnia</button>' +
@@ -6636,6 +6643,9 @@ function viewKontoUstawienia() {
       '<div class="row" style="gap:var(--space-2);margin-top:var(--space-3)">' +
         '<button class="btn xs pri" id="remNotifBtn" style="flex:1">Włącz powiadomienia</button>' +
         '<button class="btn xs" id="remIcsBtn" style="flex:1">📅 Eksport .ics</button>' +
+      '</div>' +
+      '<div class="row" id="remTestRow" style="gap:var(--space-2);margin-top:var(--space-2)" hidden>' +
+        '<button type="button" class="btn xs" id="remTestBtn" style="flex:1">Wyślij test</button>' +
       '</div>' +
     '</div>' +
     '<div class="card">' +
@@ -7202,6 +7212,7 @@ function render() {
   if (tab === 'konto' && kontoSub === 'profil' && kontoProfTab === 'avatar') { mountAvatar3DIfReady(); }
   bindAnimPlayers(m);
   syncBodyScrollLock();
+  if (typeof refreshAndroidReminderControls === 'function') refreshAndroidReminderControls();
 }
 
 /* ===== Delegacja zdarzeń ===== */
@@ -7943,8 +7954,18 @@ document.addEventListener('click', e => {
     save(); render(); return;
   }
   if (t.id === 'remNotifBtn') {
-    if (!('Notification' in window)) { toast('Twoja przeglądarka nie obsługuje powiadomień. Użyj eksportu .ics do kalendarza.'); return; }
-    Notification.requestPermission().then(p => toast(p === 'granted' ? 'Powiadomienia włączone ✓' : 'Brak zgody na powiadomienia'));
+    enableWorkoutNotifications();
+    return;
+  }
+  if (t.id === 'remTestBtn') {
+    sendWorkoutTestNotification();
+    return;
+  }
+  if (t.id === 'remOnChk') {
+    rem().on = !rem().on;
+    save();
+    syncAndroidReminders(!!rem().on);
+    render();
     return;
   }
   if (t.id === 'remIcsBtn') { downloadText('mojtrening-harmonogram.ics', buildIcs(), 'text/calendar;charset=utf-8'); toast('Pobrano plik kalendarza .ics'); return; }
@@ -7969,7 +7990,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'autoRestChk') { settings().autoRest = t.checked; save(); return; }
-  if (t.id === 'remOnChk') { rem().on = t.checked; save(); render(); return; }
+  if (t.id === 'remOnChk' && t.type === 'checkbox') { rem().on = t.checked; save(); syncAndroidReminders(!!rem().on); render(); return; }
   if (t.id === 'remInterval') { rem().interval = Math.max(1, Math.min(14, +t.value || 2)); save(); return; }
   if (t.id === 'remTime') { rem().time = t.value || '18:00'; save(); return; }
   if (t.id === 'backupFileInp') {
@@ -8668,7 +8689,7 @@ function renderScheduleModal() {
   syncBodyScrollLock();
 }
 function androidReminderPayload() {
-  return JSON.stringify(plans().map(pl => {
+  const list = plans().map(pl => {
     const sch = pl.schedule || {};
     return {
       id: String(pl.id || ''),
@@ -8677,10 +8698,92 @@ function androidReminderPayload() {
       days: v56ScheduleDays(sch),
       time: v56Hm(sch.time || '18:00'),
       reminder: sch.reminder === true,
-      interval: Math.max(1, Math.min(7, +sch.interval || 2))
+      interval: Math.max(1, Math.min(14, +sch.interval || 2))
     };
-  }));
+  });
+  const g = rem();
+  list.push({
+    id: '__global__',
+    name: 'Trening',
+    mode: g.mode === 'weekdays' ? 'days' : 'interval',
+    days: Array.isArray(g.days) ? g.days.map(Number) : [],
+    time: v56Hm(g.time || '18:00'),
+    reminder: !!g.on,
+    interval: Math.max(1, Math.min(14, +g.interval || 2))
+  });
+  return JSON.stringify(list);
 }
+
+function androidRemindersAvailable() {
+  return !!(window.AndroidReminders && typeof window.AndroidReminders.requestPermission === 'function');
+}
+function androidNotificationsGranted() {
+  try {
+    if (window.AndroidReminders && typeof window.AndroidReminders.hasPermission === 'function') return !!window.AndroidReminders.hasPermission();
+  } catch (e) {}
+  return false;
+}
+function enableWorkoutNotifications() {
+  if (androidRemindersAvailable()) {
+    try { syncAndroidReminders(false); } catch (e) {}
+    if (androidNotificationsGranted()) {
+      rem().on = true;
+      save();
+      syncAndroidReminders(false);
+      render();
+      toast('Powiadomienia Androida są włączone');
+      return;
+    }
+    try { window.AndroidReminders.requestPermission(); } catch (e) {}
+    return;
+  }
+  if (!('Notification' in window)) {
+    toast('Powiadomienia systemowe są dostępne w aplikacji Android. Tutaj możesz wyeksportować plik .ics do kalendarza.');
+    return;
+  }
+  Notification.requestPermission().then(p => toast(p === 'granted' ? 'Powiadomienia włączone ✓' : 'Brak zgody na powiadomienia'));
+}
+function sendWorkoutTestNotification() {
+  if (!androidRemindersAvailable()) {
+    toast('Test powiadomienia jest dostępny w aplikacji Android.');
+    return;
+  }
+  if (!androidNotificationsGranted()) {
+    window.__mtSendTestAfterPermission = true;
+    try { window.AndroidReminders.requestPermission(); } catch (e) {}
+    return;
+  }
+  let ok = false;
+  try { ok = !!window.AndroidReminders.sendTestNotification(); } catch (e) { ok = false; }
+  toast(ok ? 'Wysłano testowe powiadomienie' : 'Nie udało się wysłać powiadomienia');
+}
+window.__onAndroidNotificationPermission = function(granted) {
+  if (granted) {
+    rem().on = true;
+    save();
+    syncAndroidReminders(false);
+    render();
+    toast('Powiadomienia włączone');
+    if (window.__mtSendTestAfterPermission) {
+      window.__mtSendTestAfterPermission = false;
+      try {
+        if (window.AndroidReminders && window.AndroidReminders.sendTestNotification) window.AndroidReminders.sendTestNotification();
+      } catch (e) {}
+    }
+  } else {
+    window.__mtSendTestAfterPermission = false;
+    toast('Brak zgody na powiadomienia. Włącz je w ustawieniach Androida.');
+  }
+};
+function refreshAndroidReminderControls() {
+  const row = document.getElementById('remTestRow');
+  if (!row) return;
+  const apk = androidRemindersAvailable();
+  row.hidden = !apk;
+  const btn = document.getElementById('remTestBtn');
+  if (btn && apk) btn.textContent = androidNotificationsGranted() ? 'Testuj powiadomienie' : 'Wyślij test';
+}
+
 function syncAndroidReminders(askPermission) {
   try {
     if (window.AndroidReminders && typeof window.AndroidReminders.syncSchedules === 'function') {
