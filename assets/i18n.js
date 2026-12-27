@@ -1,6 +1,21 @@
 /* MójTrening — Full PL / EN Localization (100% offline, zero external deps) */
 (function () {
   const EXACT_EN = {
+    // v49
+    'Czas:': 'Time:',
+    'Zakończ': 'Finish',
+    'ODPOCZYNEK': 'REST',
+    'KONIEC PRZERWY': 'REST COMPLETE',
+    'SERIA': 'SET',
+    'OSTATNIO': 'PREVIOUS',
+    'POWT.': 'REPS',
+    'KG': 'KG',
+    '✓ Zapisz serię': '✓ Save set',
+    'Następne ćwiczenie →': 'Next exercise →',
+    'Wszystkie serie ukończone!': 'All sets completed!',
+    'Trening bez ćwiczeń': 'Empty workout',
+    'Dodaj pierwsze ćwiczenie, aby rozpocząć zapisywanie serii.': 'Add your first exercise to start logging sets.',
+    '1 hantla': '1 dumbbell',
     // v39
     'Ulubione': 'Favorites',
     '★ Ulubione': '★ Favorites',
