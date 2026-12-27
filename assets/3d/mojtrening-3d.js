@@ -170,7 +170,7 @@ export async function mountAvatar3D(container, opts = {}) {
   if (!loaderEl) {
     loaderEl = document.createElement("div");
     loaderEl.className = "mt3d-loading";
-    loaderEl.textContent = "Ładowanie modelu 360°…";
+    loaderEl.textContent = (window.MT_I18N && window.MT_I18N.t) ? window.MT_I18N.t("Ładowanie modelu 360°…") : "Ładowanie modelu 360°…";
     container.appendChild(loaderEl);
   }
 
@@ -180,7 +180,7 @@ export async function mountAvatar3D(container, opts = {}) {
   try {
     assets = await loadAssets(activeStage);
   } catch (err) {
-    if (loaderEl) loaderEl.textContent = "Nie udało się załadować modelu.";
+    if (loaderEl) loaderEl.textContent = (window.MT_I18N && window.MT_I18N.t) ? window.MT_I18N.t("Nie udało się załadować modelu.") : "Nie udało się załadować modelu.";
     console.error("[MTBody360] load error:", err);
     return null;
   }

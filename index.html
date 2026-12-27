@@ -3392,9 +3392,20 @@ function applyLang(lang, persist) {
   document.querySelectorAll('[data-lang-set]').forEach(btn => {
     btn.classList.toggle('on', btn.dataset.langSet === l);
   });
-  // Update static header/nav labels
+  // Update static header/nav/accessibility labels
+  const skipLink = document.querySelector('.skip-link');
+  if (skipLink) skipLink.textContent = l === 'en' ? 'Skip to content' : 'Przejdź do treści';
+  const langSw = document.querySelector('.lang-sw');
+  if (langSw) langSw.setAttribute('aria-label', l === 'en' ? 'App language' : 'Język aplikacji');
+  const themeSw = document.querySelector('.theme-sw');
+  if (themeSw) themeSw.setAttribute('aria-label', l === 'en' ? 'App theme' : 'Motyw aplikacji');
+  const swBtn = document.querySelector('header [data-theme-set="sw"]');
+  if (swBtn) swBtn.setAttribute('title', l === 'en' ? 'SW dark theme' : 'Motyw ciemny SW');
   const jBtn = document.querySelector('header [data-theme-set="jasny"]');
-  if (jBtn) jBtn.textContent = l === 'en' ? 'Light' : 'Jasny';
+  if (jBtn) {
+    jBtn.textContent = l === 'en' ? 'Light' : 'Jasny';
+    jBtn.setAttribute('title', l === 'en' ? 'Light theme' : 'Motyw jasny');
+  }
   const navLabels = l === 'en'
     ? { trening: 'Workout', zestawy: 'Plans', cwiczenia: 'Exercises', regeneracja: 'Recovery', konto: 'Account' }
     : { trening: 'Trening', zestawy: 'Zestawy', cwiczenia: 'Ćwiczenia', regeneracja: 'Regeneracja', konto: 'Konto' };
@@ -7733,8 +7744,9 @@ document.addEventListener('click', e => {
       const badge = document.getElementById('avatarStageBadge');
       const hint = document.getElementById('stagePreviewHint');
       const stInfo = PHYSIQUE_STAGES[lvl - 1];
-      if (badge) badge.textContent = (stagePreview !== null) ? ('Podgląd · Etap ' + lvl + '/3') : ('Etap ' + phys.stage + '/3 · ' + phys.label);
-      if (hint) hint.textContent = (stagePreview !== null) ? ('Podgląd · Twój etap: ' + phys.label) : 'Twój aktualny etap';
+      const _t = (s) => (window.MT_I18N && window.MT_I18N.t) ? window.MT_I18N.t(s) : s;
+      if (badge) badge.textContent = _t((stagePreview !== null) ? ('Podgląd · Etap ' + lvl + '/3') : ('Etap ' + phys.stage + '/3 · ' + phys.label));
+      if (hint) hint.textContent = _t((stagePreview !== null) ? ('Podgląd · Twój etap: ' + phys.label) : 'Twój aktualny etap');
       if (avatar3DSession && avatar3DSession.setStage) avatar3DSession.setStage(lvl);
     }
     return;
@@ -8218,7 +8230,7 @@ document.addEventListener('input', e => {
       });
     }
     const badge = document.querySelector('#avatar3dStage')?.parentElement?.querySelector('.badge');
-    if (badge) badge.textContent = 'Symulacja ' + simProgress + '%';
+    if (badge) badge.textContent = (window.MT_I18N && window.MT_I18N.t) ? window.MT_I18N.t('Symulacja ' + simProgress + '%') : ('Symulacja ' + simProgress + '%');
   }
 });
 document.addEventListener('change', e => {
