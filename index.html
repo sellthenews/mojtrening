@@ -490,6 +490,15 @@ html[data-theme="jasny"] .mt3d-loading{background:rgba(241,245,249,0.55);color:#
 .soma-btn.on{border-color:var(--acc);background:rgba(20,184,166,0.15);box-shadow:0 0 0 1px rgba(20,184,166,0.38)}
 .soma-btn.on b{color:var(--acc)}
 html[data-theme="jasny"] .soma-btn.on{background:rgba(13,148,136,0.12)}
+.stage-prog-box{margin-top:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--card2);border:1px solid var(--line2)}
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin-top:var(--space-2)}
+.stage-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:var(--space-2) var(--space-1);border-radius:var(--radius-md);background:var(--card2);border:1.5px solid var(--line2);color:var(--txt);text-align:center;transition:all .15s;cursor:pointer}
+.stage-btn b{font-size:var(--text-sm);font-weight:800;line-height:1.15}
+.stage-btn span{font-size:var(--text-xs);color:var(--mut);font-weight:600}
+.stage-btn.on{border-color:var(--acc);background:rgba(20,184,166,0.15);box-shadow:0 0 0 1px rgba(20,184,166,0.38)}
+.stage-btn.on b{color:var(--acc)}
+html[data-theme="jasny"] .stage-btn.on{background:rgba(13,148,136,0.12)}
+html[data-theme="jasny"] .stage-btn.on b{color:#115E59 !important}
 .growth-box{margin-top:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--card2);border:1px solid var(--line2)}
 .growth-slider{width:100%;accent-color:var(--acc);height:28px;margin:var(--space-2) 0 var(--space-1);cursor:pointer}
 .growth-bars{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-3)}
@@ -3471,6 +3480,7 @@ let howtoViewMode = '2d'; // '2d' | '3d'
 let howtoExName = '';
 let kontoProfTab = 'avatar'; // 'avatar' | 'charts'
 let simProgress = null; // null = real workout progress, 0..100 = interactive preview
+let stagePreview = null; // null = real physique stage (1..3), 1|2|3 = profile preview
 let avatar3DSession = null;
 let howto3DSession = null;
 
@@ -3551,7 +3561,33 @@ function calcWaistFat() {
   }
   return fat;
 }
-function calcAvatarMorphs() {
+const PHYSIQUE_STAGES = [
+  { id: 1, label: 'Start', sub: '0–9 tren.', minWorkouts: 0, nextWorkouts: 10 },
+  { id: 2, label: 'Atletyczny', sub: '10–29 tren.', minWorkouts: 10, nextWorkouts: 30 },
+  { id: 3, label: 'Zaawansowany', sub: '30+ tren.', minWorkouts: 30, nextWorkouts: null },
+];
+function calcPhysiqueStage() {
+  const workouts = Array.isArray(db.history) ? db.history.length : 0;
+  const growth = calcMuscleGrowth();
+  let stage = 1;
+  if (workouts >= 30 || growth.avgPct >= 70) stage = 3;
+  else if (workouts >= 10 || growth.avgPct >= 30) stage = 2;
+  const info = PHYSIQUE_STAGES[stage - 1];
+  const nextInfo = stage < 3 ? PHYSIQUE_STAGES[stage] : null;
+  const remaining = nextInfo ? Math.max(0, nextInfo.minWorkouts - workouts) : 0;
+  const pctToNext = stage === 1
+    ? Math.min(100, Math.round((workouts / 10) * 100))
+    : stage === 2
+      ? Math.min(100, Math.round((Math.max(0, workouts - 10) / 20) * 100))
+      : 100;
+  return { stage, label: info.label, workouts, nextLabel: nextInfo ? nextInfo.label : null, remaining, pctToNext };
+}
+function activeProfileStage() {
+  if (stagePreview === 1 || stagePreview === 2 || stagePreview === 3) return stagePreview;
+  if (simProgress !== null) return simProgress >= 67 ? 3 : simProgress >= 34 ? 2 : 1;
+  return calcPhysiqueStage().stage;
+}
+function calcAvatarMorphs(usePreview) {
   const growth = calcMuscleGrowth();
   const muscles = simProgress !== null
     ? { chest: simProgress / 100, shoulders: simProgress / 100, arms: simProgress / 100, back: simProgress / 100, abs: simProgress / 100, legs: simProgress / 100 }
@@ -3559,6 +3595,7 @@ function calcAvatarMorphs() {
   return {
     somatotype: getSomatotype(),
     waistFat: calcWaistFat(),
+    stage: usePreview ? activeProfileStage() : calcPhysiqueStage().stage,
     muscles
   };
 }
@@ -6283,6 +6320,9 @@ function viewKontoProfil() {
   if (kontoProfTab === 'avatar') {
     const curSom = getSomatotype();
     const growth = calcMuscleGrowth();
+    const phys = calcPhysiqueStage();
+    const shownStage = activeProfileStage();
+    const isStagePreviewing = (stagePreview !== null && stagePreview !== phys.stage);
     const shownPct = simProgress !== null ? simProgress : growth.avgPct;
     const mr = measReminders();
     const wPresetVals = [0, 3, 7, 14, 30];
@@ -6298,12 +6338,26 @@ function viewKontoProfil() {
       : growth.muscles;
 
     h += '<div class="card">' +
-      '<div class="row between" style="margin-bottom:var(--space-2)"><h2 style="margin:0">🧍 Twoja sylwetka 3D</h2><span class="badge">' + (simProgress !== null ? 'Symulacja ' + simProgress + '%' : 'Twoja forma ' + growth.avgPct + '%') + '</span></div>' +
+      '<div class="row between" style="margin-bottom:var(--space-2)"><h2 style="margin:0">🧍 Twoja sylwetka 3D</h2><span class="badge" id="avatarStageBadge" style="white-space:nowrap">' + (isStagePreviewing ? 'Podgląd · Etap ' + shownStage + '/3' : (simProgress !== null ? 'Symulacja ' + simProgress + '%' : 'Etap ' + phys.stage + '/3 · ' + phys.label)) + '</span></div>' +
       '<div class="stage-3d" id="avatar3dStage"></div>' +
       '<div class="ctrl-3d">' +
         '<button type="button" data-av3d="front">Przód</button>' +
         '<button type="button" data-av3d="back">Tył</button>' +
         '<button type="button" data-av3d="spin360">↻ 360°</button>' +
+      '</div>' +
+      '<div class="stage-prog-box">' +
+        '<div class="row between" style="align-items:center">' +
+          '<b class="small">Etap ' + phys.stage + '/3 · ' + esc(phys.label) + '</b>' +
+          '<span class="xs-txt mut">' + (phys.nextLabel ? 'Jeszcze ' + phys.remaining + ' tren. do: ' + esc(phys.nextLabel) : 'Maksymalny etap odblokowany 🏆') + '</span>' +
+        '</div>' +
+        '<div class="rec-bar-wrap" style="height:6px;margin-top:var(--space-1)"><div class="rec-bar" style="width:' + Math.max(4, phys.pctToNext) + '%;background:linear-gradient(90deg,#14B8A6,#2DD4BF)"></div></div>' +
+      '</div>' +
+      '<div class="row between" style="margin-top:var(--space-3);align-items:center">' +
+        '<span class="xs-txt mut" style="font-weight:700">Podgląd etapów sylwetki:</span>' +
+        '<span class="xs-txt mut" id="stagePreviewHint">' + (isStagePreviewing ? 'Podgląd · Twój etap: ' + esc(phys.label) : 'Twój aktualny etap') + '</span>' +
+      '</div>' +
+      '<div class="stage-grid">' +
+        PHYSIQUE_STAGES.map(st => '<button type="button" class="stage-btn' + (shownStage === st.id ? ' on' : '') + '" data-stage-preview="' + st.id + '"><b>' + esc(st.label) + '</b><span>' + esc(st.sub) + '</span></button>').join('') +
       '</div>' +
       '<div class="xs-txt mut" style="margin-top:var(--space-3);font-weight:700">Typ budowy ciała (somatotyp):</div>' +
       '<div class="soma-grid">' +
@@ -7005,7 +7059,8 @@ function mountAvatar3DIfReady() {
   rec3DSession = null;
   window.MT3D.mountAvatar3D(el, {
     mode: 'avatar',
-    morphs: calcAvatarMorphs()
+    stage: activeProfileStage(),
+    morphs: calcAvatarMorphs(true)
   }).then(s => { avatar3DSession = s; }).catch(() => {});
 }
 function mountInline3DIfReady() {
@@ -7667,18 +7722,36 @@ document.addEventListener('click', e => {
     navGoView(undefined, undefined, kp.dataset.kptab === 'charts' ? 'charts' : 'avatar', false);
     return;
   }
+  // Stage preview switcher in Sylwetka 3D card (Start | Atletyczny | Zaawansowany)
+  const stagePrevBtn = t.closest('[data-stage-preview]');
+  if (stagePrevBtn) {
+    const lvl = Number(stagePrevBtn.dataset.stagePreview);
+    if (lvl === 1 || lvl === 2 || lvl === 3) {
+      const phys = calcPhysiqueStage();
+      stagePreview = (lvl === phys.stage) ? null : lvl;
+      document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.stagePreview) === lvl));
+      const badge = document.getElementById('avatarStageBadge');
+      const hint = document.getElementById('stagePreviewHint');
+      const stInfo = PHYSIQUE_STAGES[lvl - 1];
+      if (badge) badge.textContent = (stagePreview !== null) ? ('Podgląd · Etap ' + lvl + '/3') : ('Etap ' + phys.stage + '/3 · ' + phys.label);
+      if (hint) hint.textContent = (stagePreview !== null) ? ('Podgląd · Twój etap: ' + phys.label) : 'Twój aktualny etap';
+      if (avatar3DSession && avatar3DSession.setStage) avatar3DSession.setStage(lvl);
+    }
+    return;
+  }
   // Somatotyp quick selector in Sylwetka 3D card
   const sm = t.closest('[data-soma]');
   if (sm) {
     setSomatotype(sm.dataset.soma);
     document.querySelectorAll('.soma-btn').forEach(b => b.classList.toggle('on', b.dataset.soma === getSomatotype()));
-    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs());
+    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs(true));
     toast('Typ budowy: ' + (SOMATOTYPES.find(x => x.id === getSomatotype()) || {}).label);
     return;
   }
   // Reset simulation slider back to real workout form
   if (t.id === 'simResetBtn') {
     simProgress = null;
+    stagePreview = null;
     render();
     return;
   }
@@ -8129,7 +8202,10 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t && t.id === 'simProgressSlider') {
     simProgress = Math.max(0, Math.min(100, Math.round(Number(t.value) || 0)));
-    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs(), true);
+    stagePreview = null;
+    const simStage = activeProfileStage();
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.stagePreview) === simStage));
+    if (avatar3DSession) avatar3DSession.setMorphs(calcAvatarMorphs(true), true);
     const box = t.closest('.growth-box');
     if (box) {
       const b = box.querySelector('b:not(.small)');
@@ -8259,7 +8335,7 @@ if (!db.setupDone && (!Array.isArray(db.equipment) || !db.equipment.length) && !
 })();
 </script>
 <script type="module">
-import * as MT3D from './assets/3d/mojtrening-3d.js?v=51';
+import * as MT3D from './assets/3d/mojtrening-3d.js?v=53';
 window.MT3D = MT3D;
 // If user is already on Recovery or has an active demo/inline open, mount 3D immediately
 if (document.getElementById('rec3dStage')) {

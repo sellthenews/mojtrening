@@ -4,7 +4,18 @@
 // bez barwienia spodenek, butów ani głowy, oraz klikanie partii mięśniowych w 360°.
 
 const BASE = "./assets/body-model/";
-const VER = "?v=51";
+const VER = "?v=53";
+const STAGE_FILES = {
+  1: { sheet: "turntable_360_lvl1.webp", zones: "turntable_zones_lvl1.webp" },
+  2: { sheet: "turntable_360.webp",      zones: "turntable_zones.webp" },
+  3: { sheet: "turntable_360_lvl3.webp", zones: "turntable_zones_lvl3.webp" },
+};
+function normStage(s) {
+  const n = Number(s);
+  if (n === 1) return 1;
+  if (n === 3) return 3;
+  return 2;
+}
 
 const FRAMES = 36;
 const COLS = 9;
@@ -72,12 +83,14 @@ function loadImg(src) {
   return p;
 }
 
-let decodedZonesPromise = null;
-function loadAssets() {
-  if (!decodedZonesPromise) {
-    decodedZonesPromise = Promise.all([
-      loadImg(BASE + "turntable_360.webp" + VER),
-      loadImg(BASE + "turntable_zones.webp" + VER),
+const stageAssetPromises = new Map();
+function loadAssets(stage = 2) {
+  const st = normStage(stage);
+  if (!stageAssetPromises.has(st)) {
+    const f = STAGE_FILES[st];
+    const p = Promise.all([
+      loadImg(BASE + f.sheet + VER),
+      loadImg(BASE + f.zones + VER),
     ]).then(([sheet, zImg]) => {
       const zc = document.createElement("canvas");
       zc.width = zImg.naturalWidth;
@@ -91,17 +104,18 @@ function loadAssets() {
         const id = Math.round(zd[i] / 25);
         if (id >= 1 && id < ID_TO_GROUP.length) zoneIds[j] = id;
       }
-      return { sheet, zoneIds, zSheetW: zc.width };
+      return { stage: st, sheet, zoneIds, zSheetW: zc.width };
     }).catch((err) => {
-      decodedZonesPromise = null;
+      stageAssetPromises.delete(st);
       throw err;
     });
+    stageAssetPromises.set(st, p);
   }
-  return decodedZonesPromise;
+  return stageAssetPromises.get(st);
 }
 
 export function isWebGLAvailable() { return true; }
-export function preloadModel() { return loadAssets(); }
+export function preloadModel(stage = 2) { return loadAssets(stage); }
 
 let activeSession = null;
 
@@ -160,9 +174,11 @@ export async function mountAvatar3D(container, opts = {}) {
     container.appendChild(loaderEl);
   }
 
+  let activeStage = normStage(opts.stage || (opts.morphs && opts.morphs.stage) || 2);
+  let stageReqId = 0;
   let assets;
   try {
-    assets = await loadAssets();
+    assets = await loadAssets(activeStage);
   } catch (err) {
     if (loaderEl) loaderEl.textContent = "Nie udało się załadować modelu.";
     console.error("[MTBody360] load error:", err);
@@ -620,8 +636,34 @@ export async function mountAvatar3D(container, opts = {}) {
       const target = s === "back" ? 180 : 0;
       animateTo(target, 380);
     },
+    getStage() { return activeStage; },
+    async setStage(nextStage) {
+      const target = normStage(nextStage);
+      if (target === activeStage) return activeStage;
+      const req = ++stageReqId;
+      try {
+        const nextAssets = await loadAssets(target);
+        if (destroyed || req !== stageReqId) return activeStage;
+        assets = nextAssets;
+        activeStage = target;
+        cacheSig = "";
+        frameCache.clear();
+        draw();
+        return activeStage;
+      } catch (err) {
+        console.error("[MTBody360] stage swap error:", err);
+        return activeStage;
+      }
+    },
     setMorphs(morphState) {
       scaleX = morphScaleX(morphState);
+      if (morphState && morphState.stage) {
+        const target = normStage(morphState.stage);
+        if (target !== activeStage) {
+          session.setStage(target);
+          return;
+        }
+      }
       draw();
     },
     setRecovery(recMap, selectedGroup) {
